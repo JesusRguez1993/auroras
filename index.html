@@ -70,10 +70,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-of
 #tl button i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--aur);min-height:2px}
 #tl button.dk i{background:#2a4a63}
 #tl button.sel i{background:var(--pink)}
-#tl button.sel{color:var(--ink);font-weight:700}
+#tl button.sel{color:#fff;font-weight:700;background:rgba(255,92,138,.22);outline:2px solid var(--pink);border-radius:6px}
+#selLbl{color:var(--pink);font-weight:600;margin:-4px 0 8px}
 </style>
 <div class="card">
 <h2>Próximas 36 horas · toca una hora</h2>
+<div id="selLbl"></div>
 <div id="tl"></div>
 </div>
 
@@ -149,8 +151,8 @@ async function loadSpace(){
   const [ov,kp,mag,pla]=await Promise.allSettled([
     getJ(SW+'json/ovation_aurora_latest.json'),
     getJ(SW+'products/noaa-planetary-k-index-forecast.json'),
-    getJ(SW+'products/solar-wind/mag-1-day.json'),
-    getJ(SW+'products/solar-wind/plasma-1-day.json')]);
+    getJ(SW+'json/rtsw/rtsw_mag_1m.json'),
+    getJ(SW+'json/rtsw/rtsw_wind_1m.json')]);
   const s={st:{}};
   if(ov.status==='fulfilled'){
     const g=new Float32Array(360*181);
@@ -161,9 +163,13 @@ async function loadSpace(){
     s.kp=rows(kp.value).map(r=>({t:tt(r.time_tag),kp:+(r.kp??r.Kp??r.kp_index),type:r.observed||''})).filter(r=>isFinite(r.kp)&&isFinite(r.t)).sort((a,b)=>a.t-b.t);
     s.st.kp=s.kp.length?1:0;
   }else s.st.kp=0;
-  const recent=(arr,key,min)=>{const now=Date.now(),v=arr.filter(r=>tt(r.time_tag)>now-min*6e4).map(r=>+r[key]).filter(isFinite);return v.length?v.reduce((a,b)=>a+b)/v.length:null;};
-  if(mag.status==='fulfilled'){const m=rows(mag.value);s.bz=recent(m,'bz_gsm',30);s.bt=recent(m,'bt',30);s.st.mag=s.bz!=null?1:0;}else s.st.mag=0;
-  if(pla.status==='fulfilled'){const p=rows(pla.value);s.speed=recent(p,'speed',30);s.dens=recent(p,'density',30);s.st.plasma=s.speed!=null?1:0;}else s.st.plasma=0;
+  // media de los últimos 30 min de datos válidos (fuente activa), aunque lleguen con retraso
+  const recent=(arr,key)=>{
+    const ok=rows(arr).filter(r=>r&&r.active!==false&&r[key]!=null&&isFinite(+r[key])).map(r=>({t:tt(r.time_tag),v:+r[key]})).filter(r=>isFinite(r.t));
+    if(!ok.length)return null;const last=Math.max(...ok.map(r=>r.t));if(Date.now()-last>6*36e5)return null;
+    const v=ok.filter(r=>r.t>last-30*6e4).map(r=>r.v);return v.reduce((a,b)=>a+b)/v.length;};
+  if(mag.status==='fulfilled'){s.bz=recent(mag.value,'bz_gsm');s.bt=recent(mag.value,'bt');s.st.mag=s.bz!=null?1:0;}else s.st.mag=0;
+  if(pla.status==='fulfilled'){s.speed=recent(pla.value,'proton_speed');s.dens=recent(pla.value,'proton_density');s.st.plasma=s.speed!=null?1:0;}else s.st.plasma=0;
   return s;
 }
 function kpAt(t){
@@ -187,11 +193,11 @@ function pAurora(lat,lon,t,hoursAhead){
   let pk=null;
   if(kp!=null){
     const horizon=66-2*kp-4,sig=1/(1+Math.exp(-(ml-horizon)/1.3));
-    let inten=1-Math.exp(-(kp+.5)/2.5);
-    if(hoursAhead<=3&&space.bz!=null)inten*=clamp(1-space.bz/10,.7,1.5);
-    pk=clamp(sig*inten*(ml>77?.6:1),0,.95);
+    let inten=1-Math.exp(-(kp+.3)/4);
+    if(hoursAhead<=3&&space.bz!=null)inten*=clamp(1-space.bz/12,.75,1.4);
+    pk=clamp(sig*inten*(ml>77?.6:1),0,.85);
   }
-  if(hoursAhead<=1){const v=ovEff(lat,lon);if(v!=null){const po=1-Math.exp(-v/15);return pk==null?po:.7*po+.3*pk;}}
+  if(hoursAhead<=1){const v=ovEff(lat,lon);if(v!=null){const po=clamp(1-Math.exp(-v/25),0,.9);return pk==null?po:.7*po+.3*pk;}}
   return pk??0;
 }
 
@@ -211,7 +217,9 @@ async function loadGrid(p){
   const j=await getJ('https://api.open-meteo.com/v1/forecast?latitude='+g.pts.map(x=>x.lat)+'&longitude='+g.pts.map(x=>x.lon)+'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=3&timeformat=unixtime');
   g.data=Array.isArray(j)?j:[j];return g;
 }
-const effCloud=(t,l,m,h)=>l==null&&m==null?t:Math.max(l??0,m??0,.5*(h??0),.8*(t??0));
+// nubes que tapan: bajas y medias cuentan enteras; solo se descuenta un poco si es nube alta sola
+const effCloud=(t,l,m,h)=>{if(t==null)return null;const lm=Math.max(l??0,m??0);return clamp(Math.max(lm,t-.3*Math.max(0,(h??0)-lm)),0,100);};
+const clearOf=cl=>cl==null?.5:Math.pow(1-cl/100,1.5);
 function modelClouds(i){
   const H=wx.hourly,out=[];
   for(const [k,n] of MODELS){const g=x=>{const a=H[x+'_'+k];return a?a[i]:null;};
@@ -224,7 +232,7 @@ function hourIdx(){const T=wx.hourly.time,now=Date.now()/1000;let i=0;while(i<T.
 function probAt(i){
   const t=wx.hourly.time[i]*1000,ahead=(t-Date.now())/36e5;
   const mc=modelClouds(i),cl=mc.length?mc.reduce((a,b)=>a+b.e,0)/mc.length:null;
-  const a=pAurora(pt.lat,pt.lon,t,ahead),dk=dark(sunEl(t,pt.lat,pt.lon)),clear=cl==null?.5:1-cl/100,moon=1-.25*moonIllum(t);
+  const a=pAurora(pt.lat,pt.lon,t,ahead),dk=dark(sunEl(t,pt.lat,pt.lon)),clear=clearOf(cl),moon=1-.25*moonIllum(t);
   return{t,a,dk,clear,moon,p:a*dk*clear*moon,mc,cl};
 }
 function color(p){
@@ -248,6 +256,8 @@ function render(){
   let h='';for(let i=i0;i<i0+N;i++){const q=probAt(i),hr=new Date(q.t).getHours();
     h+='<button data-i="'+i+'" class="'+(i===selH?'sel ':'')+(q.dk===0?'dk':'')+'" title="'+esc(fmtT(q.t)+' · '+pct(q.p))+'"><i style="height:'+Math.max(2,q.p*100)+'%"></i>'+(hr%3===0?hr:'')+'</button>';}
   $('tl').innerHTML=h;
+  $('selLbl').textContent='Seleccionada: '+fmtT(r.t)+' · '+pct(r.p)+' · nubes '+(r.cl==null?'?':Math.round(r.cl)+' %');
+  const sb=$('tl').querySelector('.sel');if(sb)sb.scrollIntoView({block:'nearest',inline:'nearest'});
   $('mods').innerHTML=r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="5">Sin datos</td></tr>';
   renderSpace(r);renderHeat(r.t);
 }
@@ -272,7 +282,7 @@ function renderHeat(t){
   const T=grid.data[0].hourly.time,k=T.findIndex(x=>x*1000>=t-1800e3),ahead=(t-Date.now())/36e5,moon=1-.25*moonIllum(t);
   grid.pts.forEach((g,n)=>{const H=grid.data[n]&&grid.data[n].hourly;if(!H)return;
     const cl=effCloud(H.cloud_cover[k],H.cloud_cover_low[k],H.cloud_cover_mid[k],H.cloud_cover_high[k]);
-    const p=pAurora(g.lat,g.lon,t,ahead)*dark(sunEl(t,g.lat,g.lon))*(cl==null?.5:1-cl/100)*moon;
+    const p=pAurora(g.lat,g.lon,t,ahead)*dark(sunEl(t,g.lat,g.lon))*clearOf(cl)*moon;
     L.rectangle([[g.lat-grid.hLat,g.lon-grid.hLon],[g.lat+grid.hLat,g.lon+grid.hLon]],{stroke:false,fillColor:color(p),fillOpacity:.55})
       .bindTooltip(pct(p)+' · nubes '+(cl==null?'?':Math.round(cl)+' %')).addTo(layer);});
 }
@@ -310,7 +320,8 @@ setInterval(()=>{space=null;if(pt)go(pt,null);},15*6e4);
 
 if(window.L){
   map=L.map('map',{zoomControl:true}).setView([66.5,25.7],5);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap · © CARTO',maxZoom:18}).addTo(map);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri, HERE, Garmin, © OpenStreetMap',maxZoom:16}).addTo(map);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:16}).addTo(map);
   map.on('click',e=>go({lat:+e.latlng.lat.toFixed(4),lon:+e.latlng.lng.toFixed(4)}));
 }
 let saved=null;try{saved=JSON.parse(localStorage.getItem('aur-pt'));}catch(e){}
