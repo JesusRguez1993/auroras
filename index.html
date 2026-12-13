@@ -97,7 +97,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 </div>
 <div class="card" id="src">
 <p id="st"></p>
-<p>Fuentes: <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp observado y previsto</a>, viento solar DSCOVR/ACE (NOAA), nubosidad de <a href="https://open-meteo.com/">Open‑Meteo</a> con los modelos ECMWF, GFS, ICON y MET Norway. Sol y Luna calculados en el navegador.</p>
+<p>Fuentes: <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp observado, estimado cada minuto y previsto</a>, <a href="https://kp.gfz-potsdam.de/">Hp30 de GFZ Potsdam</a>, viento solar en tiempo real (NOAA RTSW). Nubes: <a href="https://open-meteo.com/">Open‑Meteo</a> con ECMWF IFS, ECMWF AIFS, GFS, ICON, MET Norway Nordic, DMI Harmonie, UK Met Office, Météo‑France, GEM y JMA, más <a href="https://api.met.no/">MET Norway (yr.no)</a> directo. Se usa un consenso prudente entre modelos (pesa más el más nuboso). Sol y Luna calculados en el navegador.</p>
 <p>Es una estimación heurística: probabilidad = actividad auroral visible desde el punto × oscuridad × cielo despejado × efecto de la Luna. OVATION sólo cubre la próxima hora; más allá se usa la previsión de Kp.</p>
 </div>
 </main>
@@ -107,7 +107,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 {
 const $=id=>document.getElementById(id), R=Math.PI/180;
 const SW='https://services.swpc.noaa.gov/';
-const MODELS=[['ecmwf_ifs025','ECMWF'],['gfs_seamless','GFS (NOAA)'],['icon_seamless','ICON (DWD)'],['metno_seamless','MET Norway']];
+const MODELS=[['ecmwf_ifs025','ECMWF IFS'],['ecmwf_aifs025_single','ECMWF AIFS (IA)'],['gfs_seamless','GFS (NOAA)'],['icon_seamless','ICON (DWD)'],
+  ['metno_seamless','MET Norway Nordic'],['dmi_seamless','DMI Harmonie'],['ukmo_seamless','UK Met Office'],['meteofrance_seamless','Météo‑France'],
+  ['gem_seamless','GEM (Canadá)'],['jma_seamless','JMA (Japón)']];
 let space=null, pt=null, wx=null, grid=null, selH=0, map, layer, mk;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const pct=x=>Math.round(x*100)+' %';
@@ -148,6 +150,9 @@ const rows=j=>Array.isArray(j)&&Array.isArray(j[0])?j.slice(1).map(r=>Object.fro
 const tt=s=>{s=String(s).replace(' ','T');return Date.parse(/Z|[+-]\d\d:?\d\d$/.test(s)?s:s+'Z');};
 async function getJ(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json();}
 async function loadSpace(){
+  const iso=d=>new Date(d).toISOString().slice(0,19)+'Z';
+  const [k1,hp]=await Promise.allSettled([getJ(SW+'json/planetary_k_index_1m.json'),
+    getJ('https://kp.gfz-potsdam.de/app/json/?start='+iso(Date.now()-6*36e5)+'&end='+iso(Date.now())+'&index=Hp30')]);
   const [ov,kp,mag,pla]=await Promise.allSettled([
     getJ(SW+'json/ovation_aurora_latest.json'),
     getJ(SW+'products/noaa-planetary-k-index-forecast.json'),
@@ -169,10 +174,15 @@ async function loadSpace(){
     if(!ok.length)return null;const last=Math.max(...ok.map(r=>r.t));if(Date.now()-last>6*36e5)return null;
     const v=ok.filter(r=>r.t>last-30*6e4).map(r=>r.v);return v.reduce((a,b)=>a+b)/v.length;};
   if(mag.status==='fulfilled'){s.bz=recent(mag.value,'bz_gsm');s.bt=recent(mag.value,'bt');s.st.mag=s.bz!=null?1:0;}else s.st.mag=0;
+  s.st.kp1m=0;s.st.hp30=0;
+  if(k1.status==='fulfilled'){const v=recent(k1.value,'estimated_kp');if(v==null){const w=recent(k1.value,'kp_index');if(w!=null)s.kp1m=w;}else s.kp1m=v;s.st.kp1m=s.kp1m!=null?1:0;}
+  if(hp.status==='fulfilled'&&hp.value.Hp30){const a=hp.value.Hp30.filter(x=>x!=null&&x>=0);if(a.length){s.hp30=a[a.length-1];s.st.hp30=1;}}
   if(pla.status==='fulfilled'){s.speed=recent(pla.value,'proton_speed');s.dens=recent(pla.value,'proton_density');s.st.plasma=s.speed!=null?1:0;}else s.st.plasma=0;
   return s;
 }
+function kpNowRT(){const a=[space&&space.kp1m,space&&space.hp30].filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((x,y)=>x+y)/a.length:null;}
 function kpAt(t){
+  if(Math.abs(t-Date.now())<75*6e4){const rt=kpNowRT();if(rt!=null)return rt;}
   if(!space||!space.kp||!space.kp.length)return null;
   let k=null;for(const r of space.kp){if(r.t<=t)k=r;else break;}
   return k?k.kp:space.kp[0].kp;
@@ -202,10 +212,20 @@ function pAurora(lat,lon,t,hoursAhead){
 }
 
 // ---------- tiempo ----------
+// cada modelo por separado: si uno falla o no cubre la zona, los demás siguen
 async function loadWx(p){
-  const u='https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+
-    '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m&forecast_days=3&timeformat=unixtime&models='+MODELS.map(m=>m[0]).join(',');
-  return getJ(u);
+  const base='https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=3&timeformat=unixtime&models=';
+  const om=MODELS.map(([id,n])=>getJ(base+id).then(j=>({n,src:'Open‑Meteo',time:j.hourly.time,t:j.hourly.cloud_cover,l:j.hourly.cloud_cover_low,m:j.hourly.cloud_cover_mid,h:j.hourly.cloud_cover_high})));
+  const met=getJ('https://api.met.no/weatherapi/locationforecast/2.0/complete?lat='+p.lat.toFixed(4)+'&lon='+p.lon.toFixed(4)).then(j=>{
+    const ts=j.properties.timeseries,d=x=>x.data.instant.details;
+    return{n:'yr.no (MET directo)',src:'api.met.no',time:ts.map(x=>Date.parse(x.time)/1000),t:ts.map(x=>d(x).cloud_area_fraction),l:ts.map(x=>d(x).cloud_area_fraction_low),m:ts.map(x=>d(x).cloud_area_fraction_medium),h:ts.map(x=>d(x).cloud_area_fraction_high)};});
+  const res=await Promise.allSettled([...om,met]);
+  const ok=res.filter(r=>r.status==='fulfilled').map(r=>r.value).filter(m=>m.t&&m.t.some(v=>v!=null));
+  if(!ok.length)throw new Error('sin modelos');
+  const master=ok.find(m=>m.src==='Open‑Meteo')||ok[0],time=master.time;
+  const models=ok.map(m=>{const ix=new Map(m.time.map((x,i)=>[x,i]));const pick=a=>time.map(x=>{const i=ix.get(x);return a&&i!=null?a[i]:null;});
+    return{n:m.n,t:pick(m.t),l:pick(m.l),m:pick(m.m),h:pick(m.h)};});
+  return{hourly:{time},models,tried:res.length};
 }
 function gridPts(p){
   const N=9,dLat=1.4,dLon=Math.min(8,1.4/Math.max(.2,Math.cos(p.lat*R)));const out=[];
@@ -221,19 +241,25 @@ async function loadGrid(p){
 const effCloud=(t,l,m,h)=>{if(t==null)return null;const lm=Math.max(l??0,m??0);return clamp(Math.max(lm,t-.3*Math.max(0,(h??0)-lm)),0,100);};
 const clearOf=cl=>cl==null?.5:Math.pow(1-cl/100,1.5);
 function modelClouds(i){
-  const H=wx.hourly,out=[];
-  for(const [k,n] of MODELS){const g=x=>{const a=H[x+'_'+k];return a?a[i]:null;};
-    const t=g('cloud_cover');if(t==null)continue;out.push({n,t,l:g('cloud_cover_low'),m:g('cloud_cover_mid'),h:g('cloud_cover_high'),e:effCloud(t,g('cloud_cover_low'),g('cloud_cover_mid'),g('cloud_cover_high'))});}
+  const out=[];
+  for(const M of wx.models){const t=M.t[i];if(t==null)continue;out.push({n:M.n,t,l:M.l[i],m:M.m[i],h:M.h[i],e:effCloud(t,M.l[i],M.m[i],M.h[i])});}
   return out;
+}
+// consenso: media entre la mediana y el valor más nuboso, para no fiarse del modelo más optimista
+function consensus(mc){
+  if(!mc.length)return{cl:null,sd:null};
+  const v=mc.map(m=>m.e).sort((a,b)=>a-b),med=v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2;
+  const mean=v.reduce((a,b)=>a+b)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);
+  return{cl:.75*med+.25*v[v.length-1],sd};
 }
 
 // ---------- cálculo ----------
 function hourIdx(){const T=wx.hourly.time,now=Date.now()/1000;let i=0;while(i<T.length-1&&T[i+1]<=now)i++;return i;}
 function probAt(i){
   const t=wx.hourly.time[i]*1000,ahead=(t-Date.now())/36e5;
-  const mc=modelClouds(i),cl=mc.length?mc.reduce((a,b)=>a+b.e,0)/mc.length:null;
+  const mc=modelClouds(i),{cl,sd}=consensus(mc);
   const a=pAurora(pt.lat,pt.lon,t,ahead),dk=dark(sunEl(t,pt.lat,pt.lon)),clear=clearOf(cl),moon=1-.25*moonIllum(t);
-  return{t,a,dk,clear,moon,p:a*dk*clear*moon,mc,cl};
+  return{t,a,dk,clear,moon,p:a*dk*clear*moon,mc,cl,sd};
 }
 function color(p){
   const st=[[0,[22,50,74]],[.15,[31,111,139]],[.3,[47,191,143]],[.45,[156,255,106]],[.6,[255,228,92]],[.8,[255,92,138]]];
@@ -249,7 +275,8 @@ function render(){
   if(selH<i0||selH>=i0+N)selH=i0;
   const r=probAt(selH);
   $('big').textContent=pct(r.p);$('verdict').textContent=verdict(r.p);
-  $('when').textContent=fmtT(r.t)+(selH===i0?' (ahora)':'');
+  $('when').textContent=fmtT(r.t)+(selH===i0?' (ahora)':'')+' · '+r.mc.length+' modelos de nubes · '+
+    (r.sd==null?'':r.sd<15?'los modelos coinciden':r.sd<30?'los modelos discrepan algo':'los modelos discrepan mucho');
   const F=[['Actividad auroral',r.a],['Oscuridad',r.dk],['Cielo despejado',r.clear],['Luna',r.moon]];
   $('factors').innerHTML=F.map(([n,v])=>'<div class="f"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div><span>'+pct(v)+'</span></div>').join('');
   // línea temporal
@@ -265,16 +292,17 @@ function renderSpace(r){
   const s=space||{},kpNow=kpAt(Date.now());
   const next=(s.kp||[]).filter(x=>x.t>Date.now()-3*36e5&&x.t<Date.now()+24*36e5).map(x=>x.kp);
   const ov=ovEff(pt.lat,pt.lon);
-  const K=[[kpNow==null?'–':kpNow.toFixed(1),'Kp ahora'],[next.length?Math.max(...next).toFixed(1):'–','Kp máx. próximas 24 h'],
+  const K=[[kpNow==null?'–':kpNow.toFixed(1),'Kp ahora (tiempo real)'],
+    [s.kp1m==null?'–':s.kp1m.toFixed(1),'Kp estimado 1 min (NOAA)'],[s.hp30==null?'–':s.hp30.toFixed(1),'Hp30 (GFZ Potsdam)'],[next.length?Math.max(...next).toFixed(1):'–','Kp máx. próximas 24 h'],
     [kpAt(r.t)==null?'–':kpAt(r.t).toFixed(1),'Kp a la hora elegida'],
     [s.bz==null?'–':s.bz.toFixed(1)+' nT','Bz (30 min)'+(s.bz!=null&&s.bz<-3?' · sur, favorable':'')],
     [s.speed==null?'–':Math.round(s.speed)+' km/s','Viento solar'],[s.dens==null?'–':s.dens.toFixed(1)+' p/cm³','Densidad'],
     [ov==null?'–':Math.round(ov)+' %','OVATION visible desde aquí'],[magLat(pt.lat,pt.lon).toFixed(1)+'°','Latitud geomagnética'],
     [Math.round(moonIllum(r.t)*100)+' %','Luna iluminada'],[sunEl(r.t,pt.lat,pt.lon).toFixed(0)+'°','Altura del Sol']];
   $('sw').innerHTML=K.map(([b,sp])=>'<div class="k"><b>'+esc(b)+'</b><span>'+esc(sp)+'</span></div>').join('');
-  const st=s.st||{},nm={ovation:'OVATION',kp:'Kp',mag:'Campo magnético',plasma:'Plasma'};
+  const st=s.st||{},nm={ovation:'OVATION',kp:'Kp previsto',kp1m:'Kp 1 min',hp30:'Hp30 GFZ',mag:'Campo magnético',plasma:'Plasma'};
   $('st').innerHTML='Estado: '+Object.keys(nm).map(k=>'<span class="'+(st[k]?'ok':'ko')+'">'+nm[k]+(st[k]?' ✓':' ✗')+'</span>').join(' · ')+
-    ' · <span class="'+(wx?'ok':'ko')+'">Open‑Meteo '+(wx?'✓':'✗')+'</span>'+(s.ovTime?' · OVATION válido para '+esc(fmtT(tt(s.ovTime))):'');
+    ' · <span class="'+(wx?'ok':'ko')+'">Nubes: '+(wx?wx.models.length+'/'+wx.tried+' modelos ✓':'✗')+'</span>'+(s.ovTime?' · OVATION válido para '+esc(fmtT(tt(s.ovTime))):'');
 }
 function renderHeat(t){
   if(!map)return; if(layer)layer.remove(); layer=L.layerGroup().addTo(map);
