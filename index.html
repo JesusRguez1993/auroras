@@ -250,6 +250,22 @@ async function loadView(){
   }catch(e){if(req===viewReq)$('heatSt').textContent='No se pudo cargar el mapa de nubes';}
 }
 function scheduleView(){clearTimeout(viewTimer);viewTimer=setTimeout(loadView,650);}
+// nubes que tapan: bajas y medias cuentan enteras; solo se descuenta un poco si es nube alta sola
+const effCloud=(t,l,m,h)=>{if(t==null)return null;const lm=Math.max(l??0,m??0);return clamp(Math.max(lm,t-.3*Math.max(0,(h??0)-lm)),0,100);};
+const clearOf=cl=>cl==null?.5:Math.pow(1-cl/100,1.5);
+function modelClouds(i){
+  const out=[];
+  for(const M of wx.models){const t=M.t[i];if(t==null)continue;out.push({n:M.n,t,l:M.l[i],m:M.m[i],h:M.h[i],e:effCloud(t,M.l[i],M.m[i],M.h[i])});}
+  return out;
+}
+// consenso: media entre la mediana y el valor más nuboso, para no fiarse del modelo más optimista
+function consensus(mc){
+  if(!mc.length)return{cl:null,sd:null};
+  const v=mc.map(m=>m.e).sort((a,b)=>a-b),med=v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2;
+  const mean=v.reduce((a,b)=>a+b)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);
+  return{cl:.75*med+.25*v[v.length-1],sd};
+}
+
 // ---------- cálculo ----------
 function hourIdx(){const T=wx.hourly.time,now=Date.now()/1000;let i=0;while(i<T.length-1&&T[i+1]<=now)i++;return i;}
 function probAt(i){
