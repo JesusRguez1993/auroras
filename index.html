@@ -35,7 +35,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-of
 <button>Calcular</button>
 <button type="button" class="alt" id="geo">Mi ubicación</button>
 </form>
-<div id="msg">También puedes tocar el mapa para elegir punto.</div>
+<div id="msg">El mapa de calor cubre toda la vista: muévelo o haz zoom.</div>
 </div>
 
 <style>
@@ -48,6 +48,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-of
 .bar{height:10px;background:#06101a;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sky)}
 #map{height:440px;border-radius:12px;background:#06101a}
 .legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.pop{font:15px/1.4 'Hanken Grotesk',sans-serif;color:#07131f}.pop b{font-size:22px}.pop button{display:block;margin-top:6px;min-height:36px}
 .grad{height:8px;border-radius:4px;background:linear-gradient(90deg,#16324a,#1f6f8b,#2fbf8f,#9cff6a,#ffe45c,#ff5c8a)}
 </style>
 <div class="top">
@@ -60,7 +61,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-of
 <div class="card">
 <div id="map"></div>
 <div class="grad" style="margin-top:10px"></div>
-<div class="legend"><span>0 %</span><span>mapa de calor para la hora elegida</span><span>80 %+</span></div>
+<div class="legend"><span>0 %</span><span id="heatSt">mapa de calor para la hora elegida</span><span>80 %+</span></div>
 </div>
 </div>
 
@@ -227,32 +228,28 @@ async function loadWx(p){
     return{n:m.n,t:pick(m.t),l:pick(m.l),m:pick(m.m),h:pick(m.h)};});
   return{hourly:{time},models,tried:res.length};
 }
-function gridPts(p){
-  const N=9,dLat=1.4,dLon=Math.min(8,1.4/Math.max(.2,Math.cos(p.lat*R)));const out=[];
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++)out.push({lat:+(p.lat-dLat+2*dLat*i/(N-1)).toFixed(3),lon:+(p.lon-dLon+2*dLon*j/(N-1)).toFixed(3)});
-  return{pts:out,hLat:dLat/(N-1),hLon:dLon/(N-1)};
+// ---------- rejilla que cubre toda la vista del mapa ----------
+let viewReq=0,viewTimer=null,heat=null,overlay=null,selT=null;
+const wrap=x=>((x+540)%360)-180;
+function viewGrid(){
+  const b=map.getBounds().pad(.08),N=13,M=13;
+  const s=Math.max(-84,b.getSouth()),n=Math.min(84,b.getNorth()),w=b.getWest(),e=Math.min(b.getEast(),w+359);
+  const lats=[...Array(N)].map((_,i)=>s+(n-s)*i/(N-1)),lons=[...Array(M)].map((_,j)=>w+(e-w)*j/(M-1));
+  const pts=[];for(const la of lats)for(const lo of lons)pts.push({lat:+la.toFixed(3),lon:+wrap(lo).toFixed(3)});
+  return{N,M,s,n,w,e,lats,lons,pts,zoom:map.getZoom()};
 }
-async function loadGrid(p){
-  const g=gridPts(p);
-  const j=await getJ('https://api.open-meteo.com/v1/forecast?latitude='+g.pts.map(x=>x.lat)+'&longitude='+g.pts.map(x=>x.lon)+'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=3&timeformat=unixtime');
-  g.data=Array.isArray(j)?j:[j];return g;
+async function loadView(){
+  if(!map)return;const req=++viewReq,g=viewGrid();
+  $('heatSt').textContent='Calculando mapa…';
+  try{
+    const parts=[];for(let i=0;i<g.pts.length;i+=85)parts.push(g.pts.slice(i,i+85));
+    const res=await Promise.all(parts.map(P=>getJ('https://api.open-meteo.com/v1/forecast?latitude='+P.map(x=>x.lat)+'&longitude='+P.map(x=>x.lon)+'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=3&timeformat=unixtime')));
+    if(req!==viewReq)return;
+    g.data=res.flatMap(j=>Array.isArray(j)?j:[j]);grid=g;
+    renderHeat(selT||Date.now());
+  }catch(e){if(req===viewReq)$('heatSt').textContent='No se pudo cargar el mapa de nubes';}
 }
-// nubes que tapan: bajas y medias cuentan enteras; solo se descuenta un poco si es nube alta sola
-const effCloud=(t,l,m,h)=>{if(t==null)return null;const lm=Math.max(l??0,m??0);return clamp(Math.max(lm,t-.3*Math.max(0,(h??0)-lm)),0,100);};
-const clearOf=cl=>cl==null?.5:Math.pow(1-cl/100,1.5);
-function modelClouds(i){
-  const out=[];
-  for(const M of wx.models){const t=M.t[i];if(t==null)continue;out.push({n:M.n,t,l:M.l[i],m:M.m[i],h:M.h[i],e:effCloud(t,M.l[i],M.m[i],M.h[i])});}
-  return out;
-}
-// consenso: media entre la mediana y el valor más nuboso, para no fiarse del modelo más optimista
-function consensus(mc){
-  if(!mc.length)return{cl:null,sd:null};
-  const v=mc.map(m=>m.e).sort((a,b)=>a-b),med=v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2;
-  const mean=v.reduce((a,b)=>a+b)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);
-  return{cl:.75*med+.25*v[v.length-1],sd};
-}
-
+function scheduleView(){clearTimeout(viewTimer);viewTimer=setTimeout(loadView,650);}
 // ---------- cálculo ----------
 function hourIdx(){const T=wx.hourly.time,now=Date.now()/1000;let i=0;while(i<T.length-1&&T[i+1]<=now)i++;return i;}
 function probAt(i){
@@ -304,30 +301,59 @@ function renderSpace(r){
   $('st').innerHTML='Estado: '+Object.keys(nm).map(k=>'<span class="'+(st[k]?'ok':'ko')+'">'+nm[k]+(st[k]?' ✓':' ✗')+'</span>').join(' · ')+
     ' · <span class="'+(wx?'ok':'ko')+'">Nubes: '+(wx?wx.models.length+'/'+wx.tried+' modelos ✓':'✗')+'</span>'+(s.ovTime?' · OVATION válido para '+esc(fmtT(tt(s.ovTime))):'');
 }
+function rgbOf(p){
+  const st=[[0,[22,50,74]],[.15,[31,111,139]],[.3,[47,191,143]],[.45,[156,255,106]],[.6,[255,228,92]],[.8,[255,92,138]]];
+  for(let k=1;k<st.length;k++)if(p<=st[k][0]){const[a,c1]=st[k-1],[b,c2]=st[k],f=(p-a)/(b-a);return c1.map((v,i)=>v+(c2[i]-v)*f);}
+  return[255,92,138];
+}
+function bil(A,N,M,fi,fj){
+  fi=clamp(fi,0,N-1);fj=clamp(fj,0,M-1);const i=Math.min(N-2,Math.floor(fi)),j=Math.min(M-2,Math.floor(fj)),u=fi-i,v=fj-j;
+  const g=(a,b)=>A[a*M+b];const q=[g(i,j),g(i,j+1),g(i+1,j),g(i+1,j+1)];if(q.some(x=>x==null))return q.find(x=>x!=null)??null;
+  return(1-u)*((1-v)*q[0]+v*q[1])+u*((1-v)*q[2]+v*q[3]);
+}
+function heatAt(lat,lon){
+  if(!heat)return null;const g=heat.g;let lo=lon;while(lo<g.w)lo+=360;while(lo>g.w+360)lo-=360;
+  const fi=(lat-g.s)/(g.n-g.s)*(g.N-1),fj=(lo-g.w)/(g.e-g.w)*(g.M-1);
+  if(fi<0||fi>g.N-1||fj<0||fj>g.M-1)return null;
+  return{p:bil(heat.P,g.N,g.M,fi,fj),cl:bil(heat.C,g.N,g.M,fi,fj)};
+}
 function renderHeat(t){
-  if(!map)return; if(layer)layer.remove(); layer=L.layerGroup().addTo(map);
-  if(!grid)return;
-  const T=grid.data[0].hourly.time,k=T.findIndex(x=>x*1000>=t-1800e3),ahead=(t-Date.now())/36e5,moon=1-.25*moonIllum(t);
-  grid.pts.forEach((g,n)=>{const H=grid.data[n]&&grid.data[n].hourly;if(!H)return;
-    const cl=effCloud(H.cloud_cover[k],H.cloud_cover_low[k],H.cloud_cover_mid[k],H.cloud_cover_high[k]);
-    const p=pAurora(g.lat,g.lon,t,ahead)*dark(sunEl(t,g.lat,g.lon))*clearOf(cl)*moon;
-    L.rectangle([[g.lat-grid.hLat,g.lon-grid.hLon],[g.lat+grid.hLat,g.lon+grid.hLon]],{stroke:false,fillColor:color(p),fillOpacity:.55})
-      .bindTooltip(pct(p)+' · nubes '+(cl==null?'?':Math.round(cl)+' %')).addTo(layer);});
+  selT=t;if(!map||!grid)return;
+  const g=grid,ahead=(t-Date.now())/36e5,moon=1-.25*moonIllum(t),P=[],C=[];
+  g.pts.forEach((q,n)=>{const H=g.data[n]&&g.data[n].hourly;
+    if(!H){P.push(null);C.push(null);return;}
+    const k=H.time.findIndex(x=>x*1000>=t-1800e3);
+    const cl=k<0?null:effCloud(H.cloud_cover[k],H.cloud_cover_low[k],H.cloud_cover_mid[k],H.cloud_cover_high[k]);
+    C.push(cl);P.push(pAurora(q.lat,q.lon,t,ahead)*dark(sunEl(t,q.lat,q.lon))*clearOf(cl)*moon);});
+  heat={g,P,C};
+  const z=map.getZoom(),a=map.project([g.n,g.w],z),b=map.project([g.s,g.e],z),pw=b.x-a.x,ph=b.y-a.y;
+  const W=180,Hh=clamp(Math.round(W*ph/pw),40,360),cv=document.createElement('canvas');cv.width=W;cv.height=Hh;
+  const ctx=cv.getContext('2d'),img=ctx.createImageData(W,Hh);
+  const rowLat=[...Array(Hh)].map((_,y)=>map.unproject([a.x,a.y+ph*(y+.5)/Hh],z).lat);
+  const colLon=[...Array(W)].map((_,x)=>g.w+(g.e-g.w)*(x+.5)/W);
+  for(let y=0;y<Hh;y++){const fi=(rowLat[y]-g.s)/(g.n-g.s)*(g.N-1);
+    for(let x=0;x<W;x++){const p=bil(P,g.N,g.M,fi,(colLon[x]-g.w)/(g.e-g.w)*(g.M-1)),o=(y*W+x)*4;
+      if(p==null){img.data[o+3]=0;continue;}
+      const c=rgbOf(p);img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255*(p<.01?.1:clamp(.25+p*1.2,.25,.7));}}
+  ctx.putImageData(img,0,0);
+  if(overlay)overlay.remove();
+  overlay=L.imageOverlay(cv.toDataURL(),[[g.s,g.w],[g.n,g.e]],{interactive:false,className:'heat'}).addTo(map);
+  const mx=Math.max(...P.filter(x=>x!=null));
+  $('heatSt').textContent=fmtT(t)+' · máximo en pantalla '+(isFinite(mx)?pct(mx):'–');
 }
 
 // ---------- flujo ----------
-async function go(p,label){
-  pt=p;selH=0;wx=null;grid=null;
+async function go(p,label,keepView){
+  pt=p;if(!keepView)selH=0;wx=null;
   try{localStorage.setItem('aur-pt',JSON.stringify(p));}catch(e){}
   $('where').textContent=(label?label+' · ':'')+p.lat.toFixed(4)+', '+p.lon.toFixed(4);
   msg('Consultando NOAA y modelos meteorológicos…');
-  if(map){map.setView([p.lat,p.lon],7);if(mk)mk.remove();mk=L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:2,fillColor:'#ff5c8a',fillOpacity:1}).addTo(map);}
-  const [s,w,g]=await Promise.allSettled([space?Promise.resolve(space):loadSpace(),loadWx(p),loadGrid(p)]);
+  if(map){if(!keepView){map.setView([p.lat,p.lon],6);scheduleView();}if(mk)mk.remove();mk=L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:2,fillColor:'#ff5c8a',fillOpacity:1}).addTo(map);}
+  const [s,w]=await Promise.allSettled([space?Promise.resolve(space):loadSpace(),loadWx(p)]);
   if(s.status==='fulfilled')space=s.value;
   if(w.status==='fulfilled')wx=w.value;
-  if(g.status==='fulfilled')grid=g.value;
   if(!wx){msg('No se pudo obtener la previsión meteorológica. Revisa la conexión.');renderSpace({t:Date.now()});return;}
-  msg('Actualizado '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'. Toca el mapa para cambiar de punto.');
+  msg('Actualizado '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'. Mueve el mapa para ver otras zonas; toca un sitio para ver su %.');
   render();
 }
 async function fromText(s){
@@ -344,13 +370,20 @@ $('geo').addEventListener('click',()=>{
   navigator.geolocation.getCurrentPosition(p=>go({lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)},'Tu ubicación'),()=>msg('No se pudo obtener la ubicación.'));
 });
 $('tl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){selH=+b.dataset.i;render();}});
-setInterval(()=>{space=null;if(pt)go(pt,null);},15*6e4);
+setInterval(()=>{space=null;if(pt)go(pt,null,true).then(loadView);},15*6e4);
 
 if(window.L){
   map=L.map('map',{zoomControl:true}).setView([66.5,25.7],5);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri, HERE, Garmin, © OpenStreetMap',maxZoom:16}).addTo(map);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:16}).addTo(map);
-  map.on('click',e=>go({lat:+e.latlng.lat.toFixed(4),lon:+e.latlng.lng.toFixed(4)}));
+  map.on('moveend',scheduleView);
+  map.on('click',e=>{
+    const v=heatAt(e.latlng.lat,e.latlng.lng),d=document.createElement('div');d.className='pop';
+    const b0=document.createElement('b');b0.textContent=v&&v.p!=null?pct(v.p):'–';d.append(b0,document.createElement('br'));
+    d.append('Nubes ≈ '+(v&&v.cl!=null?Math.round(v.cl)+' %':'?'));
+    const bt=document.createElement('button');bt.textContent='Detalle aquí';
+    bt.onclick=()=>{map.closePopup();go({lat:+e.latlng.lat.toFixed(4),lon:+wrap(e.latlng.lng).toFixed(4)},null,true);};
+    d.append(bt);L.popup().setLatLng(e.latlng).setContent(d).openOn(map);});
 }
 let saved=null;try{saved=JSON.parse(localStorage.getItem('aur-pt'));}catch(e){}
 go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'Rovaniemi');
