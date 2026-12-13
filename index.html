@@ -93,12 +93,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <div class="grid" id="sw"></div>
 </div>
 <div class="card">
-<h2>Nubes por modelo en la hora elegida</h2>
-<table><thead><tr><th>Modelo</th><th>Total</th><th>Bajas</th><th>Medias</th><th>Altas</th></tr></thead><tbody id="mods"></tbody></table>
+<h2>Nubes por fuente en la hora elegida</h2>
+<table><thead><tr><th>Fuente</th><th>Total</th><th>Bajas</th><th>Medias</th><th>Altas</th></tr></thead><tbody id="mods"></tbody></table>
 </div>
 <div class="card" id="src">
 <p id="st"></p>
-<p>Fuentes: <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp observado, estimado cada minuto y previsto</a>, <a href="https://kp.gfz-potsdam.de/">Hp30 de GFZ Potsdam</a>, viento solar en tiempo real (NOAA RTSW). Nubes: <a href="https://open-meteo.com/">Open‑Meteo</a> con ECMWF IFS, ECMWF AIFS, GFS, ICON, MET Norway Nordic, DMI Harmonie, UK Met Office, Météo‑France, GEM y JMA, más <a href="https://api.met.no/">MET Norway (yr.no)</a> directo. Se usa un consenso prudente entre modelos (pesa más el más nuboso). Sol y Luna calculados en el navegador.</p>
+<p>Fuentes: <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp observado, estimado cada minuto y previsto</a>, <a href="https://kp.gfz-potsdam.de/">Hp30 de GFZ Potsdam</a>, viento solar en tiempo real (NOAA RTSW). Nubes: <a href="https://open-meteo.com/">Open‑Meteo</a> con ECMWF IFS, ECMWF AIFS, GFS, ICON, MET Norway Nordic, DMI Harmonie, UK Met Office, Météo‑France, GEM y JMA, más <a href="https://api.met.no/">MET Norway (yr.no)</a> directo, la previsión MEPS del <a href="https://en.ilmatieteenlaitos.fi/open-data">FMI</a> y la nubosidad observada en la estación del FMI más cercana. Se usa un consenso prudente entre modelos (pesa más el más nuboso). Sol y Luna calculados en el navegador.</p>
 <p>Es una estimación heurística: probabilidad = actividad auroral visible desde el punto × oscuridad × cielo despejado × efecto de la Luna. OVATION sólo cubre la próxima hora; más allá se usa la previsión de Kp.</p>
 </div>
 </main>
@@ -214,19 +214,63 @@ function pAurora(lat,lon,t,hoursAhead){
 
 // ---------- tiempo ----------
 // cada modelo por separado: si uno falla o no cubre la zona, los demás siguen
+const cacheGet=k=>{try{const o=JSON.parse(localStorage.getItem(k));return o&&Date.now()-o.ts<20*6e4?o.d:null;}catch(e){return null;}};
+const cacheSet=(k,d)=>{try{localStorage.setItem(k,JSON.stringify({ts:Date.now(),d}));}catch(e){}};
+// Open‑Meteo: UNA sola petición con todos los modelos (antes eran 10), guardada 20 min
+async function openMeteo(p){
+  const key='om:'+p.lat.toFixed(2)+','+p.lon.toFixed(2),c=cacheGet(key);if(c)return c;
+  const u=L=>'https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=3&timeformat=unixtime&models='+L.map(m=>m[0]).join(',');
+  let list=MODELS,j;
+  try{j=await getJ(u(list));}catch(e){if(e.status!==400)throw e;list=MODELS.filter(m=>/ecmwf_ifs|gfs|icon|metno/.test(m[0]));j=await getJ(u(list));}
+  const H=j.hourly,out=list.map(([id,n])=>({n,src:'Open‑Meteo',time:H.time,t:H['cloud_cover_'+id],l:H['cloud_cover_low_'+id],m:H['cloud_cover_mid_'+id],h:H['cloud_cover_high_'+id]}));
+  cacheSet(key,out);return out;
+}
+function fmiParse(xml){
+  const d=new DOMParser().parseFromString(xml,'text/xml'),out=[];
+  for(const e of d.getElementsByTagNameNS('*','BsWfsElement')){
+    const g=n=>{const x=e.getElementsByTagNameNS('*',n)[0];return x?x.textContent.trim():'';};
+    const pos=g('pos').split(/\s+/).map(Number);
+    out.push({t:Date.parse(g('Time')),k:g('ParameterName'),v:parseFloat(g('ParameterValue')),lat:pos[0],lon:pos[1]});}
+  return out;
+}
+async function getT(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}
+const FMI='https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=';
+// FMI: previsión MEPS de alta resolución (Nórdicos)
+async function fmiForecast(p){
+  const P='TotalCloudCover,LowCloudCover,MediumCloudCover,HighCloudCover';
+  let rows=[];
+  for(const q of ['fmi::forecast::meps::surface::point::simple','fmi::forecast::harmonie::surface::point::simple']){
+    try{rows=fmiParse(await getT(FMI+q+'&latlon='+p.lat+','+p.lon+'&parameters='+P+'&timestep=60'));if(rows.length)break;}catch(e){}
+  }
+  if(!rows.length)throw new Error('sin datos FMI');
+  const by=new Map();for(const r of rows){const s=Math.round(r.t/1000);if(!by.has(s))by.set(s,{});by.get(s)[r.k]=isFinite(r.v)?r.v:null;}
+  const time=[...by.keys()].sort((a,b)=>a-b),f=k=>time.map(x=>by.get(x)[k]??null);
+  return{n:'FMI MEPS (Finlandia)',src:'FMI',time,t:f('TotalCloudCover'),l:f('LowCloudCover'),m:f('MediumCloudCover'),h:f('HighCloudCover')};
+}
+// FMI: nubosidad OBSERVADA en la estación más cercana (octas)
+async function fmiObs(p){
+  const st=new Date(Date.now()-3*36e5).toISOString().slice(0,19)+'Z';
+  const rows=fmiParse(await getT(FMI+'fmi::observations::weather::simple&latlon='+p.lat+','+p.lon+'&maxlocations=1&parameters=n_man&timestep=10&starttime='+st))
+    .filter(r=>isFinite(r.v)&&r.v>=0);
+  if(!rows.length)return null;
+  const r=rows.sort((a,b)=>b.t-a.t)[0],dist=Math.hypot((r.lat-p.lat)*111,(r.lon-p.lon)*111*Math.cos(p.lat*R));
+  return{cl:r.v>=8?100:r.v/8*100,octas:r.v,t:r.t,dist};
+}
 async function loadWx(p){
-  const base='https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=3&timeformat=unixtime&models=';
-  const om=MODELS.map(([id,n])=>getJ(base+id).then(j=>({n,src:'Open‑Meteo',time:j.hourly.time,t:j.hourly.cloud_cover,l:j.hourly.cloud_cover_low,m:j.hourly.cloud_cover_mid,h:j.hourly.cloud_cover_high})));
   const met=getJ('https://api.met.no/weatherapi/locationforecast/2.0/complete?lat='+p.lat.toFixed(4)+'&lon='+p.lon.toFixed(4)).then(j=>{
     const ts=j.properties.timeseries,d=x=>x.data.instant.details;
-    return{n:'yr.no (MET directo)',src:'api.met.no',time:ts.map(x=>Date.parse(x.time)/1000),t:ts.map(x=>d(x).cloud_area_fraction),l:ts.map(x=>d(x).cloud_area_fraction_low),m:ts.map(x=>d(x).cloud_area_fraction_medium),h:ts.map(x=>d(x).cloud_area_fraction_high)};});
-  const res=await Promise.allSettled([...om,met]);
-  const ok=res.filter(r=>r.status==='fulfilled').map(r=>r.value).filter(m=>m.t&&m.t.some(v=>v!=null));
+    return{n:'yr.no (MET Norway)',src:'api.met.no',time:ts.map(x=>Date.parse(x.time)/1000),t:ts.map(x=>d(x).cloud_area_fraction),l:ts.map(x=>d(x).cloud_area_fraction_low),m:ts.map(x=>d(x).cloud_area_fraction_medium),h:ts.map(x=>d(x).cloud_area_fraction_high)};});
+  const [om,mt,fm,ob]=await Promise.allSettled([openMeteo(p),met,fmiForecast(p),fmiObs(p)]);
+  const all=[...(om.status==='fulfilled'?om.value:[]),...[mt,fm].filter(r=>r.status==='fulfilled').map(r=>r.value)];
+  const ok=all.filter(m=>m.t&&m.t.some(v=>v!=null));
+  const errs={'Open‑Meteo (10 modelos)':om.status==='rejected'?om.reason.message:null,'yr.no':mt.status==='rejected'?mt.reason.message:null,'FMI':fm.status==='rejected'?fm.reason.message:null};
+  const obs=ob.status==='fulfilled'?ob.value:null;
   if(!ok.length)throw new Error('sin modelos');
-  const master=ok.find(m=>m.src==='Open‑Meteo')||ok[0],time=master.time;
+  const master=ok.find(m=>m.src==='Open‑Meteo')||ok[0];
+  const t0=Math.floor(Date.now()/36e5)*3600-3*3600,time=master.time.filter(x=>x>=t0);
   const models=ok.map(m=>{const ix=new Map(m.time.map((x,i)=>[x,i]));const pick=a=>time.map(x=>{const i=ix.get(x);return a&&i!=null?a[i]:null;});
     return{n:m.n,t:pick(m.t),l:pick(m.l),m:pick(m.m),h:pick(m.h)};});
-  return{hourly:{time},models,tried:res.length};
+  return{hourly:{time},models,tried:MODELS.length+2,errs,obs};
 }
 // ---------- rejilla que cubre toda la vista del mapa ----------
 let viewReq=0,viewTimer=null,heat=null,overlay=null,selT=null;
@@ -246,9 +290,11 @@ async function loadView(){
   const req=++viewReq,g=viewGrid();
   $('heatSt').textContent='Calculando mapa…';
   const url='https://api.open-meteo.com/v1/forecast?latitude='+g.pts.map(x=>x.lat).join(',')+'&longitude='+g.pts.map(x=>x.lon).join(',')+'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=2&timeformat=unixtime';
+  const ck='g:'+url.length+':'+g.pts[0].lat+','+g.pts[0].lon+','+g.zoom,cg=cacheGet(ck);
+  if(cg){g.data=cg;grid=g;renderHeat(selT||Date.now());return;}
   for(let tries=0;tries<3;tries++){
     try{
-      const j=await getJ(url);if(req!==viewReq)return;
+      const j=await getJ(url);cacheSet(ck,Array.isArray(j)?j:[j]);if(req!==viewReq)return;
       g.data=Array.isArray(j)?j:[j];g.noClouds=false;grid=g;renderHeat(selT||Date.now());return;
     }catch(e){
       if(req!==viewReq)return;
@@ -282,9 +328,13 @@ function consensus(mc){
 function hourIdx(){const T=wx.hourly.time,now=Date.now()/1000;let i=0;while(i<T.length-1&&T[i+1]<=now)i++;return i;}
 function probAt(i){
   const t=wx.hourly.time[i]*1000,ahead=(t-Date.now())/36e5;
-  const mc=modelClouds(i),{cl,sd}=consensus(mc);
+  const mc=modelClouds(i);let{cl,sd}=consensus(mc),usedObs=false;
+  // la observación real manda en la hora actual (estación a menos de 60 km, dato de menos de 2 h)
+  const o=wx.obs;if(o&&o.dist<60&&Math.abs(t-o.t)<2*36e5&&Math.abs(t-Date.now())<2*36e5){cl=cl==null?o.cl:.65*o.cl+.35*cl;usedObs=true;}
+  // con menos de 3 fuentes no fiarse: se asume al menos la mitad de nubes de lo incierto
+  if(cl!=null&&mc.length<3&&!usedObs)cl=Math.max(cl,cl+(100-cl)*.35);
   const a=pAurora(pt.lat,pt.lon,t,ahead),dk=dark(sunEl(t,pt.lat,pt.lon)),clear=clearOf(cl),moon=1-.25*moonIllum(t);
-  return{t,a,dk,clear,moon,p:a*dk*clear*moon,mc,cl,sd};
+  return{t,a,dk,clear,moon,p:a*dk*clear*moon,mc,cl,sd,usedObs};
 }
 function color(p){
   const st=[[0,[22,50,74]],[.15,[31,111,139]],[.3,[47,191,143]],[.45,[156,255,106]],[.6,[255,228,92]],[.8,[255,92,138]]];
@@ -300,8 +350,9 @@ function render(){
   if(selH<i0||selH>=i0+N)selH=i0;
   const r=probAt(selH);
   $('big').textContent=pct(r.p);$('verdict').textContent=verdict(r.p);
-  $('when').textContent=fmtT(r.t)+(selH===i0?' (ahora)':'')+' · '+r.mc.length+' modelos de nubes · '+
-    (r.sd==null?'':r.sd<15?'los modelos coinciden':r.sd<30?'los modelos discrepan algo':'los modelos discrepan mucho');
+  $('when').textContent=fmtT(r.t)+(selH===i0?' (ahora)':'')+' · '+r.mc.length+(r.mc.length===1?' fuente de nubes':' fuentes de nubes')+
+    (r.mc.length<3?' · ⚠ pocas fuentes, poco fiable':r.sd<15?' · coinciden':r.sd<30?' · discrepan algo':' · discrepan mucho')+
+    (r.usedObs?' · nubes observadas: '+wx.obs.octas+'/8 octas en estación a '+Math.round(wx.obs.dist)+' km':'');
   const F=[['Actividad auroral',r.a],['Oscuridad',r.dk],['Cielo despejado',r.clear],['Luna',r.moon]];
   $('factors').innerHTML=F.map(([n,v])=>'<div class="f"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div><span>'+pct(v)+'</span></div>').join('');
   // línea temporal
@@ -310,7 +361,9 @@ function render(){
   $('tl').innerHTML=h;
   $('selLbl').textContent='Seleccionada: '+fmtT(r.t)+' · '+pct(r.p)+' · nubes '+(r.cl==null?'?':Math.round(r.cl)+' %');
   const sb=$('tl').querySelector('.sel');if(sb)sb.scrollIntoView({block:'nearest',inline:'nearest'});
-  $('mods').innerHTML=r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="5">Sin datos</td></tr>';
+  const obsRow=wx.obs?'<tr><td><b>Observado FMI</b> ('+Math.round(wx.obs.dist)+' km, '+esc(new Date(wx.obs.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+'/8 octas</td></tr>':'';
+  const errRows=Object.entries(wx.errs||{}).filter(([k,v])=>v).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td colspan="4" class="ko">✗ '+esc(v)+'</td></tr>').join('');
+  $('mods').innerHTML=obsRow+r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')+errRows||'<tr><td colspan="5">Sin datos</td></tr>';
   renderSpace(r);renderHeat(r.t);
 }
 function renderSpace(r){
@@ -327,7 +380,7 @@ function renderSpace(r){
   $('sw').innerHTML=K.map(([b,sp])=>'<div class="k"><b>'+esc(b)+'</b><span>'+esc(sp)+'</span></div>').join('');
   const st=s.st||{},nm={ovation:'OVATION',kp:'Kp previsto',kp1m:'Kp 1 min',hp30:'Hp30 GFZ',mag:'Campo magnético',plasma:'Plasma'};
   $('st').innerHTML='Estado: '+Object.keys(nm).map(k=>'<span class="'+(st[k]?'ok':'ko')+'">'+nm[k]+(st[k]?' ✓':' ✗')+'</span>').join(' · ')+
-    ' · <span class="'+(wx?'ok':'ko')+'">Nubes: '+(wx?wx.models.length+'/'+wx.tried+' modelos ✓':'✗')+'</span>'+(s.ovTime?' · OVATION válido para '+esc(fmtT(tt(s.ovTime))):'');
+    ' · <span class="'+(wx&&wx.models.length>=3?'ok':'ko')+'">Nubes: '+(wx?wx.models.length+'/'+wx.tried+' fuentes':'✗')+'</span> · <span class="'+(wx&&wx.obs?'ok':'ko')+'">Observación FMI '+(wx&&wx.obs?'✓':'✗')+'</span>'+(s.ovTime?' · OVATION válido para '+esc(fmtT(tt(s.ovTime))):'');
 }
 function rgbOf(p){
   const st=[[0,[22,50,74]],[.15,[31,111,139]],[.3,[47,191,143]],[.45,[156,255,106]],[.6,[255,228,92]],[.8,[255,92,138]]];
@@ -398,7 +451,7 @@ $('geo').addEventListener('click',()=>{
   navigator.geolocation.getCurrentPosition(p=>go({lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)},'Tu ubicación'),()=>msg('No se pudo obtener la ubicación.'));
 });
 $('tl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){selH=+b.dataset.i;render();}});
-setInterval(()=>{space=null;if(pt)go(pt,null,true).then(loadView);},15*6e4);
+setInterval(()=>{space=null;if(pt)go(pt,null,true);},15*6e4);
 
 if(window.L){
   map=L.map('map',{zoomControl:true}).setView([66.5,25.7],5);
