@@ -149,7 +149,7 @@ function magLat(lat,lon){const pl=80.8*R,pn=-72.7*R;return Math.asin(Math.sin(la
 // ---------- NOAA ----------
 const rows=j=>Array.isArray(j)&&Array.isArray(j[0])?j.slice(1).map(r=>Object.fromEntries(j[0].map((k,i)=>[k,r[i]]))):j;
 const tt=s=>{s=String(s).replace(' ','T');return Date.parse(/Z|[+-]\d\d:?\d\d$/.test(s)?s:s+'Z');};
-async function getJ(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json();}
+async function getJ(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok){let why='';try{why=(await r.json()).reason||'';}catch(e){}const er=new Error('HTTP '+r.status+(why?': '+why:''));er.status=r.status;throw er;}return r.json();}
 async function loadSpace(){
   const iso=d=>new Date(d).toISOString().slice(0,19)+'Z';
   const [k1,hp]=await Promise.allSettled([getJ(SW+'json/planetary_k_index_1m.json'),
@@ -232,22 +232,34 @@ async function loadWx(p){
 let viewReq=0,viewTimer=null,heat=null,overlay=null,selT=null;
 const wrap=x=>((x+540)%360)-180;
 function viewGrid(){
-  const b=map.getBounds().pad(.08),N=13,M=13;
+  const b=map.getBounds().pad(.15),N=10,M=10;
   const s=Math.max(-84,b.getSouth()),n=Math.min(84,b.getNorth()),w=b.getWest(),e=Math.min(b.getEast(),w+359);
   const lats=[...Array(N)].map((_,i)=>s+(n-s)*i/(N-1)),lons=[...Array(M)].map((_,j)=>w+(e-w)*j/(M-1));
   const pts=[];for(const la of lats)for(const lo of lons)pts.push({lat:+la.toFixed(3),lon:+wrap(lo).toFixed(3)});
   return{N,M,s,n,w,e,lats,lons,pts,zoom:map.getZoom()};
 }
 async function loadView(){
-  if(!map)return;const req=++viewReq,g=viewGrid();
+  if(!map)return;
+  // si la vista sigue dentro de la zona ya cargada, no se vuelve a pedir nada
+  const vb=map.getBounds();
+  if(grid&&grid.data&&Math.abs(map.getZoom()-grid.zoom)<=1&&vb.getSouth()>=grid.s&&vb.getNorth()<=grid.n&&vb.getWest()>=grid.w&&vb.getEast()<=grid.e){renderHeat(selT||Date.now());return;}
+  const req=++viewReq,g=viewGrid();
   $('heatSt').textContent='Calculando mapa…';
-  try{
-    const parts=[];for(let i=0;i<g.pts.length;i+=85)parts.push(g.pts.slice(i,i+85));
-    const res=await Promise.all(parts.map(P=>getJ('https://api.open-meteo.com/v1/forecast?latitude='+P.map(x=>x.lat)+'&longitude='+P.map(x=>x.lon)+'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=3&timeformat=unixtime')));
-    if(req!==viewReq)return;
-    g.data=res.flatMap(j=>Array.isArray(j)?j:[j]);grid=g;
-    renderHeat(selT||Date.now());
-  }catch(e){if(req===viewReq)$('heatSt').textContent='No se pudo cargar el mapa de nubes';}
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+g.pts.map(x=>x.lat).join(',')+'&longitude='+g.pts.map(x=>x.lon).join(',')+'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=2&timeformat=unixtime';
+  for(let tries=0;tries<3;tries++){
+    try{
+      const j=await getJ(url);if(req!==viewReq)return;
+      g.data=Array.isArray(j)?j:[j];g.noClouds=false;grid=g;renderHeat(selT||Date.now());return;
+    }catch(e){
+      if(req!==viewReq)return;
+      g.err=e.status===429?'límite de Open‑Meteo alcanzado':(e.message||'sin conexión');
+      $('heatSt').textContent='Nubes del mapa: '+g.err+' · reintentando…';
+      await new Promise(r=>setTimeout(r,e.status===429?15000:3000));
+    }
+  }
+  if(req!==viewReq)return;
+  // sin nubes por zona: se dibuja actividad × oscuridad y se avisa
+  g.data=null;g.noClouds=true;grid=g;renderHeat(selT||Date.now());
 }
 function scheduleView(){clearTimeout(viewTimer);viewTimer=setTimeout(loadView,650);}
 // nubes que tapan: bajas y medias cuentan enteras; solo se descuenta un poco si es nube alta sola
@@ -336,8 +348,8 @@ function heatAt(lat,lon){
 function renderHeat(t){
   selT=t;if(!map||!grid)return;
   const g=grid,ahead=(t-Date.now())/36e5,moon=1-.25*moonIllum(t),P=[],C=[];
-  g.pts.forEach((q,n)=>{const H=g.data[n]&&g.data[n].hourly;
-    if(!H){P.push(null);C.push(null);return;}
+  g.pts.forEach((q,n)=>{const H=g.data&&g.data[n]&&g.data[n].hourly;
+    if(!H){C.push(null);P.push(g.noClouds?pAurora(q.lat,q.lon,t,ahead)*dark(sunEl(t,q.lat,q.lon))*moon:null);return;}
     const k=H.time.findIndex(x=>x*1000>=t-1800e3);
     const cl=k<0?null:effCloud(H.cloud_cover[k],H.cloud_cover_low[k],H.cloud_cover_mid[k],H.cloud_cover_high[k]);
     C.push(cl);P.push(pAurora(q.lat,q.lon,t,ahead)*dark(sunEl(t,q.lat,q.lon))*clearOf(cl)*moon);});
@@ -355,7 +367,7 @@ function renderHeat(t){
   if(overlay)overlay.remove();
   overlay=L.imageOverlay(cv.toDataURL(),[[g.s,g.w],[g.n,g.e]],{interactive:false,className:'heat'}).addTo(map);
   const mx=Math.max(...P.filter(x=>x!=null));
-  $('heatSt').textContent=fmtT(t)+' · máximo en pantalla '+(isFinite(mx)?pct(mx):'–');
+  $('heatSt').textContent=fmtT(t)+' · máx. '+(isFinite(mx)?pct(mx):'–')+(g.noClouds?' · SIN NUBES ('+g.err+')':'');
 }
 
 // ---------- flujo ----------
