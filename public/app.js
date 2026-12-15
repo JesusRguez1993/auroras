@@ -1,7 +1,7 @@
 {
 const $=id=>document.getElementById(id), R=Math.PI/180;
 const LANG=document.documentElement.lang||'es',tx=(es,en)=>LANG==='es'?es:LANG==='en'?en:((window.I18N&&I18N[LANG]&&I18N[LANG][en])??en),
-  LOC={es:'es-ES',en:'en-GB',it:'it-IT',de:'de-DE',zh:'zh-CN'}[LANG]||'en-GB';
+  LOC={es:'es-ES',en:'en-GB',it:'it-IT',de:'de-DE',fr:'fr-FR',zh:'zh-CN'}[LANG]||'en-GB';
 const CFG=document.body.dataset;
 const SW='https://services.swpc.noaa.gov/';
 const API='/api/';

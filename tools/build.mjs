@@ -161,7 +161,7 @@ ${LANGS.map(x => `<link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}"
 ${app ? '<link rel="stylesheet" href="/vendor/leaflet.css">\n<link rel="stylesheet" href="/vendor/maplibre-gl.css">\n' : ''}<link rel="stylesheet" href="/app.css?v=${V}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ''}</head>
 <body${dataAttr}>
-<header class="site"><a class="brand" href="${url.home(l)}">${t.brand}</a><nav class="langs">${LANGS.map(x => x === l ? `<b>${LANG_META[x].label}</b>` : `<a href="${alts[x]}" hreflang="${x}" lang="${x}">${LANG_META[x].label}</a>`).join('')}</nav></header>
+<header class="site"><a class="brand" href="${url.home(l)}">${t.brand}</a><nav class="langs"><select aria-label="Language" onchange="location.href=this.value">${LANGS.map(x => `<option value="${alts[x]}" lang="${x}"${x === l ? ' selected' : ''}>${LANG_META[x].label}</option>`).join('')}</select><noscript>${LANGS.filter(x => x !== l).map(x => `<a href="${alts[x]}" hreflang="${x}">${LANG_META[x].label}</a>`).join(' ')}</noscript></nav></header>
 <main>
 <h1>${esc(h1)}</h1>
 ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
@@ -178,7 +178,7 @@ ${app ? `<script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
 <script src="/model.js?v=${V}"></script>
-${l === 'it' || l === 'de' || l === 'zh' ? `<script src="/i18n.js?v=${V}"></script>\n` : ''}
+${l !== 'es' && l !== 'en' ? `<script src="/i18n.js?v=${V}"></script>\n` : ''}
 <script src="/app.js?v=${V}"></script>` : ''}
 </body>
 </html>

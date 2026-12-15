@@ -1,15 +1,19 @@
 // Textos de las páginas en italiano, alemán y chino (el español y el inglés están en build.mjs y destinations.mjs).
 // Por destino: name (si cambia), country, text (2 párrafos), tips (3). Spots: nombre y descripción.
 
+import { UI_FR, HOME_FR, PRIV_FR, DEST_FR, SPOT_FR } from './i18n-fr.mjs';
+
 export const LANG_META = {
   es: { label: 'Español', loc: 'es_ES', home: '/', dest: s => `/auroras/${s.slug}/`, privacy: '/privacidad/' },
   en: { label: 'English', loc: 'en_GB', home: '/en/', dest: s => `/en/northern-lights/${s.en}/`, privacy: '/en/privacy/' },
+  fr: { label: 'Français', loc: 'fr_FR', home: '/fr/', dest: s => `/fr/aurores-boreales/${s.en}/`, privacy: '/fr/confidentialite/' },
   it: { label: 'Italiano', loc: 'it_IT', home: '/it/', dest: s => `/it/aurora-boreale/${s.en}/`, privacy: '/it/privacy/' },
   de: { label: 'Deutsch', loc: 'de_DE', home: '/de/', dest: s => `/de/polarlichter/${s.en}/`, privacy: '/de/datenschutz/' },
   zh: { label: '中文', loc: 'zh_CN', home: '/zh/', dest: s => `/zh/jiguang/${s.en}/`, privacy: '/zh/privacy/' },
 };
 
 export const UI_X = {
+  fr: UI_FR,
   it: {
     brand: 'Aurora adesso', placeholder: 'Link di Google Maps, coordinate (68.35, 18.83) o nome del luogo',
     calc: 'Calcola', myloc: 'La mia posizione', mapHint: 'La mappa di calore copre tutta la vista: spostala o fai zoom.', pick: 'Scegli un punto',
@@ -58,6 +62,7 @@ export const UI_X = {
 };
 
 export const HOME_X = {
+  fr: HOME_FR,
   it: {
     title: 'Previsioni aurora boreale stanotte: probabilità in tempo reale e mappa di calore',
     desc: 'Calcola la probabilità di vedere l\'aurora boreale ovunque: attività solare in tempo reale (NOAA), nuvole di MET Norway e FMI e mappa di calore delle prossime 36 ore.',
@@ -100,6 +105,7 @@ export const HOME_X = {
 };
 
 export const PRIV_X = {
+  fr: PRIV_FR,
   it: ['Questo sito non richiede registrazione e non conserva dati personali su alcun server.', 'L\'ultimo punto consultato e alcuni dati di previsione sono salvati solo nel tuo browser (memoria locale) per caricare più in fretta. Puoi cancellarli dalle impostazioni del browser.', 'Se usi "La mia posizione", la posizione viene usata sul tuo dispositivo e inviata, arrotondata a circa 1 km, al nostro server per richiedere il meteo. Non viene collegata a te né usata per altro.', 'Il sito è ospitato su Cloudflare, che può registrare dati tecnici delle visite (come l\'indirizzo IP) per sicurezza. La mappa è caricata da OpenFreeMap. I voti sui posti si salvano con un codice cifrato derivato dall\'IP, mai con l\'IP stesso.', 'Se in futuro verranno mostrati annunci (Google AdSense), ti verrà chiesto il consenso prima di usare cookie pubblicitari e questa pagina sarà aggiornata.'],
   de: ['Diese Website verlangt keine Registrierung und speichert keine personenbezogenen Daten auf einem Server.', 'Der zuletzt abgefragte Ort und einige Vorhersagedaten werden nur in deinem Browser (lokaler Speicher) abgelegt, damit die Seite schneller lädt. Du kannst sie in den Browsereinstellungen löschen.', 'Wenn du "Mein Standort" nutzt, wird die Position auf deinem Gerät verwendet und, auf etwa 1 km gerundet, an unseren Server geschickt, um das Wetter abzufragen. Sie wird nicht mit dir verknüpft und für nichts anderes verwendet.', 'Die Website wird bei Cloudflare gehostet, das aus Sicherheitsgründen technische Zugriffsdaten (z. B. die IP-Adresse) protokollieren kann. Die Karte wird von OpenFreeMap geladen. Abstimmungen über Orte werden mit einem verschlüsselten, aus der IP abgeleiteten Code gespeichert, nie mit der IP selbst.', 'Falls künftig Werbung (Google AdSense) angezeigt wird, wird vor der Nutzung von Werbe-Cookies deine Einwilligung eingeholt und diese Seite aktualisiert.'],
   zh: ['本网站无需注册，也不会在任何服务器上保存个人数据。', '你最后查询的地点和部分预报数据仅保存在你的浏览器中（本地存储），以便页面更快加载。你可以在浏览器设置中清除它们。', '如果你使用"我的位置"，位置会在你的设备上使用，并以约 1 公里的精度发送到我们的服务器以获取天气数据。它不会与你关联，也不会用于其他用途。', '本网站托管在 Cloudflare 上，出于安全原因，Cloudflare 可能记录访问的技术数据（例如 IP 地址）。地图由 OpenFreeMap 加载。地点投票使用由 IP 派生的加密代码保存，从不保存 IP 本身。', '如果将来显示广告（Google AdSense），在使用广告 Cookie 之前会征求你的同意，并更新本页面。'],
@@ -107,6 +113,7 @@ export const PRIV_X = {
 
 // Por destino: [nombre (o null si es igual), país, [párrafo1, párrafo2], [consejo1, consejo2, consejo3]]
 export const DEST_X = {
+  fr: DEST_FR,
   it: {
     rovaniemi: [null, 'Lapponia finlandese', ['Rovaniemi si trova proprio sul Circolo Polare Artico, sotto il bordo sud dell\'ovale aurorale: con un\'attività moderata (Kp 2–3) l\'aurora è spesso visibile se il cielo è sereno.', 'La città ha parecchio inquinamento luminoso: conviene allontanarsi qualche chilometro, per esempio sulla collina di Ounasvaara o sulle rive di laghi come il Norvajärvi.'], ['Stagione: da fine agosto a inizio aprile.', 'Guarda verso nord, lontano dalle luci della città.', 'A -20 °C la batteria del telefono dura poco: tienilo in una tasca interna.']],
     levi: [null, 'Lapponia finlandese', ['Levi, la più grande stazione sciistica della Finlandia, si trova circa 150 km a nord del Circolo Polare, in piena zona aurorale. Nelle notti serene l\'aurora è frequente anche con poca attività.', 'La cima del monte Levi e i dintorni del lago Immeljärvi sono buoni punti, con poca luce e orizzonte libero verso nord.'], ['Le piste illuminate disturbano: allontanati.', 'Le ore migliori sono di solito tra le 21:00 e l\'1:00.', 'Controlla la mappa di calore: a volte a 30 km il cielo è sereno.']],
@@ -200,3 +207,5 @@ export const SPOT_X = {
   'prelude-lake': { it: ['Prelude Lake', 'Lago sulla Ingraham Trail, a circa 30 minuti e molto buio.'], de: ['Prelude Lake', 'See an der Ingraham Trail, etwa 30 Minuten entfernt und sehr dunkel.'], zh: ['Prelude 湖', 'Ingraham Trail 沿线的湖，约 30 分钟车程，非常黑暗。'] },
   'aurora-village': { it: ['Aurora Village', 'Campo con tende tipi e visite guidate (a pagamento).'], de: ['Aurora Village', 'Camp mit Tipis und geführten Touren (kostenpflichtig).'], zh: ['极光村', '有印第安帐篷和导览的营地（收费）。'] },
 };
+
+for (const [id, v] of Object.entries(SPOT_FR)) SPOT_X[id].fr = v;
