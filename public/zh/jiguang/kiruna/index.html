@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今晚基律纳极光预报：实时概率与热力图</title>
+<meta name="description" content="基律纳（瑞典拉普兰）现在及未来 36 小时看到极光的概率：太阳活动、云量和热力图。实用建议和最佳观测点。">
+<link rel="canonical" href="https://auroras.jesus-rguez1993.workers.dev/zh/jiguang/kiruna/">
+<link rel="alternate" hreflang="es" href="https://auroras.jesus-rguez1993.workers.dev/auroras/kiruna/">
+<link rel="alternate" hreflang="en" href="https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/kiruna/">
+<link rel="alternate" hreflang="it" href="https://auroras.jesus-rguez1993.workers.dev/it/aurora-boreale/kiruna/">
+<link rel="alternate" hreflang="de" href="https://auroras.jesus-rguez1993.workers.dev/de/polarlichter/kiruna/">
+<link rel="alternate" hreflang="zh-Hans" href="https://auroras.jesus-rguez1993.workers.dev/zh/jiguang/kiruna/">
+<link rel="alternate" hreflang="x-default" href="https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/kiruna/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="今晚基律纳极光预报：实时概率与热力图">
+<meta property="og:description" content="基律纳（瑞典拉普兰）现在及未来 36 小时看到极光的概率：太阳活动、云量和热力图。实用建议和最佳观测点。">
+<meta property="og:url" content="https://auroras.jesus-rguez1993.workers.dev/zh/jiguang/kiruna/">
+<meta property="og:image" content="https://auroras.jesus-rguez1993.workers.dev/icon-512.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="theme-color" content="#07131f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="/app.css?v=mxp7vmo3">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"今晚基律纳极光预报：实时概率与热力图","inLanguage":"zh","about":{"@type":"Place","name":"基律纳","geo":{"@type":"GeoCoordinates","latitude":67.8558,"longitude":20.2253}}}</script>
+</head>
+<body data-lat="67.8558" data-lon="20.2253" data-place="基律纳, 瑞典拉普兰">
+<header class="site"><a class="brand" href="/zh/">极光预报</a><nav class="langs"><a href="/auroras/kiruna/" hreflang="es" lang="es">Español</a><a href="/en/northern-lights/kiruna/" hreflang="en" lang="en">English</a><a href="/it/aurora-boreale/kiruna/" hreflang="it" lang="it">Italiano</a><a href="/de/polarlichter/kiruna/" hreflang="de" lang="de">Deutsch</a><b>中文</b></nav></header>
+<main>
+<h1>基律纳极光预报</h1>
+
+<div class="card">
+<form id="f">
+<input id="q" placeholder="Google 地图链接、坐标 (68.35, 18.83) 或地名" autocomplete="off" aria-label="Google 地图链接、坐标 (68.35, 18.83) 或地名">
+<button>计算</button>
+<button type="button" class="alt" id="geo">我的位置</button>
+</form>
+<div id="msg">热力图覆盖整个视图：可拖动或缩放。</div>
+</div>
+<div class="top">
+<div class="card">
+<div id="big">–</div>
+<div id="verdict">选择一个地点</div>
+<div id="where"></div><div id="when"></div>
+<div id="factors"></div>
+</div>
+<div class="card">
+<div id="map"></div>
+<div class="grad" style="margin-top:10px"></div>
+<div class="legend"><span>0 %</span><span id="heatSt">所选时间的热力图</span><span>80 %+</span></div>
+</div>
+</div>
+<div class="card">
+<h2>未来 36 小时 · 点击某个小时</h2>
+<div id="selLbl"></div>
+<div id="tl"></div>
+</div>
+<div class="card">
+<h2>空间天气</h2>
+<div class="grid" id="sw"></div>
+</div>
+<div class="card">
+<h2>所选时间各来源的云量</h2>
+<table><thead><tr><th>来源</th><th>总云量</th><th>低云</th><th>中云</th><th>高云</th></tr></thead><tbody id="mods"></tbody></table>
+</div>
+<div class="card prose"><h2>在基律纳看极光</h2><p>基律纳是瑞典最北的城市，位于极光椭圆带下方，属大陆性气候，比挪威海岸干燥，许多冬夜寒冷而晴朗。</p><p>城外，Jukkasjärvi（冰酒店旁）的托尔讷河以及东边的森林天空非常黑暗。</p>
+<h3>建议</h3><ul><li>矿区和城市很亮：至少开出 10 公里。</li><li>如果这里多云，阿比斯库只有 1 小时 15 分车程。</li><li>季节：九月到三月。</li></ul></div>
+<div class="card prose" id="spots" data-d="kiruna"><h2>基律纳最佳极光观测点</h2>
+<p class="mute">去过吗？用 👍 或 👎 为你觉得好的地点投票：得票最高的会排在前面。</p>
+<ol class="spots"><li data-id="jukkasjarvi"><div><b>Jukkasjärvi 和托尔讷河</b><p>河边的冰酒店村庄，距基律纳 17 公里。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Jukkasj%C3%A4rvi" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li><li data-id="kurravaara"><div><b>Kurravaara</b><p>城北托尔讷河畔的村庄，非常黑暗。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Kurravaara" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li><li data-id="luossavaara"><div><b>Luossavaara 山</b><p>城边的山丘，不开车也方便，但有一些灯光。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Luossavaara%2C%20Kiruna" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li></ol>
+<p class="mute">位置仅供参考：出发前请确认交通、路况和安全。</p></div>
+<div class="card prose"><h2>其他目的地</h2><ul class="dest"><li><a href="/zh/jiguang/rovaniemi/">罗瓦涅米</a> <span>芬兰拉普兰</span><span class="pp" data-pp="rovaniemi"></span></li><li><a href="/zh/jiguang/levi/">列维</a> <span>芬兰拉普兰</span><span class="pp" data-pp="levi"></span></li><li><a href="/zh/jiguang/inari-saariselka/">伊纳里和萨里色尔卡</a> <span>芬兰拉普兰</span><span class="pp" data-pp="inari-saariselka"></span></li><li><a href="/zh/jiguang/kilpisjarvi/">基尔皮斯耶尔维</a> <span>芬兰拉普兰</span><span class="pp" data-pp="kilpisjarvi"></span></li><li><a href="/zh/jiguang/abisko/">阿比斯库</a> <span>瑞典拉普兰</span><span class="pp" data-pp="abisko"></span></li><li><a href="/zh/jiguang/tromso/">特罗姆瑟</a> <span>挪威北部</span><span class="pp" data-pp="tromso"></span></li><li><a href="/zh/jiguang/alta/">阿尔塔</a> <span>挪威北部</span><span class="pp" data-pp="alta"></span></li><li><a href="/zh/jiguang/lofoten/">罗弗敦群岛</a> <span>挪威</span><span class="pp" data-pp="lofoten"></span></li><li><a href="/zh/jiguang/north-cape/">北角</a> <span>挪威</span><span class="pp" data-pp="cabo-norte"></span></li><li><a href="/zh/jiguang/reykjavik/">雷克雅未克</a> <span>冰岛</span><span class="pp" data-pp="reikiavik"></span></li><li><a href="/zh/jiguang/akureyri/">阿克雷里</a> <span>冰岛北部</span><span class="pp" data-pp="akureyri"></span></li><li><a href="/zh/jiguang/fairbanks/">费尔班克斯</a> <span>阿拉斯加</span><span class="pp" data-pp="fairbanks"></span></li><li><a href="/zh/jiguang/yellowknife/">黄刀镇</a> <span>加拿大</span><span class="pp" data-pp="yellowknife"></span></li></ul></div>
+<div class="card" id="src">
+<p id="st"></p>
+<p>数据来源：<a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>、<a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp 指数</a>、<a href="https://kp.gfz-potsdam.de/">GFZ Potsdam Hp30</a>（CC BY 4.0）以及实时太阳风（NOAA RTSW）。云量：<a href="https://api.met.no/">MET Norway</a>（CC BY 4.0）、<a href="https://en.ilmatieteenlaitos.fi/open-data">芬兰气象研究所</a>的 MEPS 预报和观测云量（CC BY 4.0）。地图：<a href="https://openfreemap.org">OpenFreeMap</a>，© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>。搜索：<a href="https://nominatim.org/">Nominatim</a>。</p>
+<p>这是估算值：概率 = 该地点可见的极光活动 × 黑暗程度 × 晴空比例 × 月光影响。OVATION 只覆盖未来一小时，之后使用 Kp 预报。</p>
+<p><a href="/zh/privacy/">隐私</a></p>
+</div>
+</main>
+<script src="/vendor/leaflet.js"></script>
+<script src="/vendor/maplibre-gl.js"></script>
+<script src="/vendor/leaflet-maplibre-gl.js"></script>
+<script src="/model.js?v=mxp7vmo3"></script>
+<script src="/i18n.js?v=mxp7vmo3"></script>
+
+<script src="/app.js?v=mxp7vmo3"></script>
+</body>
+</html>

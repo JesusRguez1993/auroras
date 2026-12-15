@@ -1,6 +1,7 @@
 {
 const $=id=>document.getElementById(id), R=Math.PI/180;
-const EN=document.documentElement.lang==='en',tx=(es,en)=>EN?en:es,LOC=EN?'en-GB':'es-ES';
+const LANG=document.documentElement.lang||'es',tx=(es,en)=>LANG==='es'?es:LANG==='en'?en:((window.I18N&&I18N[LANG]&&I18N[LANG][en])??en),
+  LOC={es:'es-ES',en:'en-GB',it:'it-IT',de:'de-DE',zh:'zh-CN'}[LANG]||'en-GB';
 const CFG=document.body.dataset;
 const SW='https://services.swpc.noaa.gov/';
 const API='/api/';
@@ -21,7 +22,7 @@ function parsePoint(s){
   if(m){const d=(a,b,c,h)=>(+a+b/60+c/3600)*(/[SWO]/i.test(h)?-1:1);return{lat:d(m[1],m[2],m[3],m[4]),lon:d(m[5],m[6],m[7],m[8])};}
   return null;
 }
-async function geocode(name){const g=await getJ(API+'geocode?q='+encodeURIComponent(name)+'&lang='+(EN?'en':'es'));return g.found?g:null;}
+async function geocode(name){const g=await getJ(API+'geocode?q='+encodeURIComponent(name)+'&lang='+LANG);return g.found?g:null;}
 
 // ---------- astronomía ----------
 const M=window.AuroraModel,{sunEl,dark,moonIllum,magLat,effCloud,clearOf,consensus}=M;
@@ -134,7 +135,8 @@ function render(){
     h+='<button data-i="'+i+'" class="'+(i===selH?'sel ':'')+(q.dk===0?'dk':'')+'" title="'+esc(fmtT(q.t)+' · '+pct(q.p))+'"><i style="height:'+Math.max(2,q.p*100)+'%"></i>'+(hr%3===0?hr:'')+'</button>';}
   $('tl').innerHTML=h;
   $('selLbl').textContent=tx('Seleccionada: ','Selected: ')+fmtT(r.t)+' · '+pct(r.p)+tx(' · nubes ',' · clouds ')+(r.cl==null?'?':Math.round(r.cl)+' %');
-  const sb=$('tl').querySelector('.sel');if(sb)sb.scrollIntoView({block:'nearest',inline:'nearest'});
+  // solo desplaza la barra de horas, nunca la página
+  const sb=$('tl').querySelector('.sel'),tl=$('tl');if(sb&&(sb.offsetLeft<tl.scrollLeft||sb.offsetLeft+sb.offsetWidth>tl.scrollLeft+tl.clientWidth))tl.scrollLeft=sb.offsetLeft-tl.clientWidth/2;
   const obsRow=wx.obs?'<tr><td><b>'+tx('Observado FMI','FMI observed')+'</b> ('+Math.round(wx.obs.dist)+' km, '+esc(new Date(wx.obs.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+tx('/8 octas','/8 oktas')+'</td></tr>':'';
   const errRows=Object.entries(wx.errs||{}).filter(([k,v])=>v).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td colspan="4" class="ko">✗ '+esc(v)+'</td></tr>').join('');
   $('mods').innerHTML=obsRow+r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')+errRows||'<tr><td colspan="5">'+tx('Sin datos','No data')+'</td></tr>';

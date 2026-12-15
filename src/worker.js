@@ -46,7 +46,7 @@ export default {
           return await cached(ctx, `/api/tile?s=${s}&i=${i}&j=${j}`, 3600, () => tile(s, i, j));
         }
         case '/api/geocode': {
-          const name = (q.get('q') || '').trim().slice(0, 120), lang = q.get('lang') === 'en' ? 'en' : 'es';
+          const name = (q.get('q') || '').trim().slice(0, 120), lang = ['es', 'en', 'it', 'de', 'zh'].includes(q.get('lang')) ? q.get('lang') : 'en';
           if (!name) throw bad('falta el nombre');
           return await cached(ctx, `/api/geocode?lang=${lang}&q=` + encodeURIComponent(name.toLowerCase()), 7 * 86400, () => geocode(name, lang));
         }

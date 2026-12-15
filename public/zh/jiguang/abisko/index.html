@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今晚阿比斯库极光预报：实时概率与热力图</title>
+<meta name="description" content="阿比斯库（瑞典拉普兰）现在及未来 36 小时看到极光的概率：太阳活动、云量和热力图。实用建议和最佳观测点。">
+<link rel="canonical" href="https://auroras.jesus-rguez1993.workers.dev/zh/jiguang/abisko/">
+<link rel="alternate" hreflang="es" href="https://auroras.jesus-rguez1993.workers.dev/auroras/abisko/">
+<link rel="alternate" hreflang="en" href="https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/abisko/">
+<link rel="alternate" hreflang="it" href="https://auroras.jesus-rguez1993.workers.dev/it/aurora-boreale/abisko/">
+<link rel="alternate" hreflang="de" href="https://auroras.jesus-rguez1993.workers.dev/de/polarlichter/abisko/">
+<link rel="alternate" hreflang="zh-Hans" href="https://auroras.jesus-rguez1993.workers.dev/zh/jiguang/abisko/">
+<link rel="alternate" hreflang="x-default" href="https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/abisko/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="今晚阿比斯库极光预报：实时概率与热力图">
+<meta property="og:description" content="阿比斯库（瑞典拉普兰）现在及未来 36 小时看到极光的概率：太阳活动、云量和热力图。实用建议和最佳观测点。">
+<meta property="og:url" content="https://auroras.jesus-rguez1993.workers.dev/zh/jiguang/abisko/">
+<meta property="og:image" content="https://auroras.jesus-rguez1993.workers.dev/icon-512.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="theme-color" content="#07131f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="/app.css?v=mxp7vmo3">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"今晚阿比斯库极光预报：实时概率与热力图","inLanguage":"zh","about":{"@type":"Place","name":"阿比斯库","geo":{"@type":"GeoCoordinates","latitude":68.3495,"longitude":18.8312}}}</script>
+</head>
+<body data-lat="68.3495" data-lon="18.8312" data-place="阿比斯库, 瑞典拉普兰">
+<header class="site"><a class="brand" href="/zh/">极光预报</a><nav class="langs"><a href="/auroras/abisko/" hreflang="es" lang="es">Español</a><a href="/en/northern-lights/abisko/" hreflang="en" lang="en">English</a><a href="/it/aurora-boreale/abisko/" hreflang="it" lang="it">Italiano</a><a href="/de/polarlichter/abisko/" hreflang="de" lang="de">Deutsch</a><b>中文</b></nav></header>
+<main>
+<h1>阿比斯库极光预报</h1>
+
+<div class="card">
+<form id="f">
+<input id="q" placeholder="Google 地图链接、坐标 (68.35, 18.83) 或地名" autocomplete="off" aria-label="Google 地图链接、坐标 (68.35, 18.83) 或地名">
+<button>计算</button>
+<button type="button" class="alt" id="geo">我的位置</button>
+</form>
+<div id="msg">热力图覆盖整个视图：可拖动或缩放。</div>
+</div>
+<div class="top">
+<div class="card">
+<div id="big">–</div>
+<div id="verdict">选择一个地点</div>
+<div id="where"></div><div id="when"></div>
+<div id="factors"></div>
+</div>
+<div class="card">
+<div id="map"></div>
+<div class="grad" style="margin-top:10px"></div>
+<div class="legend"><span>0 %</span><span id="heatSt">所选时间的热力图</span><span>80 %+</span></div>
+</div>
+</div>
+<div class="card">
+<h2>未来 36 小时 · 点击某个小时</h2>
+<div id="selLbl"></div>
+<div id="tl"></div>
+</div>
+<div class="card">
+<h2>空间天气</h2>
+<div class="grid" id="sw"></div>
+</div>
+<div class="card">
+<h2>所选时间各来源的云量</h2>
+<table><thead><tr><th>来源</th><th>总云量</th><th>低云</th><th>中云</th><th>高云</th></tr></thead><tbody id="mods"></tbody></table>
+</div>
+<div class="card prose"><h2>在阿比斯库看极光</h2><p>阿比斯库以其小气候闻名：周围的山常形成一个晴朗的&quot;蓝洞&quot;，即使周边多云也是如此。因此它是世界上看极光最可靠的地方之一。</p><p>Nuolja 山上的极光天空站和 Torneträsk 湖岸是最有名的地点。</p>
+<h3>建议</h3><ul><li>可从基律纳或纳尔维克乘火车到达。</li><li>湖岸北方地平线开阔。</li><li>通常 Kp 2 就能看到极光。</li></ul></div>
+<div class="card prose" id="spots" data-d="abisko"><h2>阿比斯库最佳极光观测点</h2>
+<p class="mute">去过吗？用 👍 或 👎 为你觉得好的地点投票：得票最高的会排在前面。</p>
+<ol class="spots"><li data-id="sky-station"><div><b>极光天空站</b><p>Nuolja 山上的观景台，乘缆椅上山（收费）。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Aurora%20Sky%20Station%2C%20Abisko" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li><li data-id="tornetrask"><div><b>Torneträsk 湖岸</b><p>村旁的大湖，北方地平线完全开阔。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Tornetr%C3%A4sk%2C%20Abisko" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li><li data-id="canon-abisko"><div><b>阿比斯库峡谷</b><p>步行几分钟可达的河谷，适合拍照。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Abiskoj%C3%A5kka%20canyon" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li></ol>
+<p class="mute">位置仅供参考：出发前请确认交通、路况和安全。</p></div>
+<div class="card prose"><h2>其他目的地</h2><ul class="dest"><li><a href="/zh/jiguang/rovaniemi/">罗瓦涅米</a> <span>芬兰拉普兰</span><span class="pp" data-pp="rovaniemi"></span></li><li><a href="/zh/jiguang/levi/">列维</a> <span>芬兰拉普兰</span><span class="pp" data-pp="levi"></span></li><li><a href="/zh/jiguang/inari-saariselka/">伊纳里和萨里色尔卡</a> <span>芬兰拉普兰</span><span class="pp" data-pp="inari-saariselka"></span></li><li><a href="/zh/jiguang/kilpisjarvi/">基尔皮斯耶尔维</a> <span>芬兰拉普兰</span><span class="pp" data-pp="kilpisjarvi"></span></li><li><a href="/zh/jiguang/kiruna/">基律纳</a> <span>瑞典拉普兰</span><span class="pp" data-pp="kiruna"></span></li><li><a href="/zh/jiguang/tromso/">特罗姆瑟</a> <span>挪威北部</span><span class="pp" data-pp="tromso"></span></li><li><a href="/zh/jiguang/alta/">阿尔塔</a> <span>挪威北部</span><span class="pp" data-pp="alta"></span></li><li><a href="/zh/jiguang/lofoten/">罗弗敦群岛</a> <span>挪威</span><span class="pp" data-pp="lofoten"></span></li><li><a href="/zh/jiguang/north-cape/">北角</a> <span>挪威</span><span class="pp" data-pp="cabo-norte"></span></li><li><a href="/zh/jiguang/reykjavik/">雷克雅未克</a> <span>冰岛</span><span class="pp" data-pp="reikiavik"></span></li><li><a href="/zh/jiguang/akureyri/">阿克雷里</a> <span>冰岛北部</span><span class="pp" data-pp="akureyri"></span></li><li><a href="/zh/jiguang/fairbanks/">费尔班克斯</a> <span>阿拉斯加</span><span class="pp" data-pp="fairbanks"></span></li><li><a href="/zh/jiguang/yellowknife/">黄刀镇</a> <span>加拿大</span><span class="pp" data-pp="yellowknife"></span></li></ul></div>
+<div class="card" id="src">
+<p id="st"></p>
+<p>数据来源：<a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>、<a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp 指数</a>、<a href="https://kp.gfz-potsdam.de/">GFZ Potsdam Hp30</a>（CC BY 4.0）以及实时太阳风（NOAA RTSW）。云量：<a href="https://api.met.no/">MET Norway</a>（CC BY 4.0）、<a href="https://en.ilmatieteenlaitos.fi/open-data">芬兰气象研究所</a>的 MEPS 预报和观测云量（CC BY 4.0）。地图：<a href="https://openfreemap.org">OpenFreeMap</a>，© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>。搜索：<a href="https://nominatim.org/">Nominatim</a>。</p>
+<p>这是估算值：概率 = 该地点可见的极光活动 × 黑暗程度 × 晴空比例 × 月光影响。OVATION 只覆盖未来一小时，之后使用 Kp 预报。</p>
+<p><a href="/zh/privacy/">隐私</a></p>
+</div>
+</main>
+<script src="/vendor/leaflet.js"></script>
+<script src="/vendor/maplibre-gl.js"></script>
+<script src="/vendor/leaflet-maplibre-gl.js"></script>
+<script src="/model.js?v=mxp7vmo3"></script>
+<script src="/i18n.js?v=mxp7vmo3"></script>
+
+<script src="/app.js?v=mxp7vmo3"></script>
+</body>
+</html>
