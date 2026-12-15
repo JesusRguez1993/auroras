@@ -42,3 +42,13 @@ header.site .brand{color:var(--aur);font-weight:700;text-decoration:none;letter-
 .prose{line-height:1.6}.prose p{margin:0 0 10px;max-width:75ch}.prose h3{font-size:16px;margin:16px 0 4px}
 ul.dest{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 ul.dest li{background:#06101a;border-radius:10px;padding:10px 12px}ul.dest a{font-weight:600;text-decoration:none}ul.dest span{display:block;font-size:13px;color:var(--mute)}
+ul.dest li{border-left:4px solid rgba(93,255,176,calc(var(--pp,0) * .9 + .1))}
+.pp{display:block;font-size:13px;color:var(--ink);margin-top:2px}.pp b{color:var(--aur)}
+.mute{color:var(--mute);font-size:14px}
+ol.spots{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+ol.spots li{background:#06101a;border-radius:10px;padding:10px 12px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+ol.spots p{margin:2px 0 4px;font-size:14px;color:var(--mute)}ol.spots a{font-size:14px}
+.vote{display:flex;gap:6px;flex:none}
+.vote button{background:transparent;border:1px solid var(--line);color:var(--ink);min-height:40px;padding:0 10px;font-weight:600}
+.vote button.on{background:rgba(93,255,176,.18);border-color:var(--aur)}
+@media(max-width:520px){ol.spots li{flex-direction:column;align-items:stretch}.vote{justify-content:flex-start}}

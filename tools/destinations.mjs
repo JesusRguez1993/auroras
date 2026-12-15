@@ -170,3 +170,77 @@ export const DESTINATIONS = [
       en: ['There are two seasons: late August to October (unfrozen lakes) and December to March.', 'Pack for -40 °C in midwinter.', 'Drive a few kilometres away from town.'] },
   },
 ];
+
+// Mejores spots de cada destino. q = búsqueda para Google Maps (más fiable que coordenadas a mano).
+// id: identificador estable para los votos (no cambiar una vez publicado).
+const S = (id, name, q, es, en) => ({ id, name, q, es, en });
+export const SPOTS = {
+  rovaniemi: [
+    S('ounasvaara', 'Ounasvaara', 'Ounasvaara, Rovaniemi', 'Colina junto a la ciudad, con vistas abiertas. Se sube en coche o andando.', 'Hill next to town with open views. Reachable by car or on foot.'),
+    S('norvajarvi', 'Norvajärvi', 'Norvajärvi, Rovaniemi', 'Lago a unos 20 km al norte, helado en invierno y muy oscuro.', 'Lake about 20 km north, frozen in winter and very dark.'),
+    S('kemijoki', 'Orilla del Kemijoki', 'Jätkänkynttilä, Rovaniemi', 'Junto al puente Jätkänkynttilä. Cómodo a pie, pero con luz de la ciudad.', 'By the Jätkänkynttilä bridge. Easy on foot, but with city light.'),
+  ],
+  levi: [
+    S('levitunturi', 'Cima de Levi', 'Levitunturi', 'La cima del fell, por encima de las luces del pueblo.', 'The fell top, above the village lights.'),
+    S('immeljarvi', 'Lago Immeljärvi', 'Immeljärvi, Kittilä', 'Lago helado al lado del pueblo, con horizonte norte libre.', 'Frozen lake next to the village with a clear northern horizon.'),
+    S('pallas', 'Parque nacional Pallas-Yllästunturi', 'Pallas-Yllästunturi National Park', 'Fells sin luces a menos de una hora en coche.', 'Unlit fells less than an hour\'s drive away.'),
+  ],
+  'inari-saariselka': [
+    S('kaunispaa', 'Kaunispää', 'Kaunispää, Saariselkä', 'Colina con vistas de 360°, se sube en coche desde Saariselkä.', 'Hill with 360° views, drive up from Saariselkä.'),
+    S('inarijarvi', 'Lago Inari', 'Inarijärvi, Inari', 'Enorme lago helado junto al pueblo de Inari, horizontes muy amplios.', 'Huge frozen lake by Inari village, very wide horizons.'),
+    S('urho-kekkonen', 'Parque nacional Urho Kekkonen', 'Urho Kekkonen National Park', 'Bosque y fells sin ninguna luz artificial.', 'Forest and fells with no artificial light at all.'),
+  ],
+  kilpisjarvi: [
+    S('saana', 'Saana', 'Saana, Kilpisjärvi', 'El fell emblemático sobre el pueblo; la orilla a sus pies ya es muy oscura.', 'The iconic fell above the village; the shore below is already very dark.'),
+    S('kilpisjarvi-lago', 'Lago Kilpisjärvi', 'Kilpisjärvi lake', 'Lago helado con vistas a Saana y a las montañas de Suecia.', 'Frozen lake with views of Saana and the Swedish mountains.'),
+    S('tres-paises', 'Mojón de los tres países', 'Treriksröset', 'Donde se juntan Finlandia, Suecia y Noruega. Excursión larga: solo con guía en invierno.', 'Where Finland, Sweden and Norway meet. A long trip: only with a guide in winter.'),
+  ],
+  abisko: [
+    S('sky-station', 'Aurora Sky Station', 'Aurora Sky Station, Abisko', 'Mirador en el monte Nuolja, se sube en telesilla (de pago).', 'Viewpoint on Mount Nuolja, reached by chairlift (paid).'),
+    S('tornetrask', 'Orilla del Torneträsk', 'Torneträsk, Abisko', 'El gran lago junto al pueblo, con horizonte norte totalmente libre.', 'The large lake by the village, with a completely open northern horizon.'),
+    S('canon-abisko', 'Cañón de Abisko', 'Abiskojåkka canyon', 'Cañón del río a pocos minutos a pie, bonito para fotos.', 'River canyon a few minutes\' walk away, great for photos.'),
+  ],
+  kiruna: [
+    S('jukkasjarvi', 'Jukkasjärvi y el río Torne', 'Jukkasjärvi', 'Pueblo del Icehotel junto al río, a 17 km de Kiruna.', 'The Icehotel village on the river, 17 km from Kiruna.'),
+    S('kurravaara', 'Kurravaara', 'Kurravaara', 'Aldea a orillas del Torne, al norte de la ciudad, muy oscura.', 'Village on the Torne river north of town, very dark.'),
+    S('luossavaara', 'Luossavaara', 'Luossavaara, Kiruna', 'Colina junto a la ciudad, práctica sin coche, pero con algo de luz.', 'Hill next to town, handy without a car, but with some light.'),
+  ],
+  tromso: [
+    S('telegrafbukta', 'Telegrafbukta', 'Telegrafbukta, Tromsø', 'Playa en la propia isla de Tromsø, a pie desde el centro. Opción rápida.', 'Beach on Tromsø island, walkable from the centre. A quick option.'),
+    S('ersfjordbotn', 'Ersfjordbotn', 'Ersfjordbotn', 'Fiordo en la isla de Kvaløya rodeado de montañas, muy oscuro.', 'Fjord on Kvaløya island surrounded by mountains, very dark.'),
+    S('skibotn', 'Skibotn', 'Skibotn', 'Valle del interior a unas 2 horas; suele estar despejado cuando la costa no.', 'Inland valley about 2 hours away; often clear when the coast is not.'),
+  ],
+  alta: [
+    S('komsa', 'Monte Komsa', 'Komsa, Alta', 'Colina sobre la ciudad con vistas al fiordo.', 'Hill above town with views over the fjord.'),
+    S('gargia', 'Gargia', 'Gargia Fjellstue', 'Valle a unos 25 km, sin luces, muy usado para ver auroras.', 'Valley about 25 km away, unlit, popular for aurora watching.'),
+  ],
+  lofoten: [
+    S('uttakleiv', 'Playa de Uttakleiv', 'Uttakleiv beach', 'Playa orientada al norte con rocas y montañas, clásica para fotos.', 'North-facing beach with rocks and mountains, a photo classic.'),
+    S('haukland', 'Playa de Haukland', 'Haukland beach', 'Junto a Uttakleiv, arena blanca y fácil acceso en coche.', 'Next to Uttakleiv, white sand and easy car access.'),
+    S('gimsoy', 'Gimsøy', 'Gimsøy church', 'Isla llana con la iglesia junto al mar y horizonte muy abierto.', 'Flat island with the church by the sea and a very open horizon.'),
+  ],
+  'cabo-norte': [
+    S('nordkapp', 'Meseta del Cabo Norte', 'Nordkapp', 'El acantilado del globo; en invierno solo en convoy.', 'The globe cliff; in winter only by convoy.'),
+    S('skarsvag', 'Skarsvåg', 'Skarsvåg', 'Pequeño puerto pesquero cerca del cabo, con muy poca luz.', 'Small fishing harbour near the cape, with very little light.'),
+  ],
+  reikiavik: [
+    S('grotta', 'Faro de Grótta', 'Grótta lighthouse', 'Faro en la punta de Seltjarnarnes, a 10 minutos del centro.', 'Lighthouse on the Seltjarnarnes tip, 10 minutes from the centre.'),
+    S('thingvellir', 'Þingvellir', 'Þingvellir National Park', 'Parque nacional a unos 45 minutos, sin luces.', 'National park about 45 minutes away, with no lights.'),
+    S('kleifarvatn', 'Lago Kleifarvatn', 'Kleifarvatn', 'Lago volcánico en la península de Reykjanes, oscuro y cerca de la ciudad.', 'Volcanic lake on the Reykjanes peninsula, dark and close to the city.'),
+  ],
+  akureyri: [
+    S('kjarnaskogur', 'Kjarnaskógur', 'Kjarnaskógur, Akureyri', 'Bosque al sur de la ciudad, a pocos minutos en coche.', 'Forest south of town, a few minutes\' drive.'),
+    S('godafoss', 'Goðafoss', 'Goðafoss', 'La cascada de los dioses, a 30 minutos; auroras sobre la cascada.', 'The waterfall of the gods, 30 minutes away; aurora over the falls.'),
+    S('myvatn', 'Lago Mývatn', 'Mývatn', 'Zona volcánica a una hora, de los cielos más despejados de Islandia.', 'Volcanic area an hour away, with some of Iceland\'s clearest skies.'),
+  ],
+  fairbanks: [
+    S('cleary-summit', 'Cleary Summit', 'Cleary Summit, Alaska', 'Collado a unos 30 minutos, por encima de la niebla helada.', 'Summit about 30 minutes away, above the ice fog.'),
+    S('murphy-dome', 'Murphy Dome', 'Murphy Dome, Alaska', 'Cima al oeste con vistas en todas direcciones.', 'Summit to the west with views in every direction.'),
+    S('chena-lakes', 'Chena Lakes', 'Chena Lakes Recreation Area', 'Lagos con aparcamiento y horizonte abierto, cerca de North Pole.', 'Lakes with parking and an open horizon, near North Pole.'),
+  ],
+  yellowknife: [
+    S('pilots-monument', 'Pilot\'s Monument', 'Pilot\'s Monument, Yellowknife', 'Mirador sobre Old Town; cómodo, pero con algo de luz.', 'Lookout over Old Town; convenient, but with some light.'),
+    S('prelude-lake', 'Prelude Lake', 'Prelude Lake Territorial Park', 'Lago en la Ingraham Trail, a unos 30 minutos y muy oscuro.', 'Lake on the Ingraham Trail, about 30 minutes away and very dark.'),
+    S('aurora-village', 'Aurora Village', 'Aurora Village, Yellowknife', 'Campamento con tipis y visitas guiadas (de pago).', 'Camp with tipis and guided tours (paid).'),
+  ],
+};

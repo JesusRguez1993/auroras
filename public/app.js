@@ -24,16 +24,7 @@ function parsePoint(s){
 async function geocode(name){const g=await getJ(API+'geocode?q='+encodeURIComponent(name)+'&lang='+(EN?'en':'es'));return g.found?g:null;}
 
 // ---------- astronomía ----------
-function sunEl(t,lat,lon){
-  const d=t/864e5+2440587.5-2451545,g=(357.529+.98560028*d)*R,q=280.459+.98564736*d;
-  const L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-3.6e-7*d)*R;
-  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L));
-  const gmst=((18.697374558+24.06570982441908*d)%24+24)%24,ha=(gmst*15+lon)*R-ra;
-  return Math.asin(Math.sin(lat*R)*Math.sin(dec)+Math.cos(lat*R)*Math.cos(dec)*Math.cos(ha))/R;
-}
-const dark=el=>el>-6?0:el<-12?1:(-6-el)/6;
-function moonIllum(t){const p=(((t-Date.UTC(2000,0,6,18,14))/864e5/29.530588853)%1+1)%1;return(1-Math.cos(2*Math.PI*p))/2;}
-function magLat(lat,lon){const pl=80.8*R,pn=-72.7*R;return Math.asin(Math.sin(lat*R)*Math.sin(pl)+Math.cos(lat*R)*Math.cos(pl)*Math.cos(lon*R-pn))/R;}
+const M=window.AuroraModel,{sunEl,dark,moonIllum,magLat,effCloud,clearOf,consensus}=M;
 
 // ---------- NOAA ----------
 const rows=j=>Array.isArray(j)&&Array.isArray(j[0])?j.slice(1).map(r=>Object.fromEntries(j[0].map((k,i)=>[k,r[i]]))):j;
@@ -42,39 +33,10 @@ async function getJ(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok){let w
 async function loadSpace(){
   // el servidor junta NOAA y GFZ y lo guarda unos minutos para todo el mundo
   const j=await getJ(API+'space');
-  if(j.ov){const g=new Float32Array(360*181);for(const [lo,la,v] of j.ov)g[((lo%360+360)%360)*181+(la+90)]=v;j.ov=g;}
+  if(j.ov)j.ov=M.ovGrid(j.ov);
   return j;
 }
-function kpNowRT(){const a=[space&&space.kp1m,space&&space.hp30].filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((x,y)=>x+y)/a.length:null;}
-function kpAt(t){
-  if(Math.abs(t-Date.now())<75*6e4){const rt=kpNowRT();if(rt!=null)return rt;}
-  if(!space||!space.kp||!space.kp.length)return null;
-  let k=null;for(const r of space.kp){if(r.t<=t)k=r;else break;}
-  return k?k.kp:space.kp[0].kp;
-}
-function ovEff(lat,lon){
-  if(!space||!space.ov)return null;
-  let best=0;const lo0=(lon%360+360)%360;
-  for(let dl=-9;dl<=9;dl++){const la=Math.round(lat)+dl;if(la<-90||la>90)continue;
-    const span=Math.min(180,Math.ceil(9/Math.max(.15,Math.cos(la*R))));
-    for(let dn=-span;dn<=span;dn++){
-      const lo=((Math.round(lo0)+dn)%360+360)%360,v=space.ov[lo*181+la+90];if(!v)continue;
-      const x=Math.cos(((la+lat)/2)*R)*dn*111,y=(la-lat)*111,d=Math.hypot(x,y);
-      if(d<1000)best=Math.max(best,v*Math.exp(-d/380));}}
-  return best;
-}
-function pAurora(lat,lon,t,hoursAhead){
-  const ml=Math.abs(magLat(lat,lon)),kp=kpAt(t);
-  let pk=null;
-  if(kp!=null){
-    const horizon=66-2*kp-4,sig=1/(1+Math.exp(-(ml-horizon)/1.3));
-    let inten=1-Math.exp(-(kp+.3)/4);
-    if(hoursAhead<=3&&space.bz!=null)inten*=clamp(1-space.bz/12,.75,1.4);
-    pk=clamp(sig*inten*(ml>77?.6:1),0,.85);
-  }
-  if(hoursAhead<=1){const v=ovEff(lat,lon);if(v!=null){const po=clamp(1-Math.exp(-v/25),0,.9);return pk==null?po:.7*po+.3*pk;}}
-  return pk??0;
-}
+const kpAt=t=>M.kpAt(space,t),ovEff=(lat,lon)=>M.ovEff(space,lat,lon),pAurora=(lat,lon,t,h)=>M.pAurora(space||{},lat,lon,t,h);
 
 // ---------- tiempo ----------
 const cacheGet=k=>{try{const o=JSON.parse(localStorage.getItem(k));return o&&Date.now()-o.ts<20*6e4?o.d:null;}catch(e){return null;}};
@@ -137,32 +99,16 @@ async function loadView(){
 }
 function scheduleView(){clearTimeout(viewTimer);viewTimer=setTimeout(loadView,650);}
 // nubes que tapan: bajas y medias cuentan enteras; solo se descuenta un poco si es nube alta sola
-const effCloud=(t,l,m,h)=>{if(t==null)return null;const lm=Math.max(l??0,m??0);return clamp(Math.max(lm,t-.3*Math.max(0,(h??0)-lm)),0,100);};
-const clearOf=cl=>cl==null?.5:Math.pow(1-cl/100,1.5);
 function modelClouds(i){
   const out=[];
   for(const M of wx.models){const t=M.t[i];if(t==null)continue;out.push({n:M.n,t,l:M.l[i],m:M.m[i],h:M.h[i],e:effCloud(t,M.l[i],M.m[i],M.h[i])});}
   return out;
 }
-// consenso: media entre la mediana y el valor más nuboso, para no fiarse del modelo más optimista
-function consensus(mc){
-  if(!mc.length)return{cl:null,sd:null};
-  const v=mc.map(m=>m.e).sort((a,b)=>a-b),med=v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2;
-  const mean=v.reduce((a,b)=>a+b)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);
-  return{cl:.75*med+.25*v[v.length-1],sd};
-}
-
 // ---------- cálculo ----------
 function hourIdx(){const T=wx.hourly.time,now=Date.now()/1000;let i=0;while(i<T.length-1&&T[i+1]<=now)i++;return i;}
 function probAt(i){
-  const t=wx.hourly.time[i]*1000,ahead=(t-Date.now())/36e5;
-  const mc=modelClouds(i);let{cl,sd}=consensus(mc),usedObs=false;
-  // la observación real manda en la hora actual (estación a menos de 60 km, dato de menos de 2 h)
-  const o=wx.obs;if(o&&o.dist<60&&Math.abs(t-o.t)<2*36e5&&Math.abs(t-Date.now())<2*36e5){cl=cl==null?o.cl:.65*o.cl+.35*cl;usedObs=true;}
-  // con menos de 3 fuentes no fiarse: se asume al menos la mitad de nubes de lo incierto
-  if(cl!=null&&mc.length<wx.tried&&!usedObs)cl=Math.max(cl,cl+(100-cl)*.35);
-  const a=pAurora(pt.lat,pt.lon,t,ahead),dk=dark(sunEl(t,pt.lat,pt.lon)),clear=clearOf(cl),moon=1-.25*moonIllum(t);
-  return{t,a,dk,clear,moon,p:a*dk*clear*moon,mc,cl,sd,usedObs};
+  const t=wx.hourly.time[i]*1000,mc=modelClouds(i);
+  return{...M.prob(space||{},pt.lat,pt.lon,t,mc,wx.tried,wx.obs),mc};
 }
 function color(p){
   const st=[[0,[22,50,74]],[.15,[31,111,139]],[.3,[47,191,143]],[.45,[156,255,106]],[.6,[255,228,92]],[.8,[255,92,138]]];
@@ -297,5 +243,37 @@ if(window.L){
 let saved=null;try{saved=JSON.parse(localStorage.getItem('aur-pt'));}catch(e){}
 if(CFG.lat)go({lat:+CFG.lat,lon:+CFG.lon},CFG.place,false,true);
 else go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'Rovaniemi');
+// ---------- % de cada destino en las listas ----------
+(async()=>{
+  const els=document.querySelectorAll('[data-pp]');if(!els.length)return;
+  try{
+    const j=await getJ(API+'summary'),hm=t=>new Date(t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
+    els.forEach(el=>{const r=j.d[el.dataset.pp];
+      if(!r){el.textContent=tx('sin datos ahora','no data right now');return;}
+      el.innerHTML=tx('Ahora ','Now ')+'<b>'+r.now+' %</b>'+(r.best!=null&&r.best>r.now?' · '+tx('esta noche hasta ','tonight up to ')+'<b>'+r.best+' %</b> ('+hm(r.bestT)+')':'');
+      el.parentElement.style.setProperty('--pp',Math.min(1,Math.max(r.now,r.best||0)/60));});
+  }catch(e){els.forEach(el=>el.textContent='');}
+})();
+// ---------- votos de los spots ----------
+(async()=>{
+  const box=$('spots');if(!box)return;
+  const d=box.dataset.d,ol=box.querySelector('ol');
+  const paint=j=>{
+    for(const li of ol.children){const c=j.counts[li.dataset.id]||{up:0,down:0},m=j.mine[li.dataset.id]||0;
+      const [bu,bd]=li.querySelectorAll('button');bu.lastChild.textContent=c.up;bd.lastChild.textContent=c.down;
+      bu.classList.toggle('on',m===1);bd.classList.toggle('on',m===-1);li.dataset.score=c.up-c.down;}
+    [...ol.children].sort((a,b)=>b.dataset.score-a.dataset.score).forEach(li=>ol.append(li));
+  };
+  try{paint(await getJ(API+'votes?d='+encodeURIComponent(d)));}catch(e){}
+  ol.addEventListener('click',async e=>{
+    const b=e.target.closest('button[data-v]');if(!b)return;
+    const li=b.closest('li'),v=b.classList.contains('on')?0:+b.dataset.v;
+    li.querySelectorAll('button').forEach(x=>x.disabled=true);
+    try{const r=await fetch(API+'vote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({d,spot:li.dataset.id,v})});
+      if(!r.ok)throw new Error();paint(await r.json());}
+    catch(err){msg(tx('No se ha podido guardar el voto. Inténtalo de nuevo.','Could not save your vote. Please try again.'));}
+    li.querySelectorAll('button').forEach(x=>x.disabled=false);
+  });
+})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }

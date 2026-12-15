@@ -5,6 +5,13 @@
 //   /api/point?lat&lon    nubes en un punto (MET Norway + FMI) · caché 20 min
 //   /api/tile?s&i&j       nubes de una rejilla de 5×5 puntos para el mapa de calor · caché 60 min
 //   /api/geocode?q        buscar un lugar (OpenStreetMap Nominatim) · caché 7 días
+//   /api/summary          % ahora y mejor hora de esta noche en cada destino · caché 15 min
+//   /api/votes?d          votos de los spots de un destino · POST /api/vote {d, spot, v: 1|-1|0}
+
+import '../public/model.js';
+import { DESTINATIONS, SPOTS } from '../tools/destinations.mjs';
+export { Votes } from './votes.js';
+const AM = globalThis.AuroraModel;
 
 const UA = 'auroras-app/1.0 (+https://github.com/JesusRguez1993/auroras)';
 const SW = 'https://services.swpc.noaa.gov/';
@@ -16,12 +23,15 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (url.pathname === '/api/vote' && req.method === 'POST') {
+      try { return json(await vote(req, env)); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
+    }
     if (req.method !== 'GET') return json({ error: 'método no permitido' }, 405);
     try {
       const q = url.searchParams;
       switch (url.pathname) {
         case '/api/space':
-          return await cached(ctx, '/api/space', 180, () => space());
+          return await cached(ctx, '/api/space', 180, space);
         case '/api/point': {
           const lat = num(q.get('lat'), -90, 90), lon = num(q.get('lon'), -180, 180);
           const la = lat.toFixed(2), lo = lon.toFixed(2);
@@ -39,6 +49,13 @@ export default {
           const name = (q.get('q') || '').trim().slice(0, 120), lang = q.get('lang') === 'en' ? 'en' : 'es';
           if (!name) throw bad('falta el nombre');
           return await cached(ctx, `/api/geocode?lang=${lang}&q=` + encodeURIComponent(name.toLowerCase()), 7 * 86400, () => geocode(name, lang));
+        }
+        case '/api/summary':
+          return await cached(ctx, '/api/summary', 900, () => summary(ctx));
+        case '/api/votes': {
+          const d = q.get('d');
+          if (!SPOTS[d]) throw bad('destino no válido');
+          return json(await env.VOTES.get(env.VOTES.idFromName(d)).tally(await voterId(req, d)));
         }
         default:
           return json({ error: 'no existe' }, 404);
@@ -64,22 +81,19 @@ function json(d, status = 200, ttl = 0) {
 }
 // caché en dos niveles: memoria del propio Worker y caché de Cloudflare (solo con dominio propio)
 const mem = new Map();
-async function cached(ctx, key, ttl, fn) {
+async function getData(ctx, key, ttl, fn) {
   const now = Date.now(), m = mem.get(key);
-  if (m && now - m.ts < ttl * 1000) return json(m.d, 200, ttl);
+  if (m && now - m.ts < ttl * 1000) return m.d;
   const ck = new Request('https://cache.auroras' + key);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  if (cache) { const hit = await cache.match(ck); if (hit) return hit; }
+  if (cache) { const hit = await cache.match(ck); if (hit) { const d = await hit.json(); mem.set(key, { ts: now, d }); return d; } }
   const d = await fn();
   if (mem.size > 500) mem.clear();
   mem.set(key, { ts: now, d });
-  const res = json(d, 200, ttl);
-  if (cache) {
-    const store = new Response(JSON.stringify(d), { headers: { ...Object.fromEntries(res.headers), 'cache-control': `public, max-age=${ttl}` } });
-    ctx.waitUntil(cache.put(ck, store));
-  }
-  return res;
+  if (cache) ctx.waitUntil(cache.put(ck, new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${ttl}` } })));
+  return d;
 }
+async function cached(ctx, key, ttl, fn) { return json(await getData(ctx, key, ttl, fn), 200, ttl); }
 async function get(u, ttl, type = 'json') {
   const r = await fetch(u, { headers: { 'User-Agent': UA, Accept: type === 'json' ? 'application/json' : '*/*' }, cf: { cacheTtl: ttl, cacheEverything: true } });
   if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = 502; e.http = r.status; throw e; }
@@ -158,10 +172,10 @@ export function fmiParse(xml) {
   return out;
 }
 const inNordic = (lat, lon) => lat >= 53 && lat <= 75 && lon >= -15 && lon <= 45;
-async function fmiForecast(lat, lon) {
+async function fmiForecast(lat, lon, lite) {
   const P = 'TotalCloudCover,LowCloudCover,MediumCloudCover,HighCloudCover';
   let rs = [];
-  for (const q of ['fmi::forecast::meps::surface::point::simple', 'fmi::forecast::harmonie::surface::point::simple']) {
+  for (const q of lite ? ['fmi::forecast::meps::surface::point::simple'] : ['fmi::forecast::meps::surface::point::simple', 'fmi::forecast::harmonie::surface::point::simple']) {
     try { rs = fmiParse(await get(FMI + q + `&latlon=${lat},${lon}&parameters=${P}&timestep=60`, 1800, 'text')); if (rs.length) break; } catch (e) {}
   }
   if (!rs.length) throw new Error('sin datos FMI');
@@ -178,9 +192,9 @@ async function fmiObs(lat, lon) {
   return { cl: r.v >= 8 ? 100 : (r.v / 8) * 100, octas: r.v, t: r.t, dist: Math.round(dist) };
 }
 
-export async function point(lat, lon) {
+export async function point(lat, lon, lite = false) {
   const nordic = inNordic(lat, lon);
-  const [mt, fm, ob] = await settle([met(lat, lon, 1200), nordic ? fmiForecast(lat, lon) : Promise.reject(new Error('fuera de zona')), nordic ? fmiObs(lat, lon) : Promise.resolve(null)]);
+  const [mt, fm, ob] = await settle([met(lat, lon, 1200), nordic ? fmiForecast(lat, lon, lite) : Promise.reject(new Error('fuera de zona')), nordic && !lite ? fmiObs(lat, lon) : Promise.resolve(null)]);
   const models = [mt, fm].filter(r => r.status === 'fulfilled').map(r => r.value);
   const errs = { 'MET Norway': mt.status === 'rejected' ? mt.reason.message : null, FMI: nordic && fm.status === 'rejected' ? fm.reason.message : null };
   if (!models.length) { const e = new Error('ninguna fuente de nubes ha respondido'); e.status = 502; throw e; }
@@ -228,4 +242,38 @@ async function geocode(name, lang) {
   const g = j && j[0];
   if (!g) return { found: false };
   return { found: true, lat: +(+g.lat).toFixed(4), lon: +(+g.lon).toFixed(4), name: String(g.display_name || name).split(',').slice(0, 3).join(',').trim() };
+}
+
+// ---------- resumen de destinos para la portada ----------
+// Usa el mismo modelo que la web (public/model.js). Sin observación FMI ni reintentos, para no pasar
+// del límite de 50 peticiones externas por llamada del plan gratuito.
+export async function summary(ctx) {
+  const S = { ...(await getData(ctx, '/api/space', 180, space)) };
+  if (S.ov) S.ov = AM.ovGrid(S.ov);
+  const res = await settle(DESTINATIONS.map(d => point(d.lat, d.lon, true)));
+  const now = Date.now(), h0 = Math.floor(now / 36e5) * 36e5, out = {};
+  DESTINATIONS.forEach((d, n) => {
+    if (res[n].status !== 'fulfilled') { out[d.slug] = null; return; }
+    const P = res[n].value, tried = P.nordic ? 2 : 1;
+    const at = t => AM.prob(S, d.lat, d.lon, t, AM.cloudsAt(P.models, Math.round(t / 1000)), tried, null);
+    const cur = at(now);
+    let best = null;
+    for (let h = 1; h <= 18; h++) { const r = at(h0 + h * 36e5); if (!best || r.p > best.p) best = r; }
+    out[d.slug] = { now: Math.round(cur.p * 100), cl: cur.cl == null ? null : Math.round(cur.cl), best: best ? Math.round(best.p * 100) : null, bestT: best ? best.t : null };
+  });
+  return { ts: now, d: out };
+}
+
+// ---------- votos ----------
+async function voterId(req, d) {
+  const ip = req.headers.get('cf-connecting-ip') || 'local';
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('auroras-votos|' + d + '|' + ip));
+  return [...new Uint8Array(buf)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function vote(req, env) {
+  let b;
+  try { b = await req.json(); } catch (e) { throw bad('cuerpo no válido'); }
+  const list = SPOTS[b && b.d], v = b && +b.v;
+  if (!list || !list.some(s => s.id === b.spot) || ![1, -1, 0].includes(v)) throw bad('voto no válido');
+  return env.VOTES.get(env.VOTES.idFromName(b.d)).vote(b.spot, await voterId(req, b.d), v);
 }

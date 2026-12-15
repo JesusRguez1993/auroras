@@ -2,7 +2,7 @@
 // Uso:  node tools/build.mjs        (SITE_URL=https://midominio.com node tools/build.mjs al tener dominio)
 import fs from 'fs';
 import path from 'path';
-import { DESTINATIONS } from './destinations.mjs';
+import { DESTINATIONS, SPOTS } from './destinations.mjs';
 
 const SITE = (process.env.SITE_URL || 'https://auroras.jesus-rguez1993.workers.dev').replace(/\/$/, '');
 const OUT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public');
@@ -103,8 +103,15 @@ function appMarkup(l) {
 </div>`;
 }
 
+function spotsMarkup(l, d) {
+  const es = l === 'es', n = esc(d.name[l]);
+  return `<div class="card prose" id="spots" data-d="${d.slug}"><h2>${es ? `Mejores sitios para ver auroras en ${n}` : `Best northern lights spots in ${n}`}</h2>
+<p class="mute">${es ? '¿Has estado? Vota con 👍 o 👎 los sitios que te han funcionado: los más votados suben arriba.' : 'Been there? Vote 👍 or 👎 for the spots that worked for you: the best-rated rise to the top.'}</p>
+<ol class="spots">${SPOTS[d.slug].map(s => `<li data-id="${s.id}"><div><b>${esc(s.name)}</b><p>${esc(s[l])}</p><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">${es ? 'Ver en Google Maps' : 'Open in Google Maps'}</a></div><div class="vote"><button type="button" data-v="1" aria-label="${es ? 'Me gusta' : 'Thumbs up'}">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="${es ? 'No me gusta' : 'Thumbs down'}">👎 <span>0</span></button></div></li>`).join('')}</ol>
+<p class="mute">${es ? 'Ubicaciones aproximadas: comprueba el acceso, el estado de la carretera y la seguridad antes de ir.' : 'Approximate locations: check access, road conditions and safety before you go.'}</p></div>`;
+}
 function destLinks(l, current) {
-  return `<ul class="dest">${DESTINATIONS.filter(d => d !== current).map(d => `<li><a href="${url.dest(l, d)}">${esc(d.name[l])}</a> <span>${esc(d.country[l])}</span></li>`).join('')}</ul>`;
+  return `<ul class="dest">${DESTINATIONS.filter(d => d !== current).map(d => `<li><a href="${url.dest(l, d)}">${esc(d.name[l])}</a> <span>${esc(d.country[l])}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
 }
 
 function page({ l, path: p, alt, title, desc, h1, lead, body, data = {}, app = true, jsonld }) {
@@ -150,6 +157,7 @@ ${app ? '<p id="st"></p>' : ''}
 ${app ? `<script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
+<script src="/model.js?v=${V}"></script>
 <script src="/app.js?v=${V}"></script>` : ''}
 </body>
 </html>
@@ -183,6 +191,7 @@ for (const l of ['es', 'en']) {
     const h1 = l === 'es' ? `Probabilidad de auroras en ${n}` : `Aurora forecast for ${n}`;
     const body = `<div class="card prose"><h2>${l === 'es' ? `Ver auroras en ${esc(n)}` : `Seeing the northern lights in ${esc(n)}`}</h2>${d.text[l].map(x => `<p>${esc(x)}</p>`).join('')}
 <h3>${t.when}</h3><ul>${d.tips[l].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+${spotsMarkup(l, d)}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
     write(url.dest(l, d), page({
       l, path: url.dest(l, d), alt: url.dest(o, d), title, desc, h1, lead: '', body,
