@@ -204,6 +204,7 @@ export const SPOTS = {
   abisko: [
     S('sky-station', 'Aurora Sky Station', 'Aurora Sky Station, Abisko', 'Mirador en el monte Nuolja, se sube en telesilla (de pago).', 'Viewpoint on Mount Nuolja, reached by chairlift (paid).'),
     S('tornetrask', 'Orilla del Torneträsk', 'Torneträsk, Abisko', 'El gran lago junto al pueblo, con horizonte norte totalmente libre.', 'The large lake by the village, with a completely open northern horizon.'),
+    { ...S('parking-viajeros', 'Aparcamiento recomendado por viajeros', '', 'Aparcamiento que han usado otros viajeros para ver auroras en la zona de Abisko y Kiruna.', 'Car park other travellers have used to watch the aurora around Abisko and Kiruna.'), url: 'https://maps.app.goo.gl/Rz4CeCPRPk6MVo8Q6' },
     S('canon-abisko', 'Cañón de Abisko', 'Abiskojåkka canyon', 'Cañón del río a pocos minutos a pie, bonito para fotos.', 'River canyon a few minutes\' walk away, great for photos.'),
   ],
   kiruna: [

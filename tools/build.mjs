@@ -128,7 +128,7 @@ function spotsMarkup(l, d) {
   const t = UI[l], n = esc(dName(l, d));
   return `<div class="card prose" id="spots" data-d="${d.slug}"><h2>${t.spotsH(n)}</h2>
 <p class="mute">${t.spotsIntro}</p>
-<ol class="spots">${SPOTS[d.slug].map(s => `<li data-id="${s.id}"><div><b>${esc(sName(l, s))}</b><p>${esc(sDesc(l, s))}</p><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">${t.maps}</a></div><div class="vote"><button type="button" data-v="1" aria-label="${t.up}">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="${t.down}">👎 <span>0</span></button></div></li>`).join('')}</ol>
+<ol class="spots">${SPOTS[d.slug].map(s => `<li data-id="${s.id}"><div><b>${esc(sName(l, s))}</b><p>${esc(sDesc(l, s))}</p><a href="${s.url ? esc(s.url) : `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.q)}`}" target="_blank" rel="noopener">${t.maps}</a></div><div class="vote"><button type="button" data-v="1" aria-label="${t.up}">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="${t.down}">👎 <span>0</span></button></div></li>`).join('')}</ol>
 <p class="mute">${t.spotsNote}</p></div>`;
 }
 function destLinks(l, current) {
