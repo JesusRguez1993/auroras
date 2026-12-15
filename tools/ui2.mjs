@@ -1,11 +1,11 @@
 // Textos nuevos del rediseño (apariencias, compartir, avisos, guías) para todos los idiomas.
 export const UI2 = {
-  es: { now: 'ahora', share: 'Compartir', alert: 'Avisarme', theme: 'Apariencia', themes: ['Aurora', 'Minimal', 'Revista'], guides: 'Guías', guidesH: 'Guías para ver auroras', home: 'Inicio', openApp: 'Ver la previsión en directo' },
-  en: { now: 'now', share: 'Share', alert: 'Alert me', theme: 'Appearance', themes: ['Aurora', 'Minimal', 'Magazine'], guides: 'Guides', guidesH: 'Northern lights guides', home: 'Home', openApp: 'See the live forecast' },
-  fr: { now: 'maintenant', share: 'Partager', alert: 'M\'alerter', theme: 'Apparence', themes: ['Aurore', 'Minimal', 'Magazine'], home: 'Accueil' },
-  it: { now: 'ora', share: 'Condividi', alert: 'Avvisami', theme: 'Aspetto', themes: ['Aurora', 'Minimal', 'Rivista'], home: 'Home' },
-  de: { now: 'jetzt', share: 'Teilen', alert: 'Benachrichtigen', theme: 'Design', themes: ['Aurora', 'Minimal', 'Magazin'], home: 'Start' },
-  zh: { now: '现在', share: '分享', alert: '提醒我', theme: '外观', themes: ['极光', '极简', '杂志'], home: '首页' },
+  es: { install: 'Instalar app', now: 'ahora', share: 'Compartir', alert: 'Avisarme', theme: 'Apariencia', themes: ['Aurora', 'Minimal', 'Revista'], guides: 'Guías', guidesH: 'Guías para ver auroras', home: 'Inicio', openApp: 'Ver la previsión en directo' },
+  en: { install: 'Install app', now: 'now', share: 'Share', alert: 'Alert me', theme: 'Appearance', themes: ['Aurora', 'Minimal', 'Magazine'], guides: 'Guides', guidesH: 'Northern lights guides', home: 'Home', openApp: 'See the live forecast' },
+  fr: { install: 'Installer l\'app', guides: 'Guides', guidesH: 'Guides des aurores boréales', openApp: 'Voir la prévision en direct', now: 'maintenant', share: 'Partager', alert: 'M\'alerter', theme: 'Apparence', themes: ['Aurore', 'Minimal', 'Magazine'], home: 'Accueil' },
+  it: { install: 'Installa l\'app', guides: 'Guide', guidesH: 'Guide sull\'aurora boreale', openApp: 'Vedi la previsione in diretta', now: 'ora', share: 'Condividi', alert: 'Avvisami', theme: 'Aspetto', themes: ['Aurora', 'Minimal', 'Rivista'], home: 'Home' },
+  de: { install: 'App installieren', guides: 'Ratgeber', guidesH: 'Polarlicht-Ratgeber', openApp: 'Zur Live-Vorhersage', now: 'jetzt', share: 'Teilen', alert: 'Benachrichtigen', theme: 'Design', themes: ['Aurora', 'Minimal', 'Magazin'], home: 'Start' },
+  zh: { install: '安装应用', guides: '指南', guidesH: '极光指南', openApp: '查看实时预报', now: '现在', share: '分享', alert: '提醒我', theme: '外观', themes: ['极光', '极简', '杂志'], home: '首页' },
 };
 // Párrafo de privacidad sobre los avisos
 export const PRIV_PUSH = {

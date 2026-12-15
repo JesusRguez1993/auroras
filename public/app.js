@@ -343,6 +343,10 @@ $('share')&&$('share').addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText(text+' '+u);toast(tx('Imagen descargada y enlace copiado','Image downloaded and link copied'));}catch(e){toast(tx('Imagen descargada','Image downloaded'));}
   }catch(e){if(e&&e.name==='AbortError')return;toast(tx('No se ha podido compartir','Could not share'));}
 });
+// ---------- instalar como app (Android y ordenador; en iPhone se hace desde Compartir) ----------
+let installEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if($('install'))$('install').hidden=false;});
+$('install')&&$('install').addEventListener('click',async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice;}catch(e){}installEv=null;$('install').hidden=true;});
 // ---------- avisos (notificaciones push) ----------
 async function postJ(p,b){const r=await fetch(API+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;}
 const keyBytes=k=>{k=k.replace(/-/g,'+').replace(/_/g,'/');k+='='.repeat((4-k.length%4)%4);return Uint8Array.from(atob(k),c=>c.charCodeAt(0));};

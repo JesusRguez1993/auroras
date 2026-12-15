@@ -113,7 +113,7 @@ function appMarkup(l) {
 <div id="when"></div>
 </div>
 </div>
-<div class="actions"><button type="button" id="share">${ICON.share}${esc(u.share)}</button><button type="button" class="alt" id="alert" aria-expanded="false">${ICON.bell}${esc(u.alert)}</button></div>
+<div class="actions"><button type="button" id="share">${ICON.share}${esc(u.share)}</button><button type="button" class="alt" id="alert" aria-expanded="false">${ICON.bell}${esc(u.alert)}</button><button type="button" class="alt" id="install" hidden>${esc(u.install)}</button></div>
 <div id="alertBox" hidden></div>
 <div id="factors"></div>
 </section>
@@ -279,7 +279,7 @@ ${spotsMarkup(l, d)}
 <div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
 <div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
       write(gp, page({
-        l, path: gp, alts: ga, title: x.title, desc: x.desc, h1: x.title.split(':')[0], lead: x.lead, app: false, og: 'guide-' + g.id + '-' + l, body,
+        l, path: gp, alts: ga, title: x.title, desc: x.desc, h1: x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'guide-' + g.id + '-' + l, body,
         crumbs: [[UI2[l].home, url.home(l)], [G.nav, G.path], [x.short]],
         jsonld: [
           { '@type': 'Article', headline: x.title, description: x.desc, inLanguage: l, url: SITE + gp, datePublished: '2026-12-15', dateModified: today, author: { '@type': 'Organization', name: t.brand, url: SITE + url.home(l) }, publisher: { '@type': 'Organization', name: t.brand, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, image: SITE + (fs.existsSync(path.join(OUT, 'og', 'guide-' + g.id + '-' + l + '.jpg')) ? '/og/guide-' + g.id + '-' + l + '.jpg' : '/icon-512.png') },
