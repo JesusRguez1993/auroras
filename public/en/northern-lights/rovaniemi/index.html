@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northern lights in Rovaniemi tonight: live aurora forecast</title>
+<meta name="description" content="Chance of seeing the aurora in Rovaniemi (Finnish Lapland) now and over the next 36 hours: solar activity, clouds and heat map. Tips and best spots.">
+<link rel="canonical" href="https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/rovaniemi/">
+<link rel="alternate" hreflang="en" href="https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/rovaniemi/">
+<link rel="alternate" hreflang="es" href="https://auroras.jesus-rguez1993.workers.dev/auroras/rovaniemi/">
+<link rel="alternate" hreflang="x-default" href="https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/rovaniemi/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Northern lights in Rovaniemi tonight: live aurora forecast">
+<meta property="og:description" content="Chance of seeing the aurora in Rovaniemi (Finnish Lapland) now and over the next 36 hours: solar activity, clouds and heat map. Tips and best spots.">
+<meta property="og:url" content="https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/rovaniemi/">
+<meta property="og:image" content="https://auroras.jesus-rguez1993.workers.dev/icon-512.png">
+<meta property="og:locale" content="en_GB">
+<meta name="theme-color" content="#07131f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="/app.css?v=mxp5tpa4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Northern lights in Rovaniemi tonight: live aurora forecast","inLanguage":"en","about":{"@type":"Place","name":"Rovaniemi","geo":{"@type":"GeoCoordinates","latitude":66.5039,"longitude":25.7294}}}</script>
+</head>
+<body data-lat="66.5039" data-lon="25.7294" data-place="Rovaniemi, Finnish Lapland">
+<header class="site"><a class="brand" href="/en/">Aurora now</a><a href="/auroras/rovaniemi/" hreflang="es" lang="es">Español</a></header>
+<main>
+<h1>Aurora forecast for Rovaniemi</h1>
+
+<div class="card">
+<form id="f">
+<input id="q" placeholder="Google Maps link, coordinates (68.35, 18.83) or place name" autocomplete="off" aria-label="Google Maps link, coordinates (68.35, 18.83) or place name">
+<button>Calculate</button>
+<button type="button" class="alt" id="geo">My location</button>
+</form>
+<div id="msg">The heat map covers the whole view: pan or zoom it.</div>
+</div>
+<div class="top">
+<div class="card">
+<div id="big">–</div>
+<div id="verdict">Pick a spot</div>
+<div id="where"></div><div id="when"></div>
+<div id="factors"></div>
+</div>
+<div class="card">
+<div id="map"></div>
+<div class="grad" style="margin-top:10px"></div>
+<div class="legend"><span>0 %</span><span id="heatSt">heat map for the selected hour</span><span>80 %+</span></div>
+</div>
+</div>
+<div class="card">
+<h2>Next 36 hours · tap an hour</h2>
+<div id="selLbl"></div>
+<div id="tl"></div>
+</div>
+<div class="card">
+<h2>Space weather</h2>
+<div class="grid" id="sw"></div>
+</div>
+<div class="card">
+<h2>Clouds by source at the selected hour</h2>
+<table><thead><tr><th>Source</th><th>Total</th><th>Low</th><th>Mid</th><th>High</th></tr></thead><tbody id="mods"></tbody></table>
+</div>
+<div class="card prose"><h2>Seeing the northern lights in Rovaniemi</h2><p>Rovaniemi sits right on the Arctic Circle, under the southern edge of the auroral oval, so moderate activity (Kp 2–3) is often enough to see the northern lights when the sky is clear.</p><p>The city itself has quite a lot of light pollution: drive a few kilometres out, for example to Ounasvaara hill or the shores of lakes such as Norvajärvi.</p>
+<h3>Tips</h3><ul><li>Season: late August to early April.</li><li>Look north, away from the city lights.</li><li>At -20 °C phone batteries drain fast: keep yours in an inner pocket.</li></ul></div>
+<div class="card prose"><h2>Other destinations</h2><ul class="dest"><li><a href="/en/northern-lights/levi/">Levi</a> <span>Finnish Lapland</span></li><li><a href="/en/northern-lights/inari-saariselka/">Inari and Saariselkä</a> <span>Finnish Lapland</span></li><li><a href="/en/northern-lights/kilpisjarvi/">Kilpisjärvi</a> <span>Finnish Lapland</span></li><li><a href="/en/northern-lights/abisko/">Abisko</a> <span>Swedish Lapland</span></li><li><a href="/en/northern-lights/kiruna/">Kiruna</a> <span>Swedish Lapland</span></li><li><a href="/en/northern-lights/tromso/">Tromsø</a> <span>Northern Norway</span></li><li><a href="/en/northern-lights/alta/">Alta</a> <span>Northern Norway</span></li><li><a href="/en/northern-lights/lofoten/">Lofoten Islands</a> <span>Norway</span></li><li><a href="/en/northern-lights/north-cape/">North Cape</a> <span>Norway</span></li><li><a href="/en/northern-lights/reykjavik/">Reykjavík</a> <span>Iceland</span></li><li><a href="/en/northern-lights/akureyri/">Akureyri</a> <span>North Iceland</span></li><li><a href="/en/northern-lights/fairbanks/">Fairbanks</a> <span>Alaska</span></li><li><a href="/en/northern-lights/yellowknife/">Yellowknife</a> <span>Canada</span></li></ul></div>
+<div class="card" id="src">
+<p id="st"></p>
+<p>Sources: <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp index</a>, <a href="https://kp.gfz-potsdam.de/">GFZ Potsdam Hp30</a> (CC BY 4.0) and real-time solar wind (NOAA RTSW). Clouds: data from <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0), MEPS forecast and observed cloud cover from the <a href="https://en.ilmatieteenlaitos.fi/open-data">Finnish Meteorological Institute</a> (CC BY 4.0). Map: <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Search: <a href="https://nominatim.org/">Nominatim</a>.</p>
+<p>This is an estimate: probability = aurora activity visible from the spot × darkness × clear sky × moon effect. OVATION only covers the next hour; beyond that the Kp forecast is used.</p>
+<p><a href="/en/privacy/">Privacy</a></p>
+</div>
+</main>
+<script src="/vendor/leaflet.js"></script>
+<script src="/vendor/maplibre-gl.js"></script>
+<script src="/vendor/leaflet-maplibre-gl.js"></script>
+<script src="/app.js?v=mxp5tpa4"></script>
+</body>
+</html>

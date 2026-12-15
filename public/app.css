@@ -1,0 +1,44 @@
+:root{--bg:#07131f;--panel:#0d2133;--line:#1d3a52;--ink:#e8f3f8;--mute:#8fb0c4;--aur:#5dffb0;--pink:#ff5c8a;--sky:#8fd3ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-weight:300;font-size:clamp(30px,6vw,46px);line-height:1.05;margin:8px 0 14px}
+h2{font-size:18px;margin:0 0 10px;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 260px;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#06101a;color:var(--ink)}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--aur);color:#04210f;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+#msg{color:var(--mute);font-size:14px;margin-top:8px;min-height:1.4em}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+#big{font-size:clamp(56px,14vw,96px);font-weight:300;line-height:1;color:var(--aur)}
+#verdict{font-size:20px;font-weight:600;margin:6px 0 2px}
+#where,#when{color:var(--mute);font-size:14px}
+.f{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.bar{height:10px;background:#06101a;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sky)}
+#map{height:440px;border-radius:12px;background:#06101a}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.pop{font:15px/1.4 'Hanken Grotesk',sans-serif;color:#07131f}.pop b{font-size:22px}.pop button{display:block;margin-top:6px;min-height:36px}
+.grad{height:8px;border-radius:4px;background:linear-gradient(90deg,#16324a,#1f6f8b,#2fbf8f,#9cff6a,#ffe45c,#ff5c8a)}
+#tl{display:flex;gap:3px;align-items:flex-end;height:120px;overflow-x:auto;padding-bottom:4px}
+#tl button{flex:1 0 22px;min-height:0;padding:0;background:transparent;border:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;color:var(--mute);font-size:11px;font-weight:400}
+#tl button i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--aur);min-height:2px}
+#tl button.dk i{background:#2a4a63}
+#tl button.sel i{background:var(--pink)}
+#tl button.sel{color:#fff;font-weight:700;background:rgba(255,92,138,.22);outline:2px solid var(--pink);border-radius:6px}
+#selLbl{color:var(--pink);font-weight:600;margin:-4px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.k{background:#06101a;border-radius:10px;padding:10px}
+.k b{display:block;font-size:24px;font-weight:600}.k span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+#src{font-size:13px;color:var(--mute)}
+.ok{color:var(--aur)}.ko{color:var(--pink)}header.site{max-width:1100px;margin:0 auto;padding:14px 16px 0;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+header.site .brand{color:var(--aur);font-weight:700;text-decoration:none;letter-spacing:.02em}
+.lead{color:var(--mute);margin:-4px 0 16px;max-width:60ch}
+.prose{line-height:1.6}.prose p{margin:0 0 10px;max-width:75ch}.prose h3{font-size:16px;margin:16px 0 4px}
+ul.dest{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+ul.dest li{background:#06101a;border-radius:10px;padding:10px 12px}ul.dest a{font-weight:600;text-decoration:none}ul.dest span{display:block;font-size:13px;color:var(--mute)}

@@ -3,59 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Probabilidad de auroras</title>
-<meta name="description" content="Probabilidad de ver auroras boreales en cualquier punto: actividad solar en tiempo real, nubes y mapa de calor.">
+<title>Probabilidad de auroras hoy: previsión en directo y mapa de calor</title>
+<meta name="description" content="Calcula la probabilidad de ver auroras boreales en cualquier lugar: actividad solar en tiempo real (NOAA), nubes de MET Norway y FMI, y mapa de calor de las próximas 36 horas.">
+<link rel="canonical" href="https://auroras.jesus-rguez1993.workers.dev/">
+<link rel="alternate" hreflang="es" href="https://auroras.jesus-rguez1993.workers.dev/">
+<link rel="alternate" hreflang="en" href="https://auroras.jesus-rguez1993.workers.dev/en/">
+<link rel="alternate" hreflang="x-default" href="https://auroras.jesus-rguez1993.workers.dev/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Probabilidad de auroras hoy: previsión en directo y mapa de calor">
+<meta property="og:description" content="Calcula la probabilidad de ver auroras boreales en cualquier lugar: actividad solar en tiempo real (NOAA), nubes de MET Norway y FMI, y mapa de calor de las próximas 36 horas.">
+<meta property="og:url" content="https://auroras.jesus-rguez1993.workers.dev/">
+<meta property="og:image" content="https://auroras.jesus-rguez1993.workers.dev/icon-512.png">
+<meta property="og:locale" content="es_ES">
 <meta name="theme-color" content="#07131f">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<style>
-:root{--bg:#07131f;--panel:#0d2133;--line:#1d3a52;--ink:#e8f3f8;--mute:#8fb0c4;--aur:#5dffb0;--pink:#ff5c8a;--sky:#8fd3ff;color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-a{color:var(--sky)}
-main{max-width:1100px;margin:0 auto;padding:16px}
-h1{font-weight:300;font-size:clamp(30px,6vw,46px);line-height:1.05;margin:8px 0 14px}
-h2{font-size:18px;margin:0 0 10px;font-weight:600}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="/app.css?v=mxp5tpa4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Auroras ahora","url":"https://auroras.jesus-rguez1993.workers.dev/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 </head>
 <body>
+<header class="site"><a class="brand" href="/">Auroras ahora</a><a href="/en/" hreflang="en" lang="en">English</a></header>
 <main>
-<style>
-form{display:flex;gap:8px;flex-wrap:wrap}
-input{flex:1 1 260px;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#06101a;color:var(--ink)}
-button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--aur);color:#04210f;cursor:pointer}
-button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
-#msg{color:var(--mute);font-size:14px;margin-top:8px;min-height:1.4em}
-</style>
 <h1>¿Veré auroras aquí?</h1>
+<p class="lead">Elige un punto y te decimos la probabilidad de ver auroras ahora y en las próximas 36 horas, combinando la actividad solar en tiempo real con la previsión de nubes.</p>
 <div class="card">
 <form id="f">
-<input id="q" placeholder="Enlace de Google Maps, coordenadas (68.35, 18.83) o nombre de lugar" autocomplete="off">
+<input id="q" placeholder="Enlace de Google Maps, coordenadas (68.35, 18.83) o nombre de lugar" autocomplete="off" aria-label="Enlace de Google Maps, coordenadas (68.35, 18.83) o nombre de lugar">
 <button>Calcular</button>
 <button type="button" class="alt" id="geo">Mi ubicación</button>
 </form>
 <div id="msg">El mapa de calor cubre toda la vista: muévelo o haz zoom.</div>
 </div>
-
-<style>
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
-@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
-#big{font-size:clamp(56px,14vw,96px);font-weight:300;line-height:1;color:var(--aur)}
-#verdict{font-size:20px;font-weight:600;margin:6px 0 2px}
-#where,#when{color:var(--mute);font-size:14px}
-.f{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin-top:8px}
-.bar{height:10px;background:#06101a;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sky)}
-#map{height:440px;border-radius:12px;background:#06101a}
-.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
-.pop{font:15px/1.4 'Hanken Grotesk',sans-serif;color:#07131f}.pop b{font-size:22px}.pop button{display:block;margin-top:6px;min-height:36px}
-.grad{height:8px;border-radius:4px;background:linear-gradient(90deg,#16324a,#1f6f8b,#2fbf8f,#9cff6a,#ffe45c,#ff5c8a)}
-</style>
 <div class="top">
 <div class="card">
 <div id="big">–</div>
@@ -69,30 +50,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-of
 <div class="legend"><span>0 %</span><span id="heatSt">mapa de calor para la hora elegida</span><span>80 %+</span></div>
 </div>
 </div>
-
-<style>
-#tl{display:flex;gap:3px;align-items:flex-end;height:120px;overflow-x:auto;padding-bottom:4px}
-#tl button{flex:1 0 22px;min-height:0;padding:0;background:transparent;border:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;color:var(--mute);font-size:11px;font-weight:400}
-#tl button i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--aur);min-height:2px}
-#tl button.dk i{background:#2a4a63}
-#tl button.sel i{background:var(--pink)}
-#tl button.sel{color:#fff;font-weight:700;background:rgba(255,92,138,.22);outline:2px solid var(--pink);border-radius:6px}
-#selLbl{color:var(--pink);font-weight:600;margin:-4px 0 8px}
-</style>
 <div class="card">
 <h2>Próximas 36 horas · toca una hora</h2>
 <div id="selLbl"></div>
 <div id="tl"></div>
 </div>
-
-<style>
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.k{background:#06101a;border-radius:10px;padding:10px}
-.k b{display:block;font-size:24px;font-weight:600}.k span{font-size:13px;color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
-#src{font-size:13px;color:var(--mute)}
-.ok{color:var(--aur)}.ko{color:var(--pink)}
-</style>
 <div class="card">
 <h2>Clima espacial</h2>
 <div class="grid" id="sw"></div>
@@ -101,315 +63,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <h2>Nubes por fuente en la hora elegida</h2>
 <table><thead><tr><th>Fuente</th><th>Total</th><th>Bajas</th><th>Medias</th><th>Altas</th></tr></thead><tbody id="mods"></tbody></table>
 </div>
+<div class="card prose"><h2>Probabilidad de auroras por destino</h2><ul class="dest"><li><a href="/auroras/rovaniemi/">Rovaniemi</a> <span>Laponia finlandesa</span></li><li><a href="/auroras/levi/">Levi</a> <span>Laponia finlandesa</span></li><li><a href="/auroras/inari-saariselka/">Inari y Saariselkä</a> <span>Laponia finlandesa</span></li><li><a href="/auroras/kilpisjarvi/">Kilpisjärvi</a> <span>Laponia finlandesa</span></li><li><a href="/auroras/abisko/">Abisko</a> <span>Laponia sueca</span></li><li><a href="/auroras/kiruna/">Kiruna</a> <span>Laponia sueca</span></li><li><a href="/auroras/tromso/">Tromsø</a> <span>Norte de Noruega</span></li><li><a href="/auroras/alta/">Alta</a> <span>Norte de Noruega</span></li><li><a href="/auroras/lofoten/">Islas Lofoten</a> <span>Noruega</span></li><li><a href="/auroras/cabo-norte/">Cabo Norte</a> <span>Noruega</span></li><li><a href="/auroras/reikiavik/">Reikiavik</a> <span>Islandia</span></li><li><a href="/auroras/akureyri/">Akureyri</a> <span>Norte de Islandia</span></li><li><a href="/auroras/fairbanks/">Fairbanks</a> <span>Alaska</span></li><li><a href="/auroras/yellowknife/">Yellowknife</a> <span>Canadá</span></li></ul></div><div class="card prose"><h2>Preguntas frecuentes</h2><h3>¿Qué es el índice Kp?</h3><p>El Kp mide de 0 a 9 cuánto está alterado el campo magnético de la Tierra. Cuanto más alto, más al sur llega la aurora. En Laponia, Islandia o el norte de Noruega basta con Kp 2–3; en el centro de Europa hace falta Kp 7 o más.</p><h3>¿Cómo se calcula la probabilidad?</h3><p>Multiplicamos cuatro factores: la actividad auroral que se ve desde el punto (modelo OVATION de NOAA y previsión de Kp), la oscuridad del cielo, la parte de cielo despejado según las previsiones de nubes y el brillo de la Luna. Las nubes bajas y medias tapan por completo; las altas y finas, solo en parte.</p><h3>¿Cuál es la mejor época y hora?</h3><p>En el hemisferio norte, de finales de agosto a principios de abril, cuando hay noche cerrada. La actividad suele ser mayor entre las 21:00 y la 1:00, hora local, pero puede aparecer en cualquier momento de la noche.</p><h3>¿Por qué sale 0 % si hay mucha actividad?</h3><p>Porque está nublado o aún es de día. Mira el mapa de calor: a veces conducir 30–50 km te saca de debajo de las nubes.</p><h3>¿Puedo instalarla en el móvil?</h3><p>Sí. En el menú del navegador elige &quot;Instalar app&quot; o &quot;Añadir a pantalla de inicio&quot; y se abrirá como una aplicación.</p></div>
 <div class="card" id="src">
 <p id="st"></p>
-<p>Fuentes: <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp observado, estimado cada minuto y previsto</a>, <a href="https://kp.gfz-potsdam.de/">Hp30 de GFZ Potsdam</a> (CC BY 4.0) y viento solar en tiempo real (NOAA RTSW). Nubes: datos de <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0), previsión MEPS y nubosidad observada del <a href="https://en.ilmatieteenlaitos.fi/open-data">Instituto Meteorológico de Finlandia (FMI)</a> (CC BY 4.0). Se usa un consenso prudente entre modelos (pesa más el más nuboso). Mapa: <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>. Búsqueda de lugares: <a href="https://nominatim.org/">Nominatim</a>. Sol y Luna calculados en el navegador.</p>
-<p>Es una estimación heurística: probabilidad = actividad auroral visible desde el punto × oscuridad × cielo despejado × efecto de la Luna. OVATION sólo cubre la próxima hora; más allá se usa la previsión de Kp.</p>
+<p>Fuentes: <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">índice Kp</a>, <a href="https://kp.gfz-potsdam.de/">Hp30 de GFZ Potsdam</a> (CC BY 4.0) y viento solar en tiempo real (NOAA RTSW). Nubes: datos de <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0), previsión MEPS y nubosidad observada del <a href="https://en.ilmatieteenlaitos.fi/open-data">Instituto Meteorológico de Finlandia</a> (CC BY 4.0). Mapa: <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>. Búsqueda: <a href="https://nominatim.org/">Nominatim</a>.</p>
+<p>Es una estimación: probabilidad = actividad auroral visible desde el punto × oscuridad × cielo despejado × efecto de la Luna. OVATION solo cubre la próxima hora; más allá se usa la previsión de Kp.</p>
+<p><a href="/privacidad/">Privacidad</a></p>
 </div>
 </main>
-
 <script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script>
-{
-const $=id=>document.getElementById(id), R=Math.PI/180;
-const SW='https://services.swpc.noaa.gov/';
-const API='/api/';
-let space=null, pt=null, wx=null, grid=null, selH=0, map, layer, mk;
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const pct=x=>Math.round(x*100)+' %';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const msg=t=>$('msg').textContent=t;
-
-// ---------- parseo de Google Maps ----------
-function parsePoint(s){
-  s=decodeURIComponent(s.trim());
-  let m=s.match(/!3d(-?\d+\.?\d*)!4d(-?\d+\.?\d*)/)||s.match(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/)||
-        s.match(/[?&](?:q|query|ll|center|destination)=(-?\d+\.?\d*),\s*(-?\d+\.?\d*)/)||
-        s.match(/^\s*(-?\d+\.?\d*)\s*[,; ]\s*(-?\d+\.?\d*)\s*$/);
-  if(m){const la=+m[1],lo=+m[2];if(Math.abs(la)<=90&&Math.abs(lo)<=180)return{lat:la,lon:lo};}
-  m=s.match(/(\d+)°\s*(\d+)'\s*([\d.]+)"?\s*([NS])\W+(\d+)°\s*(\d+)'\s*([\d.]+)"?\s*([EWO])/i);
-  if(m){const d=(a,b,c,h)=>(+a+b/60+c/3600)*(/[SWO]/i.test(h)?-1:1);return{lat:d(m[1],m[2],m[3],m[4]),lon:d(m[5],m[6],m[7],m[8])};}
-  return null;
-}
-async function geocode(name){const g=await getJ(API+'geocode?q='+encodeURIComponent(name));return g.found?g:null;}
-
-// ---------- astronomía ----------
-function sunEl(t,lat,lon){
-  const d=t/864e5+2440587.5-2451545,g=(357.529+.98560028*d)*R,q=280.459+.98564736*d;
-  const L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-3.6e-7*d)*R;
-  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L));
-  const gmst=((18.697374558+24.06570982441908*d)%24+24)%24,ha=(gmst*15+lon)*R-ra;
-  return Math.asin(Math.sin(lat*R)*Math.sin(dec)+Math.cos(lat*R)*Math.cos(dec)*Math.cos(ha))/R;
-}
-const dark=el=>el>-6?0:el<-12?1:(-6-el)/6;
-function moonIllum(t){const p=(((t-Date.UTC(2000,0,6,18,14))/864e5/29.530588853)%1+1)%1;return(1-Math.cos(2*Math.PI*p))/2;}
-function magLat(lat,lon){const pl=80.8*R,pn=-72.7*R;return Math.asin(Math.sin(lat*R)*Math.sin(pl)+Math.cos(lat*R)*Math.cos(pl)*Math.cos(lon*R-pn))/R;}
-
-// ---------- NOAA ----------
-const rows=j=>Array.isArray(j)&&Array.isArray(j[0])?j.slice(1).map(r=>Object.fromEntries(j[0].map((k,i)=>[k,r[i]]))):j;
-const tt=s=>{s=String(s).replace(' ','T');return Date.parse(/Z|[+-]\d\d:?\d\d$/.test(s)?s:s+'Z');};
-async function getJ(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok){let why='';try{const e=await r.json();why=e.error||e.reason||'';}catch(e){}const er=new Error('HTTP '+r.status+(why?': '+why:''));er.status=r.status;throw er;}return r.json();}
-async function loadSpace(){
-  // el servidor junta NOAA y GFZ y lo guarda unos minutos para todo el mundo
-  const j=await getJ(API+'space');
-  if(j.ov){const g=new Float32Array(360*181);for(const [lo,la,v] of j.ov)g[((lo%360+360)%360)*181+(la+90)]=v;j.ov=g;}
-  return j;
-}
-function kpNowRT(){const a=[space&&space.kp1m,space&&space.hp30].filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((x,y)=>x+y)/a.length:null;}
-function kpAt(t){
-  if(Math.abs(t-Date.now())<75*6e4){const rt=kpNowRT();if(rt!=null)return rt;}
-  if(!space||!space.kp||!space.kp.length)return null;
-  let k=null;for(const r of space.kp){if(r.t<=t)k=r;else break;}
-  return k?k.kp:space.kp[0].kp;
-}
-function ovEff(lat,lon){
-  if(!space||!space.ov)return null;
-  let best=0;const lo0=(lon%360+360)%360;
-  for(let dl=-9;dl<=9;dl++){const la=Math.round(lat)+dl;if(la<-90||la>90)continue;
-    const span=Math.min(180,Math.ceil(9/Math.max(.15,Math.cos(la*R))));
-    for(let dn=-span;dn<=span;dn++){
-      const lo=((Math.round(lo0)+dn)%360+360)%360,v=space.ov[lo*181+la+90];if(!v)continue;
-      const x=Math.cos(((la+lat)/2)*R)*dn*111,y=(la-lat)*111,d=Math.hypot(x,y);
-      if(d<1000)best=Math.max(best,v*Math.exp(-d/380));}}
-  return best;
-}
-function pAurora(lat,lon,t,hoursAhead){
-  const ml=Math.abs(magLat(lat,lon)),kp=kpAt(t);
-  let pk=null;
-  if(kp!=null){
-    const horizon=66-2*kp-4,sig=1/(1+Math.exp(-(ml-horizon)/1.3));
-    let inten=1-Math.exp(-(kp+.3)/4);
-    if(hoursAhead<=3&&space.bz!=null)inten*=clamp(1-space.bz/12,.75,1.4);
-    pk=clamp(sig*inten*(ml>77?.6:1),0,.85);
-  }
-  if(hoursAhead<=1){const v=ovEff(lat,lon);if(v!=null){const po=clamp(1-Math.exp(-v/25),0,.9);return pk==null?po:.7*po+.3*pk;}}
-  return pk??0;
-}
-
-// ---------- tiempo ----------
-const cacheGet=k=>{try{const o=JSON.parse(localStorage.getItem(k));return o&&Date.now()-o.ts<20*6e4?o.d:null;}catch(e){return null;}};
-const cacheSet=(k,d)=>{try{localStorage.setItem(k,JSON.stringify({ts:Date.now(),d}));}catch(e){}};
-// nubes del punto: MET Norway (yr.no) en todo el mundo y, en los países nórdicos, también la previsión MEPS
-// y la nubosidad observada del FMI. El servidor lo guarda 20 minutos y lo comparte entre usuarios.
-async function loadWx(p){
-  const j=await getJ(API+'point?lat='+p.lat.toFixed(2)+'&lon='+p.lon.toFixed(2));
-  const ok=(j.models||[]).filter(m=>m.t&&m.t.some(v=>v!=null));
-  if(!ok.length)throw new Error('sin modelos');
-  const master=ok[0];
-  const t0=Math.floor(Date.now()/36e5)*3600-3*3600,time=master.time.filter(x=>x>=t0);
-  const models=ok.map(m=>{const ix=new Map(m.time.map((x,i)=>[x,i]));const pick=a=>time.map(x=>{const i=ix.get(x);return a&&i!=null?a[i]:null;});
-    return{n:m.n,t:pick(m.t),l:pick(m.l),m:pick(m.m),h:pick(m.h)};});
-  return{hourly:{time},models,tried:j.nordic?2:1,errs:j.errs,obs:j.obs};
-}
-// ---------- rejilla del mapa de calor ----------
-// El mundo se divide en teselas fijas de 5×5 puntos. Quien mire la misma zona usa la misma tesela,
-// que el servidor guarda 1 hora: así 1000 personas en Laponia cuestan lo mismo que una.
-let viewReq=0,viewTimer=null,heat=null,overlay=null,selT=null;
-const wrap=x=>((x+540)%360)-180;
-const STEPS=[4,2,1,.5,.25],TN=5,tiles=new Map();
-function pickStep(b){
-  const c=Math.cos(clamp(map.getCenter().lat,-80,80)*R),span=Math.max(b.getNorth()-b.getSouth(),(b.getEast()-b.getWest())*c),target=span/9;
-  let best=STEPS[0];for(const s of STEPS)if(Math.abs(Math.log(s/target))<Math.abs(Math.log(best/target)))best=s;
-  return best;
-}
-function getTile(s,i,j){
-  const per=Math.round(360/(TN*s)),jj=((j%per)+per)%per,key=s+':'+i+':'+jj,old=tiles.get(key);
-  if(old&&Date.now()-old.ts<20*6e4)return old.p;
-  const c=cacheGet('t:'+key);
-  const p=c?Promise.resolve(c):getJ(API+'tile?s='+s+'&i='+i+'&j='+jj).then(d=>{cacheSet('t:'+key,d);return d;});
-  p.catch(()=>tiles.delete(key));
-  tiles.set(key,{ts:Date.now(),p});return p;
-}
-async function loadView(){
-  if(!map)return;
-  const req=++viewReq,bd=map.getBounds();let s=pickStep(bd),a0,a1,b0,b1;
-  for(;;){
-    a0=Math.max(Math.ceil(-85/s),Math.floor(Math.max(-85,bd.getSouth())/s)-1);a1=Math.min(Math.floor(85/s),Math.ceil(Math.min(85,bd.getNorth())/s)+1);
-    b0=Math.floor(bd.getWest()/s)-1;b1=Math.ceil(Math.min(bd.getEast(),bd.getWest()+359)/s)+1;
-    const nt=(Math.floor(a1/TN)-Math.floor(a0/TN)+1)*(Math.floor(b1/TN)-Math.floor(b0/TN)+1);
-    if(nt<=12||s===STEPS[0])break;s=STEPS[STEPS.indexOf(s)-1];
-  }
-  const need=new Map();
-  for(let ti=Math.floor(a0/TN);ti<=Math.floor(a1/TN);ti++)for(let tj=Math.floor(b0/TN);tj<=Math.floor(b1/TN);tj++)need.set(ti+':'+tj,getTile(s,ti,tj));
-  $('heatSt').textContent='Calculando mapa…';
-  const keys=[...need.keys()],res=await Promise.allSettled([...need.values()]);
-  if(req!==viewReq)return;
-  const T=new Map();let fails=0,err='';
-  keys.forEach((k,n)=>{if(res[n].status==='fulfilled')T.set(k,res[n].value);else{fails++;err=res[n].reason.status===429?'demasiadas consultas, prueba en un minuto':(res[n].reason.message||'sin conexión');}});
-  const pts=[],E=[];
-  for(let a=a0;a<=a1;a++)for(let c=b0;c<=b1;c++){
-    pts.push({lat:a*s,lon:wrap(c*s)});
-    const ti=Math.floor(a/TN),tj=Math.floor(c/TN),t=T.get(ti+':'+tj),e=t&&t.e[(a-ti*TN)*TN+(c-tj*TN)];
-    E.push(e?{t0:t.t0,e}:null);
-  }
-  grid={N:a1-a0+1,M:b1-b0+1,s:a0*s,n:a1*s,w:b0*s,e:b1*s,pts,E,noClouds:fails===keys.length,partial:fails>0&&fails<keys.length,err};
-  renderHeat(selT||Date.now());
-}
-function scheduleView(){clearTimeout(viewTimer);viewTimer=setTimeout(loadView,650);}
-// nubes que tapan: bajas y medias cuentan enteras; solo se descuenta un poco si es nube alta sola
-const effCloud=(t,l,m,h)=>{if(t==null)return null;const lm=Math.max(l??0,m??0);return clamp(Math.max(lm,t-.3*Math.max(0,(h??0)-lm)),0,100);};
-const clearOf=cl=>cl==null?.5:Math.pow(1-cl/100,1.5);
-function modelClouds(i){
-  const out=[];
-  for(const M of wx.models){const t=M.t[i];if(t==null)continue;out.push({n:M.n,t,l:M.l[i],m:M.m[i],h:M.h[i],e:effCloud(t,M.l[i],M.m[i],M.h[i])});}
-  return out;
-}
-// consenso: media entre la mediana y el valor más nuboso, para no fiarse del modelo más optimista
-function consensus(mc){
-  if(!mc.length)return{cl:null,sd:null};
-  const v=mc.map(m=>m.e).sort((a,b)=>a-b),med=v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2;
-  const mean=v.reduce((a,b)=>a+b)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);
-  return{cl:.75*med+.25*v[v.length-1],sd};
-}
-
-// ---------- cálculo ----------
-function hourIdx(){const T=wx.hourly.time,now=Date.now()/1000;let i=0;while(i<T.length-1&&T[i+1]<=now)i++;return i;}
-function probAt(i){
-  const t=wx.hourly.time[i]*1000,ahead=(t-Date.now())/36e5;
-  const mc=modelClouds(i);let{cl,sd}=consensus(mc),usedObs=false;
-  // la observación real manda en la hora actual (estación a menos de 60 km, dato de menos de 2 h)
-  const o=wx.obs;if(o&&o.dist<60&&Math.abs(t-o.t)<2*36e5&&Math.abs(t-Date.now())<2*36e5){cl=cl==null?o.cl:.65*o.cl+.35*cl;usedObs=true;}
-  // con menos de 3 fuentes no fiarse: se asume al menos la mitad de nubes de lo incierto
-  if(cl!=null&&mc.length<wx.tried&&!usedObs)cl=Math.max(cl,cl+(100-cl)*.35);
-  const a=pAurora(pt.lat,pt.lon,t,ahead),dk=dark(sunEl(t,pt.lat,pt.lon)),clear=clearOf(cl),moon=1-.25*moonIllum(t);
-  return{t,a,dk,clear,moon,p:a*dk*clear*moon,mc,cl,sd,usedObs};
-}
-function color(p){
-  const st=[[0,[22,50,74]],[.15,[31,111,139]],[.3,[47,191,143]],[.45,[156,255,106]],[.6,[255,228,92]],[.8,[255,92,138]]];
-  for(let k=1;k<st.length;k++)if(p<=st[k][0]){const[a,c1]=st[k-1],[b,c2]=st[k],f=(p-a)/(b-a);return'rgb('+c1.map((v,i)=>Math.round(v+(c2[i]-v)*f))+')';}
-  return'rgb(255,92,138)';
-}
-function verdict(p){return p>=.5?'Muy buenas opciones':p>=.3?'Opciones razonables':p>=.12?'Posible, con suerte':p>=.03?'Poco probable':'Prácticamente nula';}
-const fmtT=t=>new Date(t).toLocaleString('es-ES',{weekday:'short',hour:'2-digit',minute:'2-digit'});
-
-function render(){
-  if(!wx||!pt)return;
-  const i0=hourIdx(),N=Math.min(36,wx.hourly.time.length-i0);
-  if(selH<i0||selH>=i0+N)selH=i0;
-  const r=probAt(selH);
-  $('big').textContent=pct(r.p);$('verdict').textContent=verdict(r.p);
-  $('when').textContent=fmtT(r.t)+(selH===i0?' (ahora)':'')+' · '+r.mc.length+(r.mc.length===1?' fuente de nubes':' fuentes de nubes')+
-    (r.mc.length<wx.tried?' · ⚠ falta alguna fuente, poco fiable':r.mc.length<2?' · previsión ECMWF vía MET Norway':r.sd<15?' · coinciden':r.sd<30?' · discrepan algo':' · discrepan mucho')+
-    (r.usedObs?' · nubes observadas: '+wx.obs.octas+'/8 octas en estación a '+Math.round(wx.obs.dist)+' km':'');
-  const F=[['Actividad auroral',r.a],['Oscuridad',r.dk],['Cielo despejado',r.clear],['Luna',r.moon]];
-  $('factors').innerHTML=F.map(([n,v])=>'<div class="f"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div><span>'+pct(v)+'</span></div>').join('');
-  // línea temporal
-  let h='';for(let i=i0;i<i0+N;i++){const q=probAt(i),hr=new Date(q.t).getHours();
-    h+='<button data-i="'+i+'" class="'+(i===selH?'sel ':'')+(q.dk===0?'dk':'')+'" title="'+esc(fmtT(q.t)+' · '+pct(q.p))+'"><i style="height:'+Math.max(2,q.p*100)+'%"></i>'+(hr%3===0?hr:'')+'</button>';}
-  $('tl').innerHTML=h;
-  $('selLbl').textContent='Seleccionada: '+fmtT(r.t)+' · '+pct(r.p)+' · nubes '+(r.cl==null?'?':Math.round(r.cl)+' %');
-  const sb=$('tl').querySelector('.sel');if(sb)sb.scrollIntoView({block:'nearest',inline:'nearest'});
-  const obsRow=wx.obs?'<tr><td><b>Observado FMI</b> ('+Math.round(wx.obs.dist)+' km, '+esc(new Date(wx.obs.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+'/8 octas</td></tr>':'';
-  const errRows=Object.entries(wx.errs||{}).filter(([k,v])=>v).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td colspan="4" class="ko">✗ '+esc(v)+'</td></tr>').join('');
-  $('mods').innerHTML=obsRow+r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')+errRows||'<tr><td colspan="5">Sin datos</td></tr>';
-  renderSpace(r);renderHeat(r.t);
-}
-function renderSpace(r){
-  const s=space||{},kpNow=kpAt(Date.now());
-  const next=(s.kp||[]).filter(x=>x.t>Date.now()-3*36e5&&x.t<Date.now()+24*36e5).map(x=>x.kp);
-  const ov=ovEff(pt.lat,pt.lon);
-  const K=[[kpNow==null?'–':kpNow.toFixed(1),'Kp ahora (tiempo real)'],
-    [s.kp1m==null?'–':s.kp1m.toFixed(1),'Kp estimado 1 min (NOAA)'],[s.hp30==null?'–':s.hp30.toFixed(1),'Hp30 (GFZ Potsdam)'],[next.length?Math.max(...next).toFixed(1):'–','Kp máx. próximas 24 h'],
-    [kpAt(r.t)==null?'–':kpAt(r.t).toFixed(1),'Kp a la hora elegida'],
-    [s.bz==null?'–':s.bz.toFixed(1)+' nT','Bz (30 min)'+(s.bz!=null&&s.bz<-3?' · sur, favorable':'')],
-    [s.speed==null?'–':Math.round(s.speed)+' km/s','Viento solar'],[s.dens==null?'–':s.dens.toFixed(1)+' p/cm³','Densidad'],
-    [ov==null?'–':Math.round(ov)+' %','OVATION visible desde aquí'],[magLat(pt.lat,pt.lon).toFixed(1)+'°','Latitud geomagnética'],
-    [Math.round(moonIllum(r.t)*100)+' %','Luna iluminada'],[sunEl(r.t,pt.lat,pt.lon).toFixed(0)+'°','Altura del Sol']];
-  $('sw').innerHTML=K.map(([b,sp])=>'<div class="k"><b>'+esc(b)+'</b><span>'+esc(sp)+'</span></div>').join('');
-  const st=s.st||{},nm={ovation:'OVATION',kp:'Kp previsto',kp1m:'Kp 1 min',hp30:'Hp30 GFZ',mag:'Campo magnético',plasma:'Plasma'};
-  $('st').innerHTML='Estado: '+Object.keys(nm).map(k=>'<span class="'+(st[k]?'ok':'ko')+'">'+nm[k]+(st[k]?' ✓':' ✗')+'</span>').join(' · ')+
-    ' · <span class="'+(wx&&wx.models.length>=wx.tried?'ok':'ko')+'">Nubes: '+(wx?wx.models.length+'/'+wx.tried+' fuentes':'✗')+'</span> · <span class="'+(wx&&wx.obs?'ok':'ko')+'">Observación FMI '+(wx&&wx.obs?'✓':'✗')+'</span>'+(s.ovTime?' · OVATION válido para '+esc(fmtT(tt(s.ovTime))):'');
-}
-function rgbOf(p){
-  const st=[[0,[22,50,74]],[.15,[31,111,139]],[.3,[47,191,143]],[.45,[156,255,106]],[.6,[255,228,92]],[.8,[255,92,138]]];
-  for(let k=1;k<st.length;k++)if(p<=st[k][0]){const[a,c1]=st[k-1],[b,c2]=st[k],f=(p-a)/(b-a);return c1.map((v,i)=>v+(c2[i]-v)*f);}
-  return[255,92,138];
-}
-function bil(A,N,M,fi,fj){
-  fi=clamp(fi,0,N-1);fj=clamp(fj,0,M-1);const i=Math.min(N-2,Math.floor(fi)),j=Math.min(M-2,Math.floor(fj)),u=fi-i,v=fj-j;
-  const g=(a,b)=>A[a*M+b];const q=[g(i,j),g(i,j+1),g(i+1,j),g(i+1,j+1)];if(q.some(x=>x==null))return q.find(x=>x!=null)??null;
-  return(1-u)*((1-v)*q[0]+v*q[1])+u*((1-v)*q[2]+v*q[3]);
-}
-function heatAt(lat,lon){
-  if(!heat)return null;const g=heat.g;let lo=lon;while(lo<g.w)lo+=360;while(lo>g.w+360)lo-=360;
-  const fi=(lat-g.s)/(g.n-g.s)*(g.N-1),fj=(lo-g.w)/(g.e-g.w)*(g.M-1);
-  if(fi<0||fi>g.N-1||fj<0||fj>g.M-1)return null;
-  return{p:bil(heat.P,g.N,g.M,fi,fj),cl:bil(heat.C,g.N,g.M,fi,fj)};
-}
-function renderHeat(t){
-  selT=t;if(!map||!grid)return;
-  const g=grid,ahead=(t-Date.now())/36e5,moon=1-.25*moonIllum(t),P=[],C=[];
-  g.pts.forEach((q,n)=>{const d=g.E[n],k=d?Math.round((t/1000-d.t0)/3600):-1,cl=d&&k>=0&&k<d.e.length?d.e[k]:null;
-    C.push(cl);P.push(pAurora(q.lat,q.lon,t,ahead)*dark(sunEl(t,q.lat,q.lon))*clearOf(cl)*moon);});
-  heat={g,P,C};
-  const z=map.getZoom(),a=map.project([g.n,g.w],z),b=map.project([g.s,g.e],z),pw=b.x-a.x,ph=b.y-a.y;
-  const W=180,Hh=clamp(Math.round(W*ph/pw),40,360),cv=document.createElement('canvas');cv.width=W;cv.height=Hh;
-  const ctx=cv.getContext('2d'),img=ctx.createImageData(W,Hh);
-  const rowLat=[...Array(Hh)].map((_,y)=>map.unproject([a.x,a.y+ph*(y+.5)/Hh],z).lat);
-  const colLon=[...Array(W)].map((_,x)=>g.w+(g.e-g.w)*(x+.5)/W);
-  for(let y=0;y<Hh;y++){const fi=(rowLat[y]-g.s)/(g.n-g.s)*(g.N-1);
-    for(let x=0;x<W;x++){const p=bil(P,g.N,g.M,fi,(colLon[x]-g.w)/(g.e-g.w)*(g.M-1)),o=(y*W+x)*4;
-      if(p==null){img.data[o+3]=0;continue;}
-      const c=rgbOf(p);img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255*(p<.01?.1:clamp(.25+p*1.2,.25,.7));}}
-  ctx.putImageData(img,0,0);
-  if(overlay)overlay.remove();
-  overlay=L.imageOverlay(cv.toDataURL(),[[g.s,g.w],[g.n,g.e]],{interactive:false,className:'heat'}).addTo(map);
-  const mx=Math.max(...P.filter(x=>x!=null));
-  $('heatSt').textContent=fmtT(t)+' · máx. '+(isFinite(mx)?pct(mx):'–')+(g.noClouds?' · SIN NUBES ('+g.err+')':g.partial?' · faltan nubes en parte del mapa':'');
-}
-
-// ---------- flujo ----------
-async function go(p,label,keepView){
-  pt=p;if(!keepView)selH=0;wx=null;
-  try{localStorage.setItem('aur-pt',JSON.stringify(p));}catch(e){}
-  $('where').textContent=(label?label+' · ':'')+p.lat.toFixed(4)+', '+p.lon.toFixed(4);
-  msg('Consultando NOAA y modelos meteorológicos…');
-  if(map){if(!keepView){map.setView([p.lat,p.lon],6);scheduleView();}if(mk)mk.remove();mk=L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:2,fillColor:'#ff5c8a',fillOpacity:1}).addTo(map);}
-  const [s,w]=await Promise.allSettled([space?Promise.resolve(space):loadSpace(),loadWx(p)]);
-  if(s.status==='fulfilled')space=s.value;
-  if(w.status==='fulfilled')wx=w.value;
-  if(!wx){msg('No se pudo obtener la previsión meteorológica. Revisa la conexión.');renderSpace({t:Date.now()});return;}
-  msg('Actualizado '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'. Mueve el mapa para ver otras zonas; toca un sitio para ver su %.');
-  render();
-}
-async function fromText(s){
-  if(!s.trim())return;
-  if(/goo\.gl|maps\.app/.test(s)&&!parsePoint(s)){msg('Los enlaces cortos (maps.app.goo.gl) no se pueden abrir desde aquí. En Google Maps mantén pulsado el punto y copia las coordenadas que aparecen arriba.');return;}
-  const p=parsePoint(s);if(p)return go(p);
-  msg('Buscando lugar…');
-  try{const g=await geocode(s);g?go(g,g.name):msg('No encuentro ese lugar. Prueba con coordenadas.');}catch(e){msg('Error buscando el lugar.');}
-}
-$('f').addEventListener('submit',e=>{e.preventDefault();fromText($('q').value);});
-$('geo').addEventListener('click',()=>{
-  if(!navigator.geolocation)return msg('Este navegador no da la ubicación.');
-  msg('Pidiendo ubicación…');
-  navigator.geolocation.getCurrentPosition(p=>go({lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)},'Tu ubicación'),()=>msg('No se pudo obtener la ubicación.'));
-});
-$('tl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){selH=+b.dataset.i;render();}});
-setInterval(()=>{space=null;if(pt)go(pt,null,true);},15*6e4);
-
-if(window.L){
-  map=L.map('map',{zoomControl:true}).setView([66.5,25.7],5);
-  const attr='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-  let base=null;
-  try{if(L.maplibreGL&&window.maplibregl)base=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/dark',attribution:attr}).addTo(map);}catch(e){base=null;}
-  if(base)map.attributionControl.addAttribution(attr);
-  if(!base)L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:16}).addTo(map);
-  map.on('moveend',scheduleView);
-  map.on('click',e=>{
-    const v=heatAt(e.latlng.lat,e.latlng.lng),d=document.createElement('div');d.className='pop';
-    const b0=document.createElement('b');b0.textContent=v&&v.p!=null?pct(v.p):'–';d.append(b0,document.createElement('br'));
-    d.append('Nubes ≈ '+(v&&v.cl!=null?Math.round(v.cl)+' %':'?'));
-    const bt=document.createElement('button');bt.textContent='Detalle aquí';
-    bt.onclick=()=>{map.closePopup();go({lat:+e.latlng.lat.toFixed(4),lon:+wrap(e.latlng.lng).toFixed(4)},null,true);};
-    d.append(bt);L.popup().setLatLng(e.latlng).setContent(d).openOn(map);});
-}
-let saved=null;try{saved=JSON.parse(localStorage.getItem('aur-pt'));}catch(e){}
-go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'Rovaniemi');
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
-}
-</script>
+<script src="/app.js?v=mxp5tpa4"></script>
 </body>
 </html>

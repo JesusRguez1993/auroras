@@ -36,9 +36,9 @@ export default {
           return await cached(ctx, `/api/tile?s=${s}&i=${i}&j=${j}`, 3600, () => tile(s, i, j));
         }
         case '/api/geocode': {
-          const name = (q.get('q') || '').trim().slice(0, 120);
+          const name = (q.get('q') || '').trim().slice(0, 120), lang = q.get('lang') === 'en' ? 'en' : 'es';
           if (!name) throw bad('falta el nombre');
-          return await cached(ctx, '/api/geocode?q=' + encodeURIComponent(name.toLowerCase()), 7 * 86400, () => geocode(name));
+          return await cached(ctx, `/api/geocode?lang=${lang}&q=` + encodeURIComponent(name.toLowerCase()), 7 * 86400, () => geocode(name, lang));
         }
         default:
           return json({ error: 'no existe' }, 404);
@@ -168,7 +168,7 @@ async function fmiForecast(lat, lon) {
   const by = new Map();
   for (const r of rs) { const s = Math.round(r.t / 1000); if (!by.has(s)) by.set(s, {}); by.get(s)[r.k] = isFinite(r.v) ? Math.round(r.v) : null; }
   const time = [...by.keys()].sort((a, b) => a - b), f = k => time.map(x => by.get(x)[k] ?? null);
-  return { n: 'FMI MEPS (nórdico)', src: 'FMI', time, t: f('TotalCloudCover'), l: f('LowCloudCover'), m: f('MediumCloudCover'), h: f('HighCloudCover') };
+  return { n: 'FMI MEPS', src: 'FMI', time, t: f('TotalCloudCover'), l: f('LowCloudCover'), m: f('MediumCloudCover'), h: f('HighCloudCover') };
 }
 async function fmiObs(lat, lon) {
   const st = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 19) + 'Z';
@@ -223,8 +223,8 @@ async function metRetry(lat, lon) {
 }
 
 // ---------- buscador de lugares ----------
-async function geocode(name) {
-  const j = await get('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=es&q=' + encodeURIComponent(name), 7 * 86400);
+async function geocode(name, lang) {
+  const j = await get('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=' + lang + '&q=' + encodeURIComponent(name), 7 * 86400);
   const g = j && j[0];
   if (!g) return { found: false };
   return { found: true, lat: +(+g.lat).toFixed(4), lon: +(+g.lon).toFixed(4), name: String(g.display_name || name).split(',').slice(0, 3).join(',').trim() };
