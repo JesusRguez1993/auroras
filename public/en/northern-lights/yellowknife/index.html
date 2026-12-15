@@ -17,23 +17,30 @@
 <meta property="og:title" content="Northern lights in Yellowknife tonight: live aurora forecast">
 <meta property="og:description" content="Chance of seeing the aurora in Yellowknife (Canada) now and over the next 36 hours: solar activity, clouds and heat map. Tips and best spots.">
 <meta property="og:url" content="https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/yellowknife/">
-<meta property="og:image" content="https://auroras.jesus-rguez1993.workers.dev/icon-512.png">
+<meta property="og:image" content="https://auroras.jesus-rguez1993.workers.dev/og/yellowknife-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="en_GB">
-<meta name="theme-color" content="#07131f">
+<meta name="theme-color" content="#050b16">
+<script>try{var th=localStorage.getItem('aur-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}</script>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxp8kqnx">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Northern lights in Yellowknife tonight: live aurora forecast","inLanguage":"en","about":{"@type":"Place","name":"Yellowknife","geo":{"@type":"GeoCoordinates","latitude":62.454,"longitude":-114.3718}}}</script>
+<link rel="stylesheet" href="/app.css?v=mxp9eizk">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Northern lights in Yellowknife tonight: live aurora forecast","url":"https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/yellowknife/","inLanguage":"en","about":{"@type":"Place","name":"Yellowknife","address":{"@type":"PostalAddress","addressCountry":"Canada"},"geo":{"@type":"GeoCoordinates","latitude":62.454,"longitude":-114.3718}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aurora now","item":"https://auroras.jesus-rguez1993.workers.dev/en/"},{"@type":"ListItem","position":2,"name":"Yellowknife","item":"https://auroras.jesus-rguez1993.workers.dev/en/northern-lights/yellowknife/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Best northern lights spots in Yellowknife","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"TouristAttraction","name":"Pilot's Monument","description":"Lookout over Old Town; convenient, but with some light."}},{"@type":"ListItem","position":2,"item":{"@type":"TouristAttraction","name":"Prelude Lake","description":"Lake on the Ingraham Trail, about 30 minutes away and very dark."}},{"@type":"ListItem","position":3,"item":{"@type":"TouristAttraction","name":"Aurora Village","description":"Camp with tipis and guided tours (paid)."}}]}</script>
 </head>
 <body data-lat="62.454" data-lon="-114.3718" data-place="Yellowknife, Canada">
-<header class="site"><a class="brand" href="/en/">Aurora now</a><nav class="langs"><select aria-label="Language" onchange="location.href=this.value"><option value="/auroras/yellowknife/" lang="es">Español</option><option value="/en/northern-lights/yellowknife/" lang="en" selected>English</option><option value="/fr/aurores-boreales/yellowknife/" lang="fr">Français</option><option value="/it/aurora-boreale/yellowknife/" lang="it">Italiano</option><option value="/de/polarlichter/yellowknife/" lang="de">Deutsch</option><option value="/zh/jiguang/yellowknife/" lang="zh">中文</option></select><noscript><a href="/auroras/yellowknife/" hreflang="es">Español</a> <a href="/fr/aurores-boreales/yellowknife/" hreflang="fr">Français</a> <a href="/it/aurora-boreale/yellowknife/" hreflang="it">Italiano</a> <a href="/de/polarlichter/yellowknife/" hreflang="de">Deutsch</a> <a href="/zh/jiguang/yellowknife/" hreflang="zh">中文</a></noscript></nav></header>
+<header class="site"><a class="brand" href="/en/"><i></i>Aurora now</a><nav class="langs"><a class="gl" href="/en/guides/">Guides</a><select id="theme" aria-label="Appearance" hidden><option value="aurora">Aurora</option><option value="minimal">Minimal</option><option value="revista">Magazine</option></select><select aria-label="Language" onchange="location.href=this.value"><option value="/auroras/yellowknife/" lang="es">Español</option><option value="/en/northern-lights/yellowknife/" lang="en" selected>English</option><option value="/fr/aurores-boreales/yellowknife/" lang="fr">Français</option><option value="/it/aurora-boreale/yellowknife/" lang="it">Italiano</option><option value="/de/polarlichter/yellowknife/" lang="de">Deutsch</option><option value="/zh/jiguang/yellowknife/" lang="zh">中文</option></select><noscript><a href="/auroras/yellowknife/" hreflang="es">Español</a> <a href="/fr/aurores-boreales/yellowknife/" hreflang="fr">Français</a> <a href="/it/aurora-boreale/yellowknife/" hreflang="it">Italiano</a> <a href="/de/polarlichter/yellowknife/" hreflang="de">Deutsch</a> <a href="/zh/jiguang/yellowknife/" hreflang="zh">中文</a></noscript></nav></header>
 <main>
+<nav class="crumbs" aria-label="breadcrumb"><a href="/en/">Home</a> › Yellowknife</nav>
 <h1>Aurora forecast for Yellowknife</h1>
 
-<div class="card">
+<div class="card search">
 <form id="f">
 <input id="q" placeholder="Google Maps link, coordinates (68.35, 18.83) or place name" autocomplete="off" aria-label="Google Maps link, coordinates (68.35, 18.83) or place name">
 <button>Calculate</button>
@@ -42,12 +49,19 @@
 <div id="msg">The heat map covers the whole view: pan or zoom it.</div>
 </div>
 <div class="top">
-<div class="card">
-<div id="big">–</div>
+<section class="card hero" id="hero" aria-live="polite">
+<div class="hero-top">
+<div class="gauge" id="gauge"><div><b id="big">–</b><small>now</small></div></div>
+<div>
+<div class="where"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7.4 7-12a7 7 0 1 0-14 0c0 4.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="where"></span></div>
 <div id="verdict">Pick a spot</div>
-<div id="where"></div><div id="when"></div>
-<div id="factors"></div>
+<div id="when"></div>
 </div>
+</div>
+<div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Share</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Alert me</button></div>
+<div id="alertBox" hidden></div>
+<div id="factors"></div>
+</section>
 <div class="card">
 <div id="map"></div>
 <div class="layers" id="layers" role="group"><button type="button" data-m="prob" class="on">Probability</button><button type="button" data-m="cloud">Clouds</button><button type="button" data-m="both">Both</button></div>
@@ -82,11 +96,12 @@
 <p><a href="/en/privacy/">Privacy</a></p>
 </div>
 </main>
+<script src="/theme.js?v=mxp9eizk"></script>
 <script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script src="/model.js?v=mxp8kqnx"></script>
+<script src="/model.js?v=mxp9eizk"></script>
 
-<script src="/app.js?v=mxp8kqnx"></script>
+<script src="/app.js?v=mxp9eizk"></script>
 </body>
 </html>

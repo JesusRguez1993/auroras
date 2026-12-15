@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import { DESTINATIONS, SPOTS } from './destinations.mjs';
 import { LANG_META, UI_X, HOME_X, PRIV_X, DEST_X, SPOT_X } from './i18n.mjs';
+import { UI2, PRIV_PUSH } from './ui2.mjs';
+import { GUIDES, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
 
 const SITE = (process.env.SITE_URL || 'https://auroras.jesus-rguez1993.workers.dev').replace(/\/$/, '');
 const OUT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public');
@@ -11,6 +13,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const V = Date.now().toString(36); // evita que el navegador use app.js/app.css viejos
 
 const LANGS = Object.keys(LANG_META);
+const OG = []; // imágenes de vista previa que genera tools/og.mjs
 const url = { home: l => LANG_META[l].home, dest: (l, d) => LANG_META[l].dest(d), privacy: l => LANG_META[l].privacy };
 // textos de un destino / spot en cualquier idioma
 const dName = (l, d) => (DEST_X[l] && DEST_X[l][d.slug][0]) || d.name[l] || d.name.en;
@@ -85,9 +88,14 @@ const HOME0 = {
 
 const HOME = { ...HOME0, ...HOME_X };
 
+const ICON = {
+  pin: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7.4 7-12a7 7 0 1 0-14 0c0 4.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  share: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+  bell: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>',
+};
 function appMarkup(l) {
-  const t = UI[l];
-  return `<div class="card">
+  const t = UI[l], u = UI2[l];
+  return `<div class="card search">
 <form id="f">
 <input id="q" placeholder="${esc(t.placeholder)}" autocomplete="off" aria-label="${esc(t.placeholder)}">
 <button>${t.calc}</button>
@@ -96,12 +104,19 @@ function appMarkup(l) {
 <div id="msg">${t.mapHint}</div>
 </div>
 <div class="top">
-<div class="card">
-<div id="big">–</div>
+<section class="card hero" id="hero" aria-live="polite">
+<div class="hero-top">
+<div class="gauge" id="gauge"><div><b id="big">–</b><small>${esc(u.now)}</small></div></div>
+<div>
+<div class="where">${ICON.pin}<span id="where"></span></div>
 <div id="verdict">${t.pick}</div>
-<div id="where"></div><div id="when"></div>
-<div id="factors"></div>
+<div id="when"></div>
 </div>
+</div>
+<div class="actions"><button type="button" id="share">${ICON.share}${esc(u.share)}</button><button type="button" class="alt" id="alert" aria-expanded="false">${ICON.bell}${esc(u.alert)}</button></div>
+<div id="alertBox" hidden></div>
+<div id="factors"></div>
+</section>
 <div class="card">
 <div id="map"></div>
 <div class="layers" id="layers" role="group"><button type="button" data-m="prob" class="on">${t.lProb}</button><button type="button" data-m="cloud">${t.lCloud}</button><button type="button" data-m="both">${t.lBoth}</button></div>
@@ -135,8 +150,11 @@ function destLinks(l, current) {
   return `<ul class="dest">${DESTINATIONS.filter(d => d !== current).map(d => `<li><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
 }
 
-function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld }) {
-  const t = UI[l];
+function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs }) {
+  const t = UI[l], u = UI2[l];
+  const ogImg = og && fs.existsSync(path.join(OUT, 'og', og + '.jpg')) ? `/og/${og}.jpg` : '/icon-512.png';
+  if (og) OG.push({ key: og, kicker: t.brand, title: h1 });
+  const LD = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
   const dataAttr = Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
   return `<!DOCTYPE html>
 <html lang="${l}">
@@ -152,17 +170,22 @@ ${LANGS.map(x => `<link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}"
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${p}">
-<meta property="og:image" content="${SITE}/icon-512.png">
+<meta property="og:image" content="${SITE}${ogImg}">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="${LANG_META[l].loc}">
-<meta name="theme-color" content="#07131f">
+<meta name="theme-color" content="#050b16">
+<script>try{var th=localStorage.getItem('aur-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}</script>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
 ${app ? '<link rel="stylesheet" href="/vendor/leaflet.css">\n<link rel="stylesheet" href="/vendor/maplibre-gl.css">\n' : ''}<link rel="stylesheet" href="/app.css?v=${V}">
-${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ''}</head>
+${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...x }).replace(/</g, '\\u003c')}</script>\n`).join('')}</head>
 <body${dataAttr}>
-<header class="site"><a class="brand" href="${url.home(l)}">${t.brand}</a><nav class="langs"><select aria-label="Language" onchange="location.href=this.value">${LANGS.map(x => `<option value="${alts[x]}" lang="${x}"${x === l ? ' selected' : ''}>${LANG_META[x].label}</option>`).join('')}</select><noscript>${LANGS.filter(x => x !== l).map(x => `<a href="${alts[x]}" hreflang="${x}">${LANG_META[x].label}</a>`).join(' ')}</noscript></nav></header>
+<header class="site"><a class="brand" href="${url.home(l)}"><i></i>${t.brand}</a><nav class="langs">${GUIDE_INDEX[l] ? `<a class="gl" href="${GUIDE_INDEX[l].path}">${GUIDE_INDEX[l].nav}</a>` : ''}<select id="theme" aria-label="${esc(u.theme)}" hidden>${['aurora', 'minimal', 'revista'].map((x, i) => `<option value="${x}">${esc(u.themes[i])}</option>`).join('')}</select><select aria-label="Language" onchange="location.href=this.value">${LANGS.map(x => `<option value="${alts[x]}" lang="${x}"${x === l ? ' selected' : ''}>${LANG_META[x].label}</option>`).join('')}</select><noscript>${LANGS.filter(x => x !== l).map(x => `<a href="${alts[x]}" hreflang="${x}">${LANG_META[x].label}</a>`).join(' ')}</noscript></nav></header>
 <main>
+${crumbs ? `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map(([n, h]) => h ? `<a href="${h}">${esc(n)}</a>` : esc(n)).join(' › ')}</nav>` : ''}
 <h1>${esc(h1)}</h1>
 ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
 ${app ? appMarkup(l) : ''}
@@ -174,6 +197,7 @@ ${app ? '<p id="st"></p>' : ''}
 <p><a href="${url.privacy(l)}">${t.privacy}</a></p>
 </div>
 </main>
+<script src="/theme.js?v=${V}"></script>
 ${app ? `<script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
@@ -196,16 +220,23 @@ const PRIV = {
   en: ['This site does not ask you to register and does not store personal data on any server.', 'The last spot you checked and some forecast data are stored only in your browser (local storage) so the page loads faster. You can clear them in your browser settings.', 'If you use "My location", your position is used on your device to calculate the forecast and is sent, rounded to about 1 km, to our server to request the weather. It is not linked to you or used for anything else.', 'The site is hosted on Cloudflare, which may log technical visit data (such as the IP address) for security. The map is loaded from OpenFreeMap. Spot votes are stored with an encrypted code derived from the IP address, never the IP itself.', 'If ads (Google AdSense) are shown in the future, your consent will be requested before any advertising cookies are used, and this page will be updated.'],
   ...PRIV_X,
 };
+const today = new Date().toISOString().slice(0, 10);
 const allAlts = f => Object.fromEntries(LANGS.map(x => [x, f(x)]));
 const pages = [];
 for (const l of LANGS) {
   const H = HOME[l], t = UI[l];
   // inicio
   const faq = `<div class="card prose"><h2>${t.faqH}</h2>${H.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>`;
+  const G = GUIDE_INDEX[l];
+  const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${GUIDES.map(g => `<li><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a><span>${esc(g[l].desc.split('.')[0])}.</span></li>`).join('')}</ul></div>` : '';
   write(url.home(l), page({
-    l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead,
-    body: `<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>${faq}`,
-    jsonld: { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.brand, url: SITE + url.home(l), applicationCategory: 'TravelApplication', operatingSystem: 'Any', inLanguage: l, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
+    l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l,
+    body: `<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>${guidesCard}${faq}`,
+    jsonld: [
+      { '@type': 'WebSite', name: t.brand, url: SITE + url.home(l), inLanguage: l },
+      { '@type': 'WebApplication', name: t.brand, url: SITE + url.home(l), applicationCategory: 'TravelApplication', operatingSystem: 'Any', inLanguage: l, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
+      { '@type': 'FAQPage', mainEntity: H.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ],
   }));
   pages.push([url.home(l), allAlts(url.home)]);
   // destinos
@@ -217,22 +248,58 @@ ${spotsMarkup(l, d)}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
     const alts = allAlts(x => url.dest(x, d));
     write(url.dest(l, d), page({
-      l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', body,
+      l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', body, og: d.slug + '-' + l,
+      crumbs: [[UI2[l].home, url.home(l)], [n]],
       data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}` },
-      jsonld: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, inLanguage: l, about: { '@type': 'Place', name: n, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lon } } },
+      jsonld: [
+        { '@type': 'WebPage', name: title, url: SITE + url.dest(l, d), inLanguage: l, about: { '@type': 'Place', name: n, address: { '@type': 'PostalAddress', addressCountry: c }, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lon } } },
+        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: n, item: SITE + url.dest(l, d) }] },
+        { '@type': 'ItemList', name: t.spotsH(n), itemListElement: SPOTS[d.slug].map((sp, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'TouristAttraction', name: sName(l, sp), description: sDesc(l, sp) } })) },
+      ],
     }));
     pages.push([url.dest(l, d), alts]);
   }
+  // guías
+  if (GUIDE_LANGS.includes(l)) {
+    const G = GUIDE_INDEX[l], gAlts = Object.fromEntries(GUIDE_LANGS.map(x => [x, GUIDE_INDEX[x].path]));
+    const linkify = txt => esc(txt).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; });
+    write(G.path, page({
+      l, path: G.path, alts: gAlts, title: G.title, desc: G.desc, h1: G.h1, lead: G.lead, app: false, og: 'guides-' + l,
+      crumbs: [[UI2[l].home, url.home(l)], [G.nav]],
+      body: `<div class="card prose"><ul class="guides">${GUIDES.map(g => `<li><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a><span>${esc(g[l].desc)}</span></li>`).join('')}</ul></div>`,
+      jsonld: [{ '@type': 'CollectionPage', name: G.title, url: SITE + G.path, inLanguage: l }],
+    }));
+    pages.push([G.path, gAlts]);
+    for (const g of GUIDES) {
+      const x = g[l], gp = G.path_(g.slug[l]), ga = Object.fromEntries(GUIDE_LANGS.map(k => [k, GUIDE_INDEX[k].path_(g.slug[k])]));
+      const others = GUIDES.filter(o => o !== g);
+      const body = `<article class="card prose">${x.sec.map(sc => `<h2>${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkify(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkify(li)}</li>`).join('')}</ul>` : ''}`).join('')}
+<p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
+<div class="card prose"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>
+<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
+<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
+      write(gp, page({
+        l, path: gp, alts: ga, title: x.title, desc: x.desc, h1: x.title.split(':')[0], lead: x.lead, app: false, og: 'guide-' + g.id + '-' + l, body,
+        crumbs: [[UI2[l].home, url.home(l)], [G.nav, G.path], [x.short]],
+        jsonld: [
+          { '@type': 'Article', headline: x.title, description: x.desc, inLanguage: l, url: SITE + gp, datePublished: '2026-12-15', dateModified: today, author: { '@type': 'Organization', name: t.brand, url: SITE + url.home(l) }, publisher: { '@type': 'Organization', name: t.brand, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, image: SITE + (fs.existsSync(path.join(OUT, 'og', 'guide-' + g.id + '-' + l + '.jpg')) ? '/og/guide-' + g.id + '-' + l + '.jpg' : '/icon-512.png') },
+          { '@type': 'FAQPage', mainEntity: x.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+          { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: G.nav, item: SITE + G.path }, { '@type': 'ListItem', position: 3, name: x.short, item: SITE + gp }] },
+        ],
+      }));
+      pages.push([gp, ga]);
+    }
+  }
   // privacidad
-  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${PRIV[l].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
+  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), PRIV_PUSH[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
 }
 
 // sitemap y robots
-const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${pages.map(([p, alts]) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod>${Object.entries(alts).map(([x, a]) => `<xhtml:link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}" href="${SITE}${a}"/>`).join('')}</url>`).join('\n')}
 </urlset>
 `);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(path.dirname(OUT), 'tools', 'og-list.json'), JSON.stringify(OG));
 console.log(`${pages.length} páginas generadas para ${SITE}`);

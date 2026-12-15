@@ -17,23 +17,30 @@
 <meta property="og:title" content="今晚极光预报：实时概率与热力图">
 <meta property="og:description" content="计算任何地点看到北极光的概率：实时太阳活动（NOAA）、MET Norway 和 FMI 云量预报，以及未来 36 小时热力图。">
 <meta property="og:url" content="https://auroras.jesus-rguez1993.workers.dev/zh/">
-<meta property="og:image" content="https://auroras.jesus-rguez1993.workers.dev/icon-512.png">
+<meta property="og:image" content="https://auroras.jesus-rguez1993.workers.dev/og/home-zh.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="zh_CN">
-<meta name="theme-color" content="#07131f">
+<meta name="theme-color" content="#050b16">
+<script>try{var th=localStorage.getItem('aur-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}</script>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxp8kqnx">
+<link rel="stylesheet" href="/app.css?v=mxp9eizk">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"极光预报","url":"https://auroras.jesus-rguez1993.workers.dev/zh/","inLanguage":"zh"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"极光预报","url":"https://auroras.jesus-rguez1993.workers.dev/zh/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"zh","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"什么是 Kp 指数？","acceptedAnswer":{"@type":"Answer","text":"Kp 用 0 到 9 表示地球磁场受扰动的程度。数值越高，极光能到达的位置越靠南。在拉普兰、冰岛或挪威北部，Kp 2–3 就足够；在中欧则需要 Kp 7 或更高。"}},{"@type":"Question","name":"概率是怎么计算的？","acceptedAnswer":{"@type":"Answer","text":"我们将四个因素相乘：该地点可见的极光活动（NOAA 的 OVATION 模型和 Kp 预报）、天空的黑暗程度、根据云量预报得出的晴空比例，以及月光亮度。低云和中云会完全遮挡，薄的高云只部分遮挡。"}},{"@type":"Question","name":"什么季节和时间最好？","acceptedAnswer":{"@type":"Answer","text":"在北半球，从八月底到四月初，夜晚足够黑的时候。活动通常在当地时间 21:00 到 1:00 之间最强，但整晚任何时候都可能出现。"}},{"@type":"Question","name":"为什么活动很强却显示 0 %？","acceptedAnswer":{"@type":"Answer","text":"因为多云或天还没黑。看看热力图：有时开车 30–50 公里就能离开云层。"}},{"@type":"Question","name":"可以安装到手机上吗？","acceptedAnswer":{"@type":"Answer","text":"可以。在浏览器菜单中选择\"安装应用\"或\"添加到主屏幕\"，就能像应用一样打开。"}}]}</script>
 </head>
 <body>
-<header class="site"><a class="brand" href="/zh/">极光预报</a><nav class="langs"><select aria-label="Language" onchange="location.href=this.value"><option value="/" lang="es">Español</option><option value="/en/" lang="en">English</option><option value="/fr/" lang="fr">Français</option><option value="/it/" lang="it">Italiano</option><option value="/de/" lang="de">Deutsch</option><option value="/zh/" lang="zh" selected>中文</option></select><noscript><a href="/" hreflang="es">Español</a> <a href="/en/" hreflang="en">English</a> <a href="/fr/" hreflang="fr">Français</a> <a href="/it/" hreflang="it">Italiano</a> <a href="/de/" hreflang="de">Deutsch</a></noscript></nav></header>
+<header class="site"><a class="brand" href="/zh/"><i></i>极光预报</a><nav class="langs"><select id="theme" aria-label="外观" hidden><option value="aurora">极光</option><option value="minimal">极简</option><option value="revista">杂志</option></select><select aria-label="Language" onchange="location.href=this.value"><option value="/" lang="es">Español</option><option value="/en/" lang="en">English</option><option value="/fr/" lang="fr">Français</option><option value="/it/" lang="it">Italiano</option><option value="/de/" lang="de">Deutsch</option><option value="/zh/" lang="zh" selected>中文</option></select><noscript><a href="/" hreflang="es">Español</a> <a href="/en/" hreflang="en">English</a> <a href="/fr/" hreflang="fr">Français</a> <a href="/it/" hreflang="it">Italiano</a> <a href="/de/" hreflang="de">Deutsch</a></noscript></nav></header>
 <main>
+
 <h1>我在这里能看到极光吗？</h1>
 <p class="lead">选择一个地点，我们结合实时太阳活动和云量预报，告诉你现在及未来 36 小时看到极光的概率。</p>
-<div class="card">
+<div class="card search">
 <form id="f">
 <input id="q" placeholder="Google 地图链接、坐标 (68.35, 18.83) 或地名" autocomplete="off" aria-label="Google 地图链接、坐标 (68.35, 18.83) 或地名">
 <button>计算</button>
@@ -42,12 +49,19 @@
 <div id="msg">热力图覆盖整个视图：可拖动或缩放。</div>
 </div>
 <div class="top">
-<div class="card">
-<div id="big">–</div>
+<section class="card hero" id="hero" aria-live="polite">
+<div class="hero-top">
+<div class="gauge" id="gauge"><div><b id="big">–</b><small>现在</small></div></div>
+<div>
+<div class="where"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7.4 7-12a7 7 0 1 0-14 0c0 4.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="where"></span></div>
 <div id="verdict">选择一个地点</div>
-<div id="where"></div><div id="when"></div>
-<div id="factors"></div>
+<div id="when"></div>
 </div>
+</div>
+<div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>分享</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>提醒我</button></div>
+<div id="alertBox" hidden></div>
+<div id="factors"></div>
+</section>
 <div class="card">
 <div id="map"></div>
 <div class="layers" id="layers" role="group"><button type="button" data-m="prob" class="on">概率</button><button type="button" data-m="cloud">云量</button><button type="button" data-m="both">两者</button></div>
@@ -76,12 +90,13 @@
 <p><a href="/zh/privacy/">隐私</a></p>
 </div>
 </main>
+<script src="/theme.js?v=mxp9eizk"></script>
 <script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script src="/model.js?v=mxp8kqnx"></script>
-<script src="/i18n.js?v=mxp8kqnx"></script>
+<script src="/model.js?v=mxp9eizk"></script>
+<script src="/i18n.js?v=mxp9eizk"></script>
 
-<script src="/app.js?v=mxp8kqnx"></script>
+<script src="/app.js?v=mxp9eizk"></script>
 </body>
 </html>

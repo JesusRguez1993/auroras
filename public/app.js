@@ -125,6 +125,7 @@ function render(){
   if(selH<i0||selH>=i0+N)selH=i0;
   const r=probAt(selH);
   $('big').textContent=pct(r.p);$('verdict').textContent=verdict(r.p);
+  const g=$('gauge');if(g){g.style.setProperty('--p',Math.round(r.p*100));const c=solid(r.p);g.style.setProperty('--c',c||'var(--track)');}
   $('when').textContent=fmtT(r.t)+(selH===i0?tx(' (ahora)',' (now)'):'')+' · '+r.mc.length+(r.mc.length===1?tx(' fuente de nubes',' cloud source'):tx(' fuentes de nubes',' cloud sources'))+
     (r.mc.length<wx.tried?tx(' · ⚠ falta alguna fuente, poco fiable',' · ⚠ a source is missing, less reliable'):r.mc.length<2?tx(' · previsión ECMWF vía MET Norway',' · ECMWF forecast via MET Norway'):r.sd<15?tx(' · coinciden',' · sources agree'):r.sd<30?tx(' · discrepan algo',' · sources differ a little'):tx(' · discrepan mucho',' · sources differ a lot'))+
     (r.usedObs?tx(' · nubes observadas: ',' · observed clouds: ')+wx.obs.octas+tx('/8 octas en estación a ','/8 oktas at a station ')+Math.round(wx.obs.dist)+tx(' km',' km away'):'');
@@ -132,7 +133,7 @@ function render(){
   $('factors').innerHTML=F.map(([n,v])=>'<div class="f"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div><span>'+pct(v)+'</span></div>').join('');
   // línea temporal
   let h='';for(let i=i0;i<i0+N;i++){const q=probAt(i),hr=new Date(q.t).getHours();
-    h+='<button data-i="'+i+'" class="'+(i===selH?'sel ':'')+(q.dk===0?'dk':'')+'" title="'+esc(fmtT(q.t)+' · '+pct(q.p))+'"><i style="height:'+Math.max(2,q.p*100)+'%"></i>'+(hr%3===0?hr:'')+'</button>';}
+    h+='<button data-i="'+i+'" class="'+(i===selH?'sel ':'')+(q.dk===0?'dk':'')+'" title="'+esc(fmtT(q.t)+' · '+pct(q.p))+'"><i style="height:'+Math.max(3,q.p*100)+'%'+(solid(q.p)?';background:'+solid(q.p):'')+'"></i>'+(hr%3===0?hr:'')+'</button>';}
   $('tl').innerHTML=h;
   $('selLbl').textContent=tx('Seleccionada: ','Selected: ')+fmtT(r.t)+' · '+pct(r.p)+tx(' · nubes ',' · clouds ')+(r.cl==null?'?':Math.round(r.cl)+' %');
   // solo desplaza la barra de horas, nunca la página
@@ -164,6 +165,8 @@ function rgbaOf(p){
   for(let k=1;k<PAL.length;k++)if(p<=PAL[k][0]){const[a,c1]=PAL[k-1],[b,c2]=PAL[k],f=(p-a)/(b-a);return c1.map((v,i)=>v+(c2[i]-v)*f);}
   return PAL[PAL.length-1][1];
 }
+// color sólido de la paleta para indicadores (null si es casi 0)
+const solid=p=>{if(p==null||p<.03)return null;const c=rgbaOf(Math.max(p,.08));return'rgb('+c.slice(0,3).map(Math.round)+')';};
 // nubes: velo blanco, más opaco cuanto más cubierto
 const cloudRGBA=cl=>[232,238,245,Math.pow(clamp(cl/100,0,1),1.3)*.78];
 let heatMode='prob',overlayC=null;
@@ -238,7 +241,9 @@ if(window.L){
   map=L.map('map',{zoomControl:true}).setView([66.5,25.7],5);
   const attr='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   let base=null;
-  try{if(L.maplibreGL&&window.maplibregl)base=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/dark',attribution:attr}).addTo(map);}catch(e){base=null;}
+  const styleUrl=()=>'https://tiles.openfreemap.org/styles/'+(document.documentElement.dataset.theme==='revista'?'positron':'dark');
+  try{if(L.maplibreGL&&window.maplibregl)base=L.maplibreGL({style:styleUrl(),attribution:attr}).addTo(map);}catch(e){base=null;}
+  window.addEventListener('themechange',()=>{try{base&&base.getMaplibreMap().setStyle(styleUrl());}catch(e){}});
   if(base)map.attributionControl.addAttribution(attr);
   if(!base)L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:16}).addTo(map);
   map.on('moveend',scheduleView);
@@ -251,7 +256,9 @@ if(window.L){
     d.append(bt);L.popup().setLatLng(e.latlng).setContent(d).openOn(map);});
 }
 let saved=null;try{saved=JSON.parse(localStorage.getItem('aur-pt'));}catch(e){}
+const QS=new URLSearchParams(location.search),qla=parseFloat(QS.get('lat')),qlo=parseFloat(QS.get('lon'));
 if(CFG.lat)go({lat:+CFG.lat,lon:+CFG.lon},CFG.place,false,true);
+else if(Math.abs(qla)<=90&&Math.abs(qlo)<=180)go({lat:+qla.toFixed(4),lon:+qlo.toFixed(4)},(QS.get('n')||'').slice(0,60)||null,false,true);
 else go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'Rovaniemi');
 // ---------- % de cada destino en las listas ----------
 (async()=>{
@@ -260,7 +267,8 @@ else go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'R
     const j=await getJ(API+'summary'),hm=t=>new Date(t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
     els.forEach(el=>{const r=j.d[el.dataset.pp];
       if(!r){el.textContent=tx('sin datos ahora','no data right now');return;}
-      el.innerHTML=tx('Ahora ','Now ')+'<b>'+r.now+' %</b>'+(r.best!=null&&r.best>r.now?' · '+tx('esta noche hasta ','tonight up to ')+'<b>'+r.best+' %</b> ('+hm(r.bestT)+')':'');
+      const bd=v=>{const c=solid(v/100);return'<b'+(c?' style="--bc:'+c+';--bi:#04121f"':'')+'>'+v+' %</b>';};
+      el.innerHTML=tx('Ahora','Now')+' '+bd(r.now)+(r.best!=null&&r.best>r.now?' '+tx('esta noche hasta','tonight up to')+' '+bd(r.best)+' '+hm(r.bestT):'');
       el.parentElement.style.setProperty('--pp',Math.min(1,Math.max(r.now,r.best||0)/60));});
   }catch(e){els.forEach(el=>el.textContent='');}
 })();
@@ -292,5 +300,79 @@ else go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'R
   box.addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;heatMode=b.dataset.m;
     box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));leg();renderHeat(selT||Date.now());});
   leg();})();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
+// ---------- compartir: imagen con el % de ahora y enlace ----------
+const homePath=()=>{const a=document.querySelector('header.site .brand');return a?a.getAttribute('href'):'/';};
+const placeName=()=>ptLabel||(pt?pt.lat.toFixed(2)+', '+pt.lon.toFixed(2):'');
+function shareUrl(rel){
+  const p=CFG.lat?location.pathname:homePath()+'?lat='+pt.lat.toFixed(3)+'&lon='+pt.lon.toFixed(3)+(ptLabel?'&n='+encodeURIComponent(ptLabel.slice(0,60)):'');
+  return rel?p:location.origin+p;
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3500);}
+async function shareImage(){
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const min=document.documentElement.dataset.theme==='minimal',cs=getComputedStyle(document.documentElement);
+  const head=(cs.getPropertyValue('--head')||'sans-serif').trim(),acc=min?'#c9ff5c':'#2bf5a0';
+  try{await Promise.all(['600 40px '+head,'300 40px '+head].map(f=>document.fonts.load(f)));}catch(e){}
+  if(min){c.fillStyle='#000';c.fillRect(0,0,W,H);c.fillStyle='#fff';for(let i=0;i<90;i++){c.globalAlpha=.2+Math.random()*.6;c.beginPath();c.arc(Math.random()*W,Math.random()*H*.6,Math.random()*2+.5,0,7);c.fill();}c.globalAlpha=1;}
+  else{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1d36');g.addColorStop(1,'#040a14');c.fillStyle=g;c.fillRect(0,0,W,H);
+    for(const[x,y,r,col]of[[250,380,520,'rgba(43,245,160,.38)'],[820,300,480,'rgba(143,107,255,.32)'],[560,560,420,'rgba(50,200,255,.16)']]){const rg=c.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,col);rg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rg;c.fillRect(0,0,W,H);}}
+  const i0=hourIdx(),r=probAt(i0),font=(w,s)=>w+' '+s+'px '+head;
+  c.textBaseline='alphabetic';c.fillStyle='#eaf4ff';c.font=font(600,40);c.fillText(document.querySelector('header.site .brand').textContent.trim(),80,120);
+  c.fillStyle='rgba(234,244,255,.7)';c.font=font(400,44);c.fillText(tx('Probabilidad de auroras ahora','Aurora chance right now'),80,300);
+  let pn=placeName();c.fillStyle='#fff';let fs=78;c.font=font(600,fs);while(c.measureText(pn).width>W-160&&fs>40){fs-=4;c.font=font(600,fs);}c.fillText(pn,80,390);
+  c.fillStyle=min?acc:(solid(r.p)||'#eaf4ff');c.font=font(min?300:600,300);c.fillText(Math.round(r.p*100)+'%',64,690);
+  c.fillStyle='#fff';c.font=font(600,58);c.fillText(verdict(r.p),80,790);
+  let best=null;for(let i=i0+1;i<Math.min(wx.hourly.time.length,i0+19);i++){const q=probAt(i);if(!best||q.p>best.p)best=q;}
+  if(best&&best.p>r.p){c.fillStyle='rgba(234,244,255,.75)';c.font=font(400,40);c.fillText(tx('Mejor hora: ','Best time: ')+new Date(best.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+' · '+Math.round(best.p*100)+' %',80,860);}
+  const N=Math.min(24,wx.hourly.time.length-i0),bw=(W-160)/N;
+  for(let k=0;k<N;k++){const q=probAt(i0+k),h=Math.max(6,q.p*260);c.fillStyle=q.dk===0?'rgba(255,255,255,.12)':(solid(q.p)||'rgba(255,255,255,.25)');
+    const x=80+k*bw,y=1180-h;c.beginPath();if(c.roundRect)c.roundRect(x+3,y,bw-6,h,6);else c.rect(x+3,y,bw-6,h);c.fill();
+    const hr=new Date(q.t).getHours();if(hr%6===0){c.fillStyle='rgba(234,244,255,.6)';c.font=font(400,26);c.fillText(String(hr).padStart(2,'0')+'h',x,1220);}}
+  c.fillStyle=acc;c.font=font(600,34);c.fillText(location.host,80,1290);
+  return new Promise(res=>cv.toBlob(res,'image/png'));
+}
+$('share')&&$('share').addEventListener('click',async()=>{
+  if(!pt||!wx)return toast(tx('Espera a que cargue la previsión','Wait for the forecast to load'));
+  const r=probAt(hourIdx()),u=shareUrl(),text=tx('Probabilidad de ver auroras en ','Chance of seeing the aurora in ')+placeName()+tx(' ahora: ',' right now: ')+pct(r.p)+'. '+tx('Previsión en directo:','Live forecast:');
+  try{
+    const blob=await shareImage(),file=new File([blob],'auroras.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text+' '+u});return;}
+    if(navigator.share){await navigator.share({title:document.title,text,url:u});return;}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='auroras.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    try{await navigator.clipboard.writeText(text+' '+u);toast(tx('Imagen descargada y enlace copiado','Image downloaded and link copied'));}catch(e){toast(tx('Imagen descargada','Image downloaded'));}
+  }catch(e){if(e&&e.name==='AbortError')return;toast(tx('No se ha podido compartir','Could not share'));}
+});
+// ---------- avisos (notificaciones push) ----------
+async function postJ(p,b){const r=await fetch(API+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;}
+const keyBytes=k=>{k=k.replace(/-/g,'+').replace(/_/g,'/');k+='='.repeat((4-k.length%4)%4);return Uint8Array.from(atob(k),c=>c.charCodeAt(0));};
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function getSub(){const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription();}
+async function paintAlert(){
+  const AB=$('alertBox');
+  if(!pushOK()){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    AB.innerHTML='<p>'+esc(ios?tx('En iPhone: pulsa Compartir y "Añadir a pantalla de inicio", abre la web desde ese icono y activa aquí los avisos.','On iPhone: tap Share and "Add to Home Screen", open the site from that icon and turn on alerts here.'):tx('Este navegador no permite avisos. Prueba con Chrome, Edge, Firefox o Safari.','This browser does not support alerts. Try Chrome, Edge, Firefox or Safari.'))+'</p>';return;}
+  if(!pt){AB.innerHTML='<p>'+esc(tx('Elige primero un lugar.','Pick a place first.'))+'</p>';return;}
+  if(Notification.permission==='denied'){AB.innerHTML='<p>'+esc(tx('Has bloqueado las notificaciones de esta web. Actívalas en los ajustes del navegador.','You have blocked notifications for this site. Allow them in your browser settings.'))+'</p>';return;}
+  let places=[];const s=await getSub().catch(()=>null);
+  if(s)try{places=(await postJ('push/list',{endpoint:s.endpoint})).places||[];}catch(e){}
+  const here=places.find(p=>Math.abs(p.lat-pt.lat)<.006&&Math.abs(p.lon-pt.lon)<.006),thr=here?here.thr:20;
+  AB.innerHTML='<p>'+(here?'✅ ':'')+esc(tx('Avisarme cuando la probabilidad en ','Notify me when the chance in '))+'<b>'+esc(placeName())+'</b>'+esc(tx(' llegue al ',' reaches '))+
+    '<select id="thr" aria-label="%">'+[10,20,35,50].map(v=>'<option'+(v===thr?' selected':'')+'>'+v+'</option>').join('')+'</select> %</p>'+
+    '<div class="row"><button type="button" id="aOn">'+esc(here?tx('Guardar','Save'):tx('Activar avisos','Turn on alerts'))+'</button>'+(here?'<button type="button" class="alt" id="aOff">'+esc(tx('Quitar este aviso','Remove this alert'))+'</button>':'')+'</div>'+
+    (places.length?'<p class="mute" style="margin-top:8px">'+esc(tx('Avisos activos: ','Active alerts: '))+places.map(p=>esc(p.name)+' ('+p.thr+' %)').join(', ')+'</p>':'')+
+    '<p class="mute" style="margin-top:8px">'+esc(tx('Como mucho un aviso cada 10 horas por lugar. Se revisa cada 30 minutos.','At most one alert every 10 hours per place. Checked every 30 minutes.'))+'</p>';
+  $('aOn').onclick=async()=>{const b=$('aOn');b.disabled=true;
+    try{
+      if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw new Error(tx('No has dado permiso para las notificaciones','Notification permission was not granted'));
+      const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+      if(!sub){const{key}=await getJ(API+'push/key');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(key)});}
+      let tz='UTC';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';}catch(e){}
+      await postJ('push/sub',{sub:sub.toJSON(),lat:pt.lat,lon:pt.lon,name:placeName(),lang:LANG,thr:+$('thr').value,url:shareUrl(true),tz});
+      toast(tx('Avisos activados','Alerts on'));await paintAlert();
+    }catch(e){toast(e.message||tx('No se han podido activar','Could not turn them on'));b.disabled=false;}};
+  if($('aOff'))$('aOff').onclick=async()=>{try{const s2=await getSub();if(s2)await postJ('push/unsub',{endpoint:s2.endpoint,lat:pt.lat,lon:pt.lon});toast(tx('Aviso quitado','Alert removed'));}catch(e){}await paintAlert();};
+}
+$('alert')&&$('alert').addEventListener('click',async()=>{const AB=$('alertBox'),open=AB.hidden;AB.hidden=!open;$('alert').setAttribute('aria-expanded',String(open));if(open){AB.innerHTML='<p class="mute">…</p>';try{await paintAlert();}catch(e){AB.innerHTML='<p>'+esc(e.message||'')+'</p>';}}});
+
 }
