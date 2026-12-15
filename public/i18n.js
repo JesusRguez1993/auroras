@@ -67,7 +67,9 @@ window.I18N={
 "no data right now": "nessun dato ora",
 "Now ": "Ora ",
 "tonight up to ": "stanotte fino a ",
-"Could not save your vote. Please try again.": "Impossibile salvare il voto. Riprova."
+"Could not save your vote. Please try again.": "Impossibile salvare il voto. Riprova.",
+"clear": "sereno",
+"overcast": "coperto"
 },
 "de": {
 "Calculating map…": "Karte wird berechnet…",
@@ -136,7 +138,9 @@ window.I18N={
 "no data right now": "gerade keine Daten",
 "Now ": "Jetzt ",
 "tonight up to ": "heute Nacht bis ",
-"Could not save your vote. Please try again.": "Stimme konnte nicht gespeichert werden. Bitte erneut versuchen."
+"Could not save your vote. Please try again.": "Stimme konnte nicht gespeichert werden. Bitte erneut versuchen.",
+"clear": "klar",
+"overcast": "bedeckt"
 },
 "zh": {
 "Calculating map…": "正在计算地图…",
@@ -205,6 +209,8 @@ window.I18N={
 "no data right now": "暂无数据",
 "Now ": "现在 ",
 "tonight up to ": "今晚最高 ",
-"Could not save your vote. Please try again.": "无法保存你的投票，请重试。"
+"Could not save your vote. Please try again.": "无法保存你的投票，请重试。",
+"clear": "晴朗",
+"overcast": "阴天"
 }
 };

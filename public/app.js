@@ -158,11 +158,15 @@ function renderSpace(r){
   $('st').innerHTML=tx('Estado: ','Status: ')+Object.keys(nm).map(k=>'<span class="'+(st[k]?'ok':'ko')+'">'+nm[k]+(st[k]?' ✓':' ✗')+'</span>').join(' · ')+
     ' · <span class="'+(wx&&wx.models.length>=wx.tried?'ok':'ko')+'">'+tx('Nubes: ','Clouds: ')+(wx?wx.models.length+'/'+wx.tried+tx(' fuentes',' sources'):'✗')+'</span> · <span class="'+(wx&&wx.obs?'ok':'ko')+'">'+tx('Observación FMI ','FMI observation ')+(wx&&wx.obs?'✓':'✗')+'</span>'+(s.ovTime?tx(' · OVATION válido para ',' · OVATION valid for ')+esc(fmtT(tt(s.ovTime))):'');
 }
-function rgbOf(p){
-  const st=[[0,[22,50,74]],[.15,[31,111,139]],[.3,[47,191,143]],[.45,[156,255,106]],[.6,[255,228,92]],[.8,[255,92,138]]];
-  for(let k=1;k<st.length;k++)if(p<=st[k][0]){const[a,c1]=st[k-1],[b,c2]=st[k],f=(p-a)/(b-a);return c1.map((v,i)=>v+(c2[i]-v)*f);}
-  return[255,92,138];
+// colores de probabilidad: transparente si no hay opciones, de turquesa a verde aurora, amarillo y magenta
+const PAL=[[0,[0,170,200,0]],[.03,[0,190,210,.30]],[.12,[30,230,140,.55]],[.25,[150,255,60,.70]],[.4,[255,235,40,.80]],[.55,[255,140,30,.86]],[.75,[255,40,140,.90]]];
+function rgbaOf(p){
+  for(let k=1;k<PAL.length;k++)if(p<=PAL[k][0]){const[a,c1]=PAL[k-1],[b,c2]=PAL[k],f=(p-a)/(b-a);return c1.map((v,i)=>v+(c2[i]-v)*f);}
+  return PAL[PAL.length-1][1];
 }
+// nubes: velo blanco, más opaco cuanto más cubierto
+const cloudRGBA=cl=>[232,238,245,Math.pow(clamp(cl/100,0,1),1.3)*.78];
+let heatMode='prob',overlayC=null;
 function bil(A,N,M,fi,fj){
   fi=clamp(fi,0,N-1);fj=clamp(fj,0,M-1);const i=Math.min(N-2,Math.floor(fi)),j=Math.min(M-2,Math.floor(fj)),u=fi-i,v=fj-j;
   const g=(a,b)=>A[a*M+b];const q=[g(i,j),g(i,j+1),g(i+1,j),g(i+1,j+1)];if(q.some(x=>x==null))return q.find(x=>x!=null)??null;
@@ -182,16 +186,20 @@ function renderHeat(t){
   heat={g,P,C};
   const z=map.getZoom(),a=map.project([g.n,g.w],z),b=map.project([g.s,g.e],z),pw=b.x-a.x,ph=b.y-a.y;
   const W=180,Hh=clamp(Math.round(W*ph/pw),40,360),cv=document.createElement('canvas');cv.width=W;cv.height=Hh;
-  const ctx=cv.getContext('2d'),img=ctx.createImageData(W,Hh);
+  const cv2=document.createElement('canvas');cv2.width=W;cv2.height=Hh;
+  const ctx=cv.getContext('2d'),img=ctx.createImageData(W,Hh),ctx2=cv2.getContext('2d'),img2=ctx2.createImageData(W,Hh);
   const rowLat=[...Array(Hh)].map((_,y)=>map.unproject([a.x,a.y+ph*(y+.5)/Hh],z).lat);
   const colLon=[...Array(W)].map((_,x)=>g.w+(g.e-g.w)*(x+.5)/W);
+  const showP=heatMode!=='cloud',showC=heatMode!=='prob';
   for(let y=0;y<Hh;y++){const fi=(rowLat[y]-g.s)/(g.n-g.s)*(g.N-1);
-    for(let x=0;x<W;x++){const p=bil(P,g.N,g.M,fi,(colLon[x]-g.w)/(g.e-g.w)*(g.M-1)),o=(y*W+x)*4;
-      if(p==null){img.data[o+3]=0;continue;}
-      const c=rgbOf(p);img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255*(p<.01?.1:clamp(.25+p*1.2,.25,.7));}}
-  ctx.putImageData(img,0,0);
-  if(overlay)overlay.remove();
-  overlay=L.imageOverlay(cv.toDataURL(),[[g.s,g.w],[g.n,g.e]],{interactive:false,className:'heat'}).addTo(map);
+    for(let x=0;x<W;x++){const fj=(colLon[x]-g.w)/(g.e-g.w)*(g.M-1),o=(y*W+x)*4;
+      if(showP){const p=bil(P,g.N,g.M,fi,fj);if(p!=null){const c=rgbaOf(p);img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255*c[3];}}
+      if(showC){const cl=bil(C,g.N,g.M,fi,fj);if(cl!=null){const c=cloudRGBA(cl);img2.data[o]=c[0];img2.data[o+1]=c[1];img2.data[o+2]=c[2];img2.data[o+3]=255*c[3]*(showP?.7:1);}}}}
+  ctx.putImageData(img,0,0);ctx2.putImageData(img2,0,0);
+  if(overlay)overlay.remove();if(overlayC)overlayC.remove();overlay=overlayC=null;
+  const bb=[[g.s,g.w],[g.n,g.e]];
+  if(showP)overlay=L.imageOverlay(cv.toDataURL(),bb,{interactive:false,className:'heat'}).addTo(map);
+  if(showC)overlayC=L.imageOverlay(cv2.toDataURL(),bb,{interactive:false,className:'heat'}).addTo(map);
   const mx=Math.max(...P.filter(x=>x!=null));
   $('heatSt').textContent=fmtT(t)+tx(' · máx. ',' · max. ')+(isFinite(mx)?pct(mx):'–')+(g.noClouds?tx(' · SIN NUBES (',' · NO CLOUD DATA (')+g.err+')':g.partial?tx(' · faltan nubes en parte del mapa',' · cloud data missing for part of the map'):'');
 }
@@ -277,5 +285,12 @@ else go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'R
     li.querySelectorAll('button').forEach(x=>x.disabled=false);
   });
 })();
+// ---------- capas del mapa: probabilidad, nubes o ambas ----------
+(()=>{const box=$('layers');if(!box)return;
+  const leg=()=>{const c=heatMode==='cloud';$('grad').className='grad'+(c?' cl':'');
+    $('lg0').textContent=c?tx('despejado','clear'):'0 %';$('lg1').textContent=c?tx('cubierto','overcast'):'60 %+';};
+  box.addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;heatMode=b.dataset.m;
+    box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));leg();renderHeat(selT||Date.now());});
+  leg();})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }

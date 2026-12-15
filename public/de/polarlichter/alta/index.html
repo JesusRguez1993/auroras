@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxp7vmo3">
+<link rel="stylesheet" href="/app.css?v=mxp7wsfh">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Polarlichter in Alta heute Nacht: Live-Vorhersage","inLanguage":"de","about":{"@type":"Place","name":"Alta","geo":{"@type":"GeoCoordinates","latitude":69.9689,"longitude":23.2716}}}</script>
 </head>
 <body data-lat="69.9689" data-lon="23.2716" data-place="Alta, Nordnorwegen">
@@ -49,8 +49,9 @@
 </div>
 <div class="card">
 <div id="map"></div>
-<div class="grad" style="margin-top:10px"></div>
-<div class="legend"><span>0 %</span><span id="heatSt">Heatmap für die gewählte Stunde</span><span>80 %+</span></div>
+<div class="layers" id="layers" role="group"><button type="button" data-m="prob" class="on">Wahrscheinlichkeit</button><button type="button" data-m="cloud">Wolken</button><button type="button" data-m="both">Beides</button></div>
+<div class="grad" id="grad"></div>
+<div class="legend"><span id="lg0">0 %</span><span id="heatSt">Heatmap für die gewählte Stunde</span><span id="lg1">60 %+</span></div>
 </div>
 </div>
 <div class="card">
@@ -83,9 +84,9 @@
 <script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script src="/model.js?v=mxp7vmo3"></script>
-<script src="/i18n.js?v=mxp7vmo3"></script>
+<script src="/model.js?v=mxp7wsfh"></script>
+<script src="/i18n.js?v=mxp7wsfh"></script>
 
-<script src="/app.js?v=mxp7vmo3"></script>
+<script src="/app.js?v=mxp7wsfh"></script>
 </body>
 </html>

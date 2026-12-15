@@ -53,3 +53,8 @@ ol.spots p{margin:2px 0 4px;font-size:14px;color:var(--mute)}ol.spots a{font-siz
 .vote button.on{background:rgba(93,255,176,.18);border-color:var(--aur)}
 @media(max-width:520px){ol.spots li{flex-direction:column;align-items:stretch}.vote{justify-content:flex-start}}
 nav.langs{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;font-size:14px}nav.langs b{color:var(--ink);font-weight:600}nav.langs a{text-decoration:none}
+.grad{margin-top:8px;height:10px;border-radius:5px;background:linear-gradient(90deg,rgba(0,190,210,.3),rgb(30,230,140) 20%,rgb(150,255,60) 40%,rgb(255,235,40) 65%,rgb(255,140,30) 85%,rgb(255,40,140))}
+.grad.cl{background:linear-gradient(90deg,rgba(232,238,245,.05),rgba(232,238,245,.95))}
+.layers{display:flex;gap:6px;margin-top:10px}
+.layers button{min-height:36px;padding:0 12px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.layers button.on{background:var(--aur);color:#04210f;border-color:var(--aur)}

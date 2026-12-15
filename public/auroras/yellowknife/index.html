@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxp7vmo3">
+<link rel="stylesheet" href="/app.css?v=mxp7wsfh">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Auroras boreales en Yellowknife hoy: probabilidad y previsión en directo","inLanguage":"es","about":{"@type":"Place","name":"Yellowknife","geo":{"@type":"GeoCoordinates","latitude":62.454,"longitude":-114.3718}}}</script>
 </head>
 <body data-lat="62.454" data-lon="-114.3718" data-place="Yellowknife, Canadá">
@@ -49,8 +49,9 @@
 </div>
 <div class="card">
 <div id="map"></div>
-<div class="grad" style="margin-top:10px"></div>
-<div class="legend"><span>0 %</span><span id="heatSt">mapa de calor para la hora elegida</span><span>80 %+</span></div>
+<div class="layers" id="layers" role="group"><button type="button" data-m="prob" class="on">Probabilidad</button><button type="button" data-m="cloud">Nubes</button><button type="button" data-m="both">Ambas</button></div>
+<div class="grad" id="grad"></div>
+<div class="legend"><span id="lg0">0 %</span><span id="heatSt">mapa de calor para la hora elegida</span><span id="lg1">60 %+</span></div>
 </div>
 </div>
 <div class="card">
@@ -83,8 +84,8 @@
 <script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script src="/model.js?v=mxp7vmo3"></script>
+<script src="/model.js?v=mxp7wsfh"></script>
 
-<script src="/app.js?v=mxp7vmo3"></script>
+<script src="/app.js?v=mxp7wsfh"></script>
 </body>
 </html>

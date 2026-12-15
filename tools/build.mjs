@@ -28,6 +28,7 @@ const UI = {
     clouds: 'Nubes por fuente en la hora elegida', th: ['Fuente', 'Total', 'Bajas', 'Medias', 'Altas'],
     sources: 'Fuentes: <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">índice Kp</a>, <a href="https://kp.gfz-potsdam.de/">Hp30 de GFZ Potsdam</a> (CC BY 4.0) y viento solar en tiempo real (NOAA RTSW). Nubes: datos de <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0), previsión MEPS y nubosidad observada del <a href="https://en.ilmatieteenlaitos.fi/open-data">Instituto Meteorológico de Finlandia</a> (CC BY 4.0). Mapa: <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>. Búsqueda: <a href="https://nominatim.org/">Nominatim</a>.',
     method: 'Es una estimación: probabilidad = actividad auroral visible desde el punto × oscuridad × cielo despejado × efecto de la Luna. OVATION solo cubre la próxima hora; más allá se usa la previsión de Kp.',
+    lProb: 'Probabilidad', lCloud: 'Nubes', lBoth: 'Ambas',
     destTitle: 'Probabilidad de auroras por destino', privacy: 'Privacidad', when: 'Consejos', more: 'Otros destinos',
     spotsH: n => `Mejores sitios para ver auroras en ${n}`, spotsIntro: '¿Has estado? Vota con 👍 o 👎 los sitios que te han funcionado: los más votados suben arriba.',
     maps: 'Ver en Google Maps', up: 'Me gusta', down: 'No me gusta', spotsNote: 'Ubicaciones aproximadas: comprueba el acceso, el estado de la carretera y la seguridad antes de ir.',
@@ -42,6 +43,7 @@ const UI = {
     clouds: 'Clouds by source at the selected hour', th: ['Source', 'Total', 'Low', 'Mid', 'High'],
     sources: 'Sources: <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp index</a>, <a href="https://kp.gfz-potsdam.de/">GFZ Potsdam Hp30</a> (CC BY 4.0) and real-time solar wind (NOAA RTSW). Clouds: data from <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0), MEPS forecast and observed cloud cover from the <a href="https://en.ilmatieteenlaitos.fi/open-data">Finnish Meteorological Institute</a> (CC BY 4.0). Map: <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Search: <a href="https://nominatim.org/">Nominatim</a>.',
     method: 'This is an estimate: probability = aurora activity visible from the spot × darkness × clear sky × moon effect. OVATION only covers the next hour; beyond that the Kp forecast is used.',
+    lProb: 'Probability', lCloud: 'Clouds', lBoth: 'Both',
     destTitle: 'Aurora forecast by destination', privacy: 'Privacy', when: 'Tips', more: 'Other destinations',
     spotsH: n => `Best northern lights spots in ${n}`, spotsIntro: 'Been there? Vote 👍 or 👎 for the spots that worked for you: the best-rated rise to the top.',
     maps: 'Open in Google Maps', up: 'Thumbs up', down: 'Thumbs down', spotsNote: 'Approximate locations: check access, road conditions and safety before you go.',
@@ -102,8 +104,9 @@ function appMarkup(l) {
 </div>
 <div class="card">
 <div id="map"></div>
-<div class="grad" style="margin-top:10px"></div>
-<div class="legend"><span>0 %</span><span id="heatSt">${t.heatLbl}</span><span>80 %+</span></div>
+<div class="layers" id="layers" role="group"><button type="button" data-m="prob" class="on">${t.lProb}</button><button type="button" data-m="cloud">${t.lCloud}</button><button type="button" data-m="both">${t.lBoth}</button></div>
+<div class="grad" id="grad"></div>
+<div class="legend"><span id="lg0">0 %</span><span id="heatSt">${t.heatLbl}</span><span id="lg1">60 %+</span></div>
 </div>
 </div>
 <div class="card">
