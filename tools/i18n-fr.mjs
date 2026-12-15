@@ -45,6 +45,13 @@ export const DEST_FR = {
   yellowknife: [null, 'Canada', ['Yellowknife, au bord du Grand lac des Esclaves dans les Territoires du Nord-Ouest du Canada, est juste sous l\'ovale auroral et a un climat sec et plat, avec beaucoup de nuits dégagées.', 'C\'est l\'une des destinations où l\'on a le plus de chances de voir des aurores en restant trois nuits ou plus. Le lac gelé et la route Ingraham Trail sont de bons endroits.'], ['Il y a deux saisons : fin août–octobre (lacs non gelés) et décembre–mars.', 'En plein hiver, prévois -40 °C.', 'Éloigne-toi de quelques kilomètres de la ville.']],
 };
 export const SPOT_FR = {
+  "olkkajarvi": ["Aire de repos d'Olkkajärvi", "Au nord-est, parking au bord d'un lac. Les tours payants s'y arrêtent aussi."],
+  "vikakongas": ["Vikaköngäs", "Au nord-est, petit parking au bord d'une rivière avec passerelle."],
+  "norvatie": ["Aire de repos sur la Norvatie", "Au nord-est, aire de repos près d'un lac."],
+  "pellontie": ["Route Pellontie (nord-ouest)", "Route au nord-ouest : arrête-toi aux arrêts de bus ou sur des chemins. Attention à la neige profonde et aux propriétés privées."],
+  "arctic-snowhotel": ["Arctic SnowHotel", "Au nord-ouest. Si tu réserves une activité de nuit, on te prévient quand l'aurore apparaît."],
+  "multilahti": ["Plage de Multilahti (Ranua)", "Au sud-est, à Ranua. En route, il y a des aires de repos et des arrêts de bus."],
+  "irf": ["Institut suédois de physique spatiale (IRF)", "Petite colline avec une belle vue. Passe la gare et suis la route jusqu'à un petit bâtiment entouré d'arbres ; on peut s'y garer."],
   'ounasvaara': ['Ounasvaara', 'Colline près de la ville avec une vue dégagée. Accessible en voiture ou à pied.'],
   'norvajarvi': ['Lac Norvajärvi', 'Lac à environ 20 km au nord, gelé en hiver et très sombre.'],
   'kemijoki': ['Rive du Kemijoki', 'Près du pont Jätkänkynttilä. Pratique à pied, mais avec la lumière de la ville.'],

@@ -178,6 +178,12 @@ export const SPOTS = {
   rovaniemi: [
     S('ounasvaara', 'Ounasvaara', 'Ounasvaara, Rovaniemi', 'Colina junto a la ciudad, con vistas abiertas. Se sube en coche o andando.', 'Hill next to town with open views. Reachable by car or on foot.'),
     S('norvajarvi', 'Norvajärvi', 'Norvajärvi, Rovaniemi', 'Lago a unos 20 km al norte, helado en invierno y muy oscuro.', 'Lake about 20 km north, frozen in winter and very dark.'),
+    S('olkkajarvi', 'Área de descanso de Olkkajärvi', 'Olkkajärvi levähdysalue, Rovaniemi', 'Al noreste, aparcamiento junto a un lago. Los tours de auroras de pago también paran aquí.', 'North-east of town, parking by a lake. Paid aurora tours stop here too.'),
+    S('vikakongas', 'Vikaköngäs', 'Vikaköngäs, Rovaniemi', 'Al noreste, pequeño aparcamiento junto a un río con puente colgante.', 'North-east of town, small car park by a river with a footbridge.'),
+    S('norvatie', 'Área de descanso en Norvatie', 'Norvatie 975, Rovaniemi', 'Al noreste, zona de descanso junto a un lago.', 'North-east of town, rest area by a lake.'),
+    S('pellontie', 'Carretera Pellontie (noroeste)', 'Pellontie 756, Rovaniemi', 'Carretera al noroeste: para en paradas de autobús o caminos laterales. Ojo con la nieve profunda y las fincas privadas.', 'Road to the north-west: stop at bus stops or side roads. Watch out for deep snow and private property.'),
+    S('arctic-snowhotel', 'Arctic SnowHotel', 'Arctic SnowHotel, Rovaniemi', 'Al noroeste. Si reservas una actividad nocturna allí, te avisan cuando aparece la aurora.', 'North-west of town. If you book a night activity there, they call you when the aurora shows up.'),
+    S('multilahti', 'Playa de Multilahti (Ranua)', 'Multilahti uimaranta, Ranua', 'Al sureste, en Ranua. Por el camino hay áreas de descanso y paradas de autobús donde parar.', 'South-east, in Ranua. On the way there are rest areas and bus stops to pull over.'),
     S('kemijoki', 'Orilla del Kemijoki', 'Jätkänkynttilä, Rovaniemi', 'Junto al puente Jätkänkynttilä. Cómodo a pie, pero con luz de la ciudad.', 'By the Jätkänkynttilä bridge. Easy on foot, but with city light.'),
   ],
   levi: [
@@ -203,6 +209,7 @@ export const SPOTS = {
   kiruna: [
     S('jukkasjarvi', 'Jukkasjärvi y el río Torne', 'Jukkasjärvi', 'Pueblo del Icehotel junto al río, a 17 km de Kiruna.', 'The Icehotel village on the river, 17 km from Kiruna.'),
     S('kurravaara', 'Kurravaara', 'Kurravaara', 'Aldea a orillas del Torne, al norte de la ciudad, muy oscura.', 'Village on the Torne river north of town, very dark.'),
+    S('irf', 'Instituto Sueco de Física Espacial (IRF)', 'Institutet för rymdfysik, Kiruna', 'Pequeña colina con buenas vistas. Pasa la estación y sigue el camino hasta un edificio pequeño rodeado de árboles; se puede aparcar allí.', 'Small hill with good views. Go past the station and follow the road to a small building among trees; you can park there.'),
     S('luossavaara', 'Luossavaara', 'Luossavaara, Kiruna', 'Colina junto a la ciudad, práctica sin coche, pero con algo de luz.', 'Hill next to town, handy without a car, but with some light.'),
   ],
   tromso: [
