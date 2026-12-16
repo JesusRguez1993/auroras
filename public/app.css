@@ -206,3 +206,15 @@ footer.sitef{text-align:center;font-size:.85rem;color:var(--mute);padding:18px 1
 .kpleg{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem;margin-top:6px;gap:8px;flex-wrap:wrap}
 .kptab td,.kptab th{padding:4px 8px}
 .ctry{margin:0 0 6px;font-weight:600}
+.ctabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:4px -16px 14px;padding:0 16px}.ctabs::-webkit-scrollbar{display:none}
+.ctabs a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
+.ctabs a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+ul.clist{list-style:none;padding:0;margin:0}
+ul.clist li{border-bottom:1px solid var(--line)}ul.clist li:last-child{border-bottom:0}
+ul.clist a{display:grid;grid-template-columns:1fr auto;grid-template-areas:'n i' 'p i';align-items:center;column-gap:10px;padding:12px 2px;color:var(--ink);text-decoration:none}
+ul.clist a b{grid-area:n;font:600 17px var(--head)}ul.clist a small{grid-area:n;justify-self:end;color:var(--mute);font-size:13px}
+ul.clist a .pp{grid-area:p;margin-top:2px}ul.clist a svg{grid-area:i;color:var(--mute)}
+ul.clist a:hover b{color:var(--acc)}
+.cmore{margin:10px 0 0;font-weight:600}
+.cpanel[hidden]{display:none}
+p.pp.dnow{margin:0 0 12px;font-size:15px}
