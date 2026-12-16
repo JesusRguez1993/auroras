@@ -1,6 +1,6 @@
 // Textos en francés (misma estructura que i18n.mjs).
 export const UI_FR = {
-  brand: 'Aurores maintenant', placeholder: 'Lien Google Maps, coordonnées (68.35, 18.83) ou nom de lieu',
+  brand: 'NowAurora', placeholder: 'Lien Google Maps, coordonnées (68.35, 18.83) ou nom de lieu',
   calc: 'Calculer', myloc: 'Ma position', mapHint: 'La carte de chaleur couvre toute la vue : déplace-la ou zoome.', pick: 'Choisis un lieu',
   heatLbl: 'carte de chaleur pour l\'heure choisie', h36: 'Prochaines 36 heures · touche une heure', space: 'Météo spatiale',
   clouds: 'Nuages par source à l\'heure choisie', th: ['Source', 'Total', 'Bas', 'Moyens', 'Hauts'],

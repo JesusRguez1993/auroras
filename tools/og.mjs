@@ -6,7 +6,7 @@ import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const DIR = path.dirname(new URL(import.meta.url).pathname), PUB = path.resolve(DIR, '../public');
 const list = JSON.parse(fs.readFileSync(path.join(DIR, 'og-list.json'), 'utf8'));
-const host = (process.env.SITE_URL || 'https://auroras.jesus-rguez1993.workers.dev').replace(/^https?:\/\//, '').replace(/\/$/, '');
+const host = (process.env.SITE_URL || JSON.parse(fs.readFileSync(path.join(DIR, 'site.json'), 'utf8')).siteUrl).replace(/^https?:\/\//, '').replace(/\/$/, '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const font = f => `url(data:font/woff2;base64,${fs.readFileSync(path.join(PUB, 'fonts', f)).toString('base64')})`;
 const html = it => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>

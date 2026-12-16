@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Sitemap: https://auroras.jesus-rguez1993.workers.dev/sitemap.xml
+Sitemap: https://nowaurora.com/sitemap.xml

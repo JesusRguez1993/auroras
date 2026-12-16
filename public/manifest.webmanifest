@@ -1,6 +1,6 @@
 {
-  "name": "¿Veré auroras aquí?",
-  "short_name": "Auroras",
+  "name": "NowAurora: ¿veré auroras aquí?",
+  "short_name": "NowAurora",
   "description": "Probabilidad de ver auroras boreales con clima espacial, nubes y mapa de calor.",
   "lang": "es",
   "start_url": "/",

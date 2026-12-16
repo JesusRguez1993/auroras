@@ -30,7 +30,7 @@ const sDesc = (l, s) => (s.t ? s.t[l][1] : l === 'es' || l === 'en' ? s[l] : SPO
 
 const UI = {
   es: {
-    brand: 'Auroras ahora', other: 'English', placeholder: 'Enlace de Google Maps, coordenadas (68.35, 18.83) o nombre de lugar',
+    brand: 'NowAurora', other: 'English', placeholder: 'Enlace de Google Maps, coordenadas (68.35, 18.83) o nombre de lugar',
     calc: 'Calcular', myloc: 'Mi ubicación', mapHint: 'El mapa de calor cubre toda la vista: muévelo o haz zoom.', pick: 'Elige un punto',
     heatLbl: 'mapa de calor para la hora elegida', h36: 'Próximas 36 horas · toca una hora', space: 'Clima espacial',
     clouds: 'Nubes por fuente en la hora elegida', th: ['Fuente', 'Total', 'Bajas', 'Medias', 'Altas'],
@@ -45,7 +45,7 @@ const UI = {
     desc: (n, c) => `Probabilidad de ver auroras en ${n} (${c}) ahora y en las próximas 36 horas: actividad solar, nubes y mapa de calor. Consejos y mejores sitios.`,
   },
   en: {
-    brand: 'Aurora now', other: 'Español', placeholder: 'Google Maps link, coordinates (68.35, 18.83) or place name',
+    brand: 'NowAurora', other: 'Español', placeholder: 'Google Maps link, coordinates (68.35, 18.83) or place name',
     calc: 'Calculate', myloc: 'My location', mapHint: 'The heat map covers the whole view: pan or zoom it.', pick: 'Pick a spot',
     heatLbl: 'heat map for the selected hour', h36: 'Next 36 hours · tap an hour', space: 'Space weather',
     clouds: 'Clouds by source at the selected hour', th: ['Source', 'Total', 'Low', 'Mid', 'High'],

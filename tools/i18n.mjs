@@ -15,7 +15,7 @@ export const LANG_META = {
 export const UI_X = {
   fr: UI_FR,
   it: {
-    brand: 'Aurora adesso', placeholder: 'Link di Google Maps, coordinate (68.35, 18.83) o nome del luogo',
+    brand: 'NowAurora', placeholder: 'Link di Google Maps, coordinate (68.35, 18.83) o nome del luogo',
     calc: 'Calcola', myloc: 'La mia posizione', mapHint: 'La mappa di calore copre tutta la vista: spostala o fai zoom.', pick: 'Scegli un punto',
     heatLbl: 'mappa di calore per l\'ora scelta', h36: 'Prossime 36 ore · tocca un\'ora', space: 'Meteo spaziale',
     clouds: 'Nuvole per fonte all\'ora scelta', th: ['Fonte', 'Totale', 'Basse', 'Medie', 'Alte'],
@@ -30,7 +30,7 @@ export const UI_X = {
     desc: (n, c) => `Probabilità di vedere l'aurora a ${n} (${c}) ora e nelle prossime 36 ore: attività solare, nuvole e mappa di calore. Consigli e posti migliori.`,
   },
   de: {
-    brand: 'Polarlicht jetzt', placeholder: 'Google-Maps-Link, Koordinaten (68.35, 18.83) oder Ortsname',
+    brand: 'NowAurora', placeholder: 'Google-Maps-Link, Koordinaten (68.35, 18.83) oder Ortsname',
     calc: 'Berechnen', myloc: 'Mein Standort', mapHint: 'Die Heatmap deckt die ganze Ansicht ab: verschieben oder zoomen.', pick: 'Wähle einen Ort',
     heatLbl: 'Heatmap für die gewählte Stunde', h36: 'Nächste 36 Stunden · tippe auf eine Stunde', space: 'Weltraumwetter',
     clouds: 'Wolken je Quelle zur gewählten Stunde', th: ['Quelle', 'Gesamt', 'Tief', 'Mittel', 'Hoch'],
@@ -45,7 +45,7 @@ export const UI_X = {
     desc: (n, c) => `Chance auf Polarlichter in ${n} (${c}) jetzt und in den nächsten 36 Stunden: Sonnenaktivität, Wolken und Heatmap. Tipps und die besten Orte.`,
   },
   zh: {
-    brand: '极光预报', placeholder: 'Google 地图链接、坐标 (68.35, 18.83) 或地名',
+    brand: 'NowAurora', placeholder: 'Google 地图链接、坐标 (68.35, 18.83) 或地名',
     calc: '计算', myloc: '我的位置', mapHint: '热力图覆盖整个视图：可拖动或缩放。', pick: '选择一个地点',
     heatLbl: '所选时间的热力图', h36: '未来 36 小时 · 点击某个小时', space: '空间天气',
     clouds: '所选时间各来源的云量', th: ['来源', '总云量', '低云', '中云', '高云'],
