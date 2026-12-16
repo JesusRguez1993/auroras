@@ -3,8 +3,8 @@
   "name": "auroras",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
-  // dominio propio (comprado en Cloudflare). workers.dev sigue activo hasta comprobar que el dominio va bien.
-  "workers_dev": true,
+  // dominio propio (comprado en Cloudflare). workers.dev apagado el 16 dic 2026.
+  "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "nowaurora.com", "custom_domain": true }],
   "assets": {
