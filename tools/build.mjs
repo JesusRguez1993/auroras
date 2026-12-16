@@ -10,6 +10,7 @@ import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
 import { KP } from './kp.mjs';
+import { CTRY, CTRY_UI } from './countries.mjs';
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
 
@@ -22,6 +23,8 @@ const V = Date.now().toString(36); // evita que el navegador use app.js/app.css 
 const LANGS = Object.keys(LANG_META);
 const OG = []; // imágenes de vista previa que genera tools/og.mjs
 const url = { home: l => LANG_META[l].home, dest: (l, d) => LANG_META[l].dest(d), privacy: l => LANG_META[l].privacy };
+const cPath = (l, c) => LANG_META[l].dest({ slug: c.slug[l], en: c.slug[l] });
+const cOf = d => CTRY.find(c => c.dests.includes(d.slug));
 // textos de un destino / spot en cualquier idioma
 const dName = (l, d) => d.t ? d.t[l][0] : (DEST_X[l] && DEST_X[l][d.slug][0]) || d.name[l] || d.name.en;
 const dCountry = (l, d) => d.t ? d.t[l][1] : (DEST_X[l] ? DEST_X[l][d.slug][1] : d.country[l]);
@@ -157,7 +160,7 @@ function spotsMarkup(l, d) {
 }
 function destLinks(l, current) {
   const li = list => `<ul class="dest">${list.filter(d => d !== current).map(d => `<li><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
-  return li(DESTINATIONS.filter(d => !d.south)) + `<h3 class="dsouth">${esc(SOUTH_UI[l].homeH)}</h3><p class="mute">${esc(SOUTH_UI[l].homeP)}</p>` + li(DESTINATIONS.filter(d => d.south));
+  return `<p class="ctry">${CTRY.map(c => `<a href="${cPath(l, c)}">${esc(c.t[l][0])}</a>`).join(' · ')}</p>` + li(DESTINATIONS.filter(d => !d.south)) + `<h3 class="dsouth">${esc(SOUTH_UI[l].homeH)}</h3><p class="mute">${esc(SOUTH_UI[l].homeP)}</p>` + li(DESTINATIONS.filter(d => d.south));
 }
 
 
@@ -322,11 +325,11 @@ ${guidesMini(l)}
     const alts = allAlts(x => url.dest(x, d));
     write(url.dest(l, d), page({
       l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', body, og: d.slug + '-' + l,
-      crumbs: [[UI2[l].home, url.home(l)], [n]],
+      crumbs: [[UI2[l].home, url.home(l)], ...(cOf(d) ? [[cOf(d).t[l][0], cPath(l, cOf(d))]] : []), [n]],
       data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug },
       jsonld: [
         { '@type': 'WebPage', name: title, url: SITE + url.dest(l, d), inLanguage: l, about: { '@type': 'Place', name: n, address: { '@type': 'PostalAddress', addressRegion: c, addressCountry: ISO[d.slug] }, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lon } } },
-        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: n, item: SITE + url.dest(l, d) }] },
+        { '@type': 'BreadcrumbList', itemListElement: [[t.brand, url.home(l)], ...(cOf(d) ? [[cOf(d).t[l][0], cPath(l, cOf(d))]] : []), [n, url.dest(l, d)]].map(([nm, u], i) => ({ '@type': 'ListItem', position: i + 1, name: nm, item: SITE + u })) },
         faqLD(DD.faq),
         { '@type': 'ItemList', name: t.spotsH(n), itemListElement: SPOTS[d.slug].map((sp, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'TouristAttraction', name: sName(l, sp), description: sDesc(l, sp) } })) },
       ],
@@ -379,6 +382,30 @@ ${guidesMini(l)}
       ],
     }));
     pages.push([C.path, ca]);
+  }
+  // páginas por país
+  for (const c of CTRY) {
+    const U = CTRY_UI[l], cn = c.t[l][0], cp = cPath(l, c), cAlts = Object.fromEntries(LANGS.map(x => [x, cPath(x, c)]));
+    const ds = c.dests.map(sl => DESTINATIONS.find(d => d.slug === sl)), d0 = ds[0];
+    const rows = ds.map(d => ({ d, k: kpNeed(d.lat, d.lon).k, h: darkHours(d.lat, d.lon, 11) }));
+    const nf = x => x.toLocaleString(LANG_META[l].loc.replace('_', '-'));
+    const best = [...rows].sort((a, b) => a.k - b.k).slice(0, 3).map(r => `${dName(l, r.d)} (Kp ${r.k})`).join(', ');
+    const faq = [[U.q1(cn), U.a1(cn, best)], [U.q2(cn), U.a2]];
+    const body = `<div class="card prose">${c.t[l][1].map(x => `<p>${esc(x)}</p>`).join('')}
+<h2>${esc(U.tableH(cn))}</h2><table class="dk"><thead><tr>${U.th.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td><a href="${url.dest(l, r.d)}">${esc(dName(l, r.d))}</a> <span class="pp" data-pp="${r.d.slug}"></span></td><td>Kp ${r.k}</td><td>${nf(r.h.h)} h${r.h.polar ? ' · ' + esc(DEST_DATA[l].polar) : ''}</td></tr>`).join('')}</tbody></table></div>
+${faqHtml(l, faq)}
+${guidesMini(l)}
+<div class="card prose"><h2>${t.more}</h2>${destLinks(l)}</div>`;
+    write(cp, page({ l, path: cp, alts: cAlts, title: U.title(cn), desc: U.desc(cn, ds.slice(0, 3).map(d => dName(l, d)).join(', ')), h1: U.h1(cn), lead: '', body, og: 'ctry-' + c.id + '-' + l,
+      crumbs: [[UI2[l].home, url.home(l)], [cn]],
+      data: { lat: d0.lat, lon: d0.lon, place: `${dName(l, d0)}, ${dCountry(l, d0)}`, dest: d0.slug },
+      jsonld: [
+        { '@type': 'CollectionPage', name: U.title(cn), url: SITE + cp, inLanguage: l, about: { '@type': 'Country', name: cn } },
+        faqLD(faq),
+        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: cn, item: SITE + cp }] },
+        { '@type': 'ItemList', itemListElement: ds.map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: dName(l, d), url: SITE + url.dest(l, d) })) },
+      ] }));
+    pages.push([cp, cAlts]);
   }
   // índice Kp en directo
   { const K = KP[l], kAlts = Object.fromEntries(LANGS.map(x => [x, KP[x].path])), Gk = GUIDE_INDEX[l] && GUIDES.find(g => g.id === 'kp');

@@ -205,3 +205,4 @@ footer.sitef{text-align:center;font-size:.85rem;color:var(--mute);padding:18px 1
 .kpchart{display:flex;gap:3px;align-items:flex-end;height:170px;margin-top:10px;overflow-x:auto}.kpchart .kb{flex:1 0 16px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.kpchart .kb i{display:block;width:100%;border-radius:4px 4px 0 0}.kpchart .kb.fut i{opacity:.55;outline:1px dashed var(--mute);outline-offset:-1px}.kpchart .kb span{font-size:10px;color:var(--mute);margin-top:2px}
 .kpleg{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem;margin-top:6px;gap:8px;flex-wrap:wrap}
 .kptab td,.kptab th{padding:4px 8px}
+.ctry{margin:0 0 6px;font-weight:600}
