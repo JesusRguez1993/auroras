@@ -22,7 +22,6 @@
         $('hxKp').textContent = f1(cur); $('hxKp').style.color = col(cur);
         const reg = D.regions.filter(x => x[0] <= Math.round(cur)).map(x => x[1]);
         $('hxLvl').textContent = (reg.length > 1 ? T.reach + ' ' + reg.slice(-1)[0].replace(/^(además|incluso)\s+/, '') : T.where + ' ' + reg[0]);
-        try { limit(cur); } catch (e) { console.error('limit', e); }
       }
       $('hxBz').textContent = 'Bz ' + f1(s.bz); $('hxBzT').textContent = s.bz == null ? '' : s.bz < 0 ? T.bzNeg : T.bzPos;
       $('hxBzT').style.color = s.bz == null ? '' : s.bz < 0 ? '#2bf5a0' : '#ff8aa1';
@@ -52,7 +51,7 @@
   }
 
   // ---------- mapa: pestañas por región y línea del límite sur ----------
-  const map = window.AURMAP, M = window.AuroraModel;
+  const map = window.AURMAP;
   const tabs = $('hxTabs'), mapEl = $('map');
   if (map && mapEl) {
     mapEl.parentElement.insertBefore(tabs, mapEl);
@@ -65,21 +64,6 @@
     tabs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     const t = T.tabs[+b.dataset.i]; map.setView([t[1], t[2]], t[3]);
   });
-  let line = null, lbl = null;
-  function limit(k) {
-    if (!map || !M || !window.L) return;
-    const thr = 62.5 - 2 * Math.round(k), pts = [];
-    for (let lon = -180; lon <= 180; lon += 2) {
-      let lat = null;
-      for (let la = 85; la >= 25; la -= 0.5) if (Math.abs(M.magLat(la, lon)) < thr) { lat = la + 0.5; break; }
-      if (lat != null) pts.push([lat, lon]);
-    }
-    if (line) line.remove(); if (lbl) lbl.remove();
-    line = L.polyline(pts, { color: '#ff4d6d', weight: 2, dashArray: '6 5', interactive: false }).addTo(map);
-    const at = pts.reduce((a, p) => (Math.abs(p[1] - 20) < Math.abs(a[1] - 20) ? p : a), pts[0]);
-    lbl = L.marker(at, { interactive: false, icon: L.divIcon({ className: '', html: `<span class="hx-lim">${esc(T.limit)} ${Math.round(k)}</span>`, iconSize: null, iconAnchor: [0, -4] }) }).addTo(map);
-  }
-
   // ---------- botones del hero ----------
   const toHero = () => { const h = $('hero'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   $('hxGeo').addEventListener('click', () => { $('geo') && $('geo').click(); toHero(); });

@@ -7,7 +7,7 @@ export const HOME_NEW = {
     where: 'auroras en', reach: 'llegan hasta el', nowL: 'ahora', geo: 'Mi ubicación', alert: 'Avisarme',
     lookH: 'Dónde mirar esta noche', all: 'Todos', need: 'Basta con Kp', tonight: 'mejor a las', loading: 'Calculando…', none: 'sin datos',
     mapH: 'Mapa de la aurora', tabs: [['Europa', 64, 15, 3], ['Norteamérica', 60, -110, 2], ['Atlántico N.', 64, -25, 3]],
-    limit: 'Límite sur con Kp', yourH: 'Tu sitio: probabilidad hora a hora',
+    yourH: 'Tu sitio: probabilidad hora a hora',
     kpH: 'Kp en las próximas 48 horas', kpLeg: ['medido', 'previsión'],
     seenH: 'Avistamientos de la comunidad', seenEmpty: 'Nadie ha avisado todavía en las últimas 24 horas. ¡Sé el primero!',
     seenBtn: '¿Las estás viendo? Avísanos', ago: ['hace', 'min', 'h'],

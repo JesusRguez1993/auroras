@@ -1,7 +1,7 @@
 // Service worker: permite instalar la web como app y recibir los avisos de auroras.
 // Siempre pide la versión nueva a la red y solo usa la copia guardada si no hay conexión.
 // Los datos (/api/) no se guardan aquí.
-const C = 'auroras-v5';
+const C = 'auroras-v6';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {
