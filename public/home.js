@@ -21,7 +21,7 @@
         $('hxLv1').textContent = lvl(cur); $('hxLv1').style.color = col(cur);
         $('hxKp').textContent = f1(cur); $('hxKp').style.color = col(cur);
         const reg = D.regions.filter(x => x[0] <= Math.round(cur)).map(x => x[1]);
-        $('hxLvl').textContent = (reg.length > 1 ? T.reach + ' ' + reg.slice(-1)[0].replace(/^(además|incluso)\s+/, '') : T.where + ' ' + reg[0]);
+        $('hxLvl').textContent = (reg.length > 1 ? T.reach + ' ' + reg.slice(-1)[0].replace(new RegExp(T.strip), '') : T.where + ' ' + reg[0]);
       }
       $('hxBz').textContent = 'Bz ' + f1(s.bz); $('hxBzT').textContent = s.bz == null ? '' : s.bz < 0 ? T.bzNeg : T.bzPos;
       $('hxBzT').style.color = s.bz == null ? '' : s.bz < 0 ? '#2bf5a0' : '#ff8aa1';
@@ -70,7 +70,7 @@
   $('hxAlert').addEventListener('click', () => { toHero(); const a = $('alert'); if (a && a.getAttribute('aria-expanded') !== 'true') a.click(); });
 
   // ---------- avistamientos ----------
-  const ago = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return T.ago[0] + ' ' + (m < 60 ? m + ' ' + T.ago[1] : Math.round(m / 60) + ' ' + T.ago[2]); };
+  const ago = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return ((T.ago[0] ? T.ago[0] + ' ' : '') + (m < 60 ? m + ' ' + T.ago[1] : Math.round(m / 60) + ' ' + T.ago[2])).trim(); };
   function paintSeen(list) {
     $('hxSeen').innerHTML = list.length ? list.slice(0, 8).map(x => { const v = T.lv[x.lvl] || T.lv[0]; return `<li><i style="background:${v[2]}"></i><span><b>${esc(v[0])}</b><small>${esc(x.place || (x.lat.toFixed(1) + ', ' + x.lon.toFixed(1)))} · ${ago(x.ts)}</small></span></li>`; }).join('') : `<li class="mute">${esc(T.seenEmpty)}</li>`;
   }
