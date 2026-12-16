@@ -210,6 +210,8 @@ function sugDialog(l) {
 
 function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '' }) {
   const t = UI[l], u = UI2[l];
+  // la marca en el título: delante en la portada, detrás en el resto (para que salga al buscar "NowAurora" / "now aurora")
+  title = p === url.home(l) ? `${t.brand} – ${title}` : title.includes(t.brand) ? title : `${title} | ${t.brand}`;
   const ogImg = og && fs.existsSync(path.join(OUT, 'og', og + '.jpg')) ? `/og/${og}.jpg` : '/icon-512.png';
   if (og) OG.push({ key: og, kicker: t.brand, title: h1 });
   const LD = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
@@ -226,6 +228,9 @@ function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = 
 ${LANGS.filter(x => alts[x]).map(x => `<link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}" href="${SITE}${alts[x]}">`).join('\n')}
 ${alts.en ? `<link rel="alternate" hreflang="x-default" href="${SITE}${alts.en}">` : ''}
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="${t.brand}">
+<meta name="application-name" content="${t.brand}">
+<meta name="apple-mobile-web-app-title" content="${t.brand}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${p}">
@@ -338,8 +343,8 @@ for (const l of LANGS) {
     l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l, ...(HOME_NEW[l] ? homeNew(l) : {}),
     body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div><div class="card prose"><h2>${esc(KP[l].h1)}</h2><p>${esc(KP[l].desc)}</p><p><a class="cta" href="${KP[l].path}">${esc(KP[l].nav)}</a></p></div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li></ul></div>` : ''}${guidesCard}${faq}`,
     jsonld: [
-      { '@type': 'WebSite', name: t.brand, url: SITE + url.home(l), inLanguage: l, publisher: { '@id': SITE + '/#org' } },
-      { '@type': 'Organization', '@id': SITE + '/#org', name: t.brand, url: SITE + '/', logo: SITE + '/icon-512.png', email: CONF.contact, founder: { '@type': 'Person', name: CONF.owner } },
+      { '@type': 'WebSite', name: t.brand, alternateName: ['Now Aurora', 'nowaurora.com'], url: SITE + url.home(l), inLanguage: l, publisher: { '@id': SITE + '/#org' } },
+      { '@type': 'Organization', '@id': SITE + '/#org', name: t.brand, alternateName: 'Now Aurora', url: SITE + '/', logo: SITE + '/icon-512.png', email: CONF.contact, founder: { '@type': 'Person', name: CONF.owner } },
       { '@type': 'WebApplication', name: t.brand, url: SITE + url.home(l), applicationCategory: 'TravelApplication', operatingSystem: 'Any', inLanguage: l, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
       { '@type': 'FAQPage', mainEntity: H.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],

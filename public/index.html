@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Probabilidad de auroras hoy: previsión en directo y mapa de calor</title>
+<title>NowAurora – Probabilidad de auroras hoy: previsión en directo y mapa de calor</title>
 <meta name="description" content="Calcula la probabilidad de ver auroras boreales en cualquier lugar: actividad solar en tiempo real (NOAA), nubes de MET Norway y FMI, y mapa de calor de las próximas 36 horas.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://nowaurora.com/">
@@ -15,7 +15,10 @@
 <link rel="alternate" hreflang="zh-Hans" href="https://nowaurora.com/zh/">
 <link rel="alternate" hreflang="x-default" href="https://nowaurora.com/en/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Probabilidad de auroras hoy: previsión en directo y mapa de calor">
+<meta property="og:site_name" content="NowAurora">
+<meta name="application-name" content="NowAurora">
+<meta name="apple-mobile-web-app-title" content="NowAurora">
+<meta property="og:title" content="NowAurora – Probabilidad de auroras hoy: previsión en directo y mapa de calor">
 <meta property="og:description" content="Calcula la probabilidad de ver auroras boreales en cualquier lugar: actividad solar en tiempo real (NOAA), nubes de MET Norway y FMI, y mapa de calor de las próximas 36 horas.">
 <meta property="og:url" content="https://nowaurora.com/">
 <meta property="og:image" content="https://nowaurora.com/og/home-es.jpg">
@@ -32,9 +35,9 @@
 <meta name="google-adsense-account" content="ca-pub-3092550002577017">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxqpfha7">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"NowAurora","url":"https://nowaurora.com/","inLanguage":"es","publisher":{"@id":"https://nowaurora.com/#org"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://nowaurora.com/#org","name":"NowAurora","url":"https://nowaurora.com/","logo":"https://nowaurora.com/icon-512.png","email":"hola@nowaurora.com","founder":{"@type":"Person","name":"Jesús Manuel Rodríguez Mazo"}}</script>
+<link rel="stylesheet" href="/app.css?v=mxqpi63p">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"NowAurora","alternateName":["Now Aurora","nowaurora.com"],"url":"https://nowaurora.com/","inLanguage":"es","publisher":{"@id":"https://nowaurora.com/#org"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://nowaurora.com/#org","name":"NowAurora","alternateName":"Now Aurora","url":"https://nowaurora.com/","logo":"https://nowaurora.com/icon-512.png","email":"hola@nowaurora.com","founder":{"@type":"Person","name":"Jesús Manuel Rodríguez Mazo"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NowAurora","url":"https://nowaurora.com/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Qué es el índice Kp?","acceptedAnswer":{"@type":"Answer","text":"El Kp mide de 0 a 9 cuánto está alterado el campo magnético de la Tierra. Cuanto más alto, más al sur llega la aurora. En Laponia, Islandia o el norte de Noruega basta con Kp 2–3; en el centro de Europa hace falta Kp 7 o más."}},{"@type":"Question","name":"¿Cómo se calcula la probabilidad?","acceptedAnswer":{"@type":"Answer","text":"Multiplicamos cuatro factores: la actividad auroral que se ve desde el punto (modelo OVATION de NOAA y previsión de Kp), la oscuridad del cielo, la parte de cielo despejado según las previsiones de nubes y el brillo de la Luna. Las nubes bajas y medias tapan por completo; las altas y finas, solo en parte."}},{"@type":"Question","name":"¿Cuál es la mejor época y hora?","acceptedAnswer":{"@type":"Answer","text":"En el hemisferio norte, de finales de agosto a principios de abril, cuando hay noche cerrada. La actividad suele ser mayor entre las 21:00 y la 1:00, hora local, pero puede aparecer en cualquier momento de la noche."}},{"@type":"Question","name":"¿Por qué sale 0 % si hay mucha actividad?","acceptedAnswer":{"@type":"Answer","text":"Porque está nublado o aún es de día. Mira el mapa de calor: a veces conducir 30–50 km te saca de debajo de las nubes."}},{"@type":"Question","name":"¿Puedo instalarla en el móvil?","acceptedAnswer":{"@type":"Answer","text":"Sí. En el menú del navegador elige \"Instalar app\" o \"Añadir a pantalla de inicio\" y se abrirá como una aplicación."}}]}</script>
 </head>
@@ -137,14 +140,14 @@
 <p class="mute small">No incluyas datos personales.</p><p id="sugMsg" role="status"></p>
 <div class="row"><button type="submit" value="send" id="sugSend">Enviar</button><button type="button" class="alt" id="sugClose">Cerrar</button></div>
 </form><script type="application/json" id="sugData">{"d":[{"s":"rovaniemi","n":"Rovaniemi","p":[["ounasvaara","Ounasvaara"],["norvajarvi","Norvajärvi"],["olkkajarvi","Área de descanso de Olkkajärvi"],["vikakongas","Vikaköngäs"],["norvatie","Área de descanso en Norvatie"],["pellontie","Carretera Pellontie (noroeste)"],["arctic-snowhotel","Arctic SnowHotel"],["multilahti","Playa de Multilahti (Ranua)"],["kemijoki","Orilla del Kemijoki"]]},{"s":"levi","n":"Levi","p":[["levitunturi","Cima de Levi"],["immeljarvi","Lago Immeljärvi"],["pallas","Parque nacional Pallas-Yllästunturi"]]},{"s":"inari-saariselka","n":"Inari y Saariselkä","p":[["kaunispaa","Kaunispää"],["inarijarvi","Lago Inari"],["urho-kekkonen","Parque nacional Urho Kekkonen"]]},{"s":"kilpisjarvi","n":"Kilpisjärvi","p":[["saana","Saana"],["kilpisjarvi-lago","Lago Kilpisjärvi"],["tres-paises","Mojón de los tres países"]]},{"s":"abisko","n":"Abisko","p":[["sky-station","Aurora Sky Station"],["tornetrask","Orilla del Torneträsk"],["parking-viajeros","Área de descanso de Vuoskojaure"],["canon-abisko","Cañón de Abisko"]]},{"s":"kiruna","n":"Kiruna","p":[["jukkasjarvi","Jukkasjärvi y el río Torne"],["kurravaara","Kurravaara"],["irf","Instituto Sueco de Física Espacial (IRF)"],["luossavaara","Luossavaara"]]},{"s":"tromso","n":"Tromsø","p":[["telegrafbukta","Telegrafbukta"],["ersfjordbotn","Ersfjordbotn"],["skibotn","Skibotn"]]},{"s":"alta","n":"Alta","p":[["komsa","Monte Komsa"],["gargia","Gargia"]]},{"s":"lofoten","n":"Islas Lofoten","p":[["uttakleiv","Playa de Uttakleiv"],["haukland","Playa de Haukland"],["gimsoy","Gimsøy"]]},{"s":"cabo-norte","n":"Cabo Norte","p":[["nordkapp","Meseta del Cabo Norte"],["skarsvag","Skarsvåg"]]},{"s":"reikiavik","n":"Reikiavik","p":[["grotta","Faro de Grótta"],["thingvellir","Þingvellir"],["kleifarvatn","Lago Kleifarvatn"]]},{"s":"akureyri","n":"Akureyri","p":[["kjarnaskogur","Kjarnaskógur"],["godafoss","Goðafoss"],["myvatn","Lago Mývatn"]]},{"s":"fairbanks","n":"Fairbanks","p":[["cleary-summit","Cleary Summit"],["murphy-dome","Murphy Dome"],["chena-lakes","Chena Lakes"]]},{"s":"yellowknife","n":"Yellowknife","p":[["pilots-monument","Pilot's Monument"],["prelude-lake","Prelude Lake"],["aurora-village","Aurora Village"]]},{"s":"senja","n":"Senja","p":[["bergsbotn","Mirador de Bergsbotn"],["tungeneset","Tungeneset"],["ersfjord","Playa de Ersfjord"]]},{"s":"svalbard","n":"Svalbard","p":[["adventdalen","Valle de Adventdalen"],["kho","Observatorio Kjell Henriksen"],["longyearbyen","Afueras de Longyearbyen"]]},{"s":"lulea","n":"Luleå","p":[["mjolkudden","Mjölkuddsberget"],["gultzauudden","Gültzauudden"],["lulea-archipielago","Archipiélago de Luleå"]]},{"s":"escocia","n":"Escocia","p":[["chanonry","Chanonry Point"],["dores","Playa de Dores (Lago Ness)"],["tomintoul","Parque de cielo oscuro de Tomintoul y Glenlivet"]]},{"s":"islas-feroe","n":"Islas Feroe","p":[["gasadalur","Gásadalur"],["saksun","Saksun"],["tjornuvik","Tjørnuvík"]]},{"s":"whitehorse","n":"Whitehorse","p":[["fish-lake","Carretera de Fish Lake"],["miles-canyon","Miles Canyon"],["lake-laberge","Lago Laberge"]]},{"s":"groenlandia","n":"Groenlandia","p":[["sugarloaf","Monte Sugar Loaf"],["lake-ferguson","Lago Ferguson"],["russell-glacier","Glaciar Russell"]]},{"s":"tasmania","n":"Tasmania","p":[["kunanyi","kunanyi / Monte Wellington"],["bruny-neck","The Neck (isla Bruny)"],["south-arm","Península de South Arm"]]},{"s":"nueva-zelanda","n":"Nueva Zelanda","p":[["mount-john","Observatorio del monte John"],["tekapo-church","Iglesia del Buen Pastor (Tekapo)"],["observation-rock","Observation Rock (isla Stewart)"]]},{"s":"ushuaia","n":"Ushuaia","p":[["ensenada","Bahía Ensenada"],["playa-larga","Playa Larga"],["martial","Base del Glaciar Martial"]]}],"ok":"¡Gracias! Lo revisaremos pronto.","err":"No se ha podido enviar. Inténtalo más tarde.","limit":"Has enviado varias sugerencias hoy. Vuelve mañana."}</script></dialog>
-<script defer src="/theme.js?v=mxqpfha7"></script>
+<script defer src="/theme.js?v=mxqpi63p"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8bde5e8ec6a54d0b845d0b23dfe1173f"}'></script>
 <script defer src="/vendor/leaflet.js"></script>
 <script defer src="/vendor/maplibre-gl.js"></script>
 <script defer src="/vendor/leaflet-maplibre-gl.js"></script>
-<script defer src="/model.js?v=mxqpfha7"></script>
+<script defer src="/model.js?v=mxqpi63p"></script>
 
-<script defer src="/app.js?v=mxqpfha7"></script>
-<script defer src="/home.js?v=mxqpfha7"></script>
+<script defer src="/app.js?v=mxqpi63p"></script>
+<script defer src="/home.js?v=mxqpi63p"></script>
 </body>
 </html>
