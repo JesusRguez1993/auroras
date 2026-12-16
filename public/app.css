@@ -199,3 +199,4 @@ html[data-theme=revista] .fl select,html[data-theme=revista] .fl textarea,html[d
 .small{font-size:12px}#sugMsg{min-height:1.3em;margin:6px 0;font-weight:600}
 dialog#sug .row{display:flex;gap:8px;flex-wrap:wrap}
 .fl select,.fl textarea,.fl input{align-self:stretch;box-sizing:border-box}
+footer.sitef{text-align:center;font-size:.85rem;color:var(--mute);padding:18px 12px 28px}footer.sitef a{color:inherit}

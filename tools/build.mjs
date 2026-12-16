@@ -28,6 +28,7 @@ const dTips = (l, d) => d.t ? d.t[l][3] : (DEST_X[l] ? DEST_X[l][d.slug][3] : d.
 const sName = (l, s) => { if (s.t) return s.t[l][0]; const x = SPOT_X[s.id] || {}; return l === 'es' ? s.name : l === 'en' ? x.en || s.name : (x[l] && x[l][0]) || x.en || s.name; };
 const sDesc = (l, s) => (s.t ? s.t[l][1] : l === 'es' || l === 'en' ? s[l] : SPOT_X[s.id][l][1]);
 
+const CONTACT = { es: 'Contacto', en: 'Contact', fr: 'Contact', it: 'Contatti', de: 'Kontakt', zh: '联系我们' };
 const UI = {
   es: {
     brand: 'NowAurora', other: 'English', placeholder: 'Enlace de Google Maps, coordenadas (68.35, 18.83) o nombre de lugar',
@@ -259,6 +260,7 @@ ${app ? '<p id="st"></p>' : ''}
 <p><a href="${url.privacy(l)}">${t.privacy}</a></p>
 </details>
 </main>
+<footer class="sitef"><a href="${url.privacy(l)}">${t.privacy}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 ${CONF.cfBeacon ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(CONF.cfBeacon)}"}'></script>` : ''}
