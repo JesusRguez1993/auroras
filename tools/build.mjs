@@ -105,7 +105,7 @@ const ICON = {
   share: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
   bell: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>',
 };
-function appMarkup(l, mid = '') {
+function appMarkup(l) {
   const t = UI[l], u = UI2[l];
   return `<div class="card search">
 <form id="f">
@@ -136,7 +136,6 @@ function appMarkup(l, mid = '') {
 <div class="legend"><span id="lg0">0 %</span><span id="heatSt">${t.heatLbl}</span><span id="lg1">60 %+</span></div>
 </div>
 </div>
-${mid}
 <div class="card">
 <h2>${t.h36}</h2>
 <div id="selLbl"></div>
@@ -158,16 +157,6 @@ function spotsMarkup(l, d) {
 <p class="mute">${t.spotsIntro}</p>
 <ol class="spots">${SPOTS[d.slug].map(s => `<li data-id="${s.id}"><div><b>${esc(sName(l, s))}</b><p>${esc(sDesc(l, s))}</p><a href="${s.url ? esc(s.url) : `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.q)}`}" target="_blank" rel="noopener">${t.maps}</a></div><div class="vote"><button type="button" data-v="1" aria-label="${t.up}">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="${t.down}">👎 <span>0</span></button></div></li>`).join('')}</ol>
 <p class="mute">${t.spotsNote}</p><p><button type="button" class="alt" data-sug data-dest="${d.slug}">${esc(SUG[l].spots)}</button></p></div>`;
-}
-// portada: pestañas de países arriba y, más abajo, la lista de destinos del país elegido
-const OTHER = { es: 'Más destinos', en: 'More destinations', fr: 'Autres destinations', it: 'Altre destinazioni', de: 'Weitere Reiseziele', zh: '更多目的地' };
-const homeGroups = () => [...CTRY.map(c => ({ id: c.id, c, ds: c.dests.map(sl => DESTINATIONS.find(d => d.slug === sl)) })), { id: 'more', ds: DESTINATIONS.filter(d => !CTRY.some(c => c.dests.includes(d.slug))) }];
-function homeTabs(l) {
-  return `<nav class="ctabs" aria-label="${esc(UI2[l].dests)}">${homeGroups().map((g, i) => `<a href="#c-${g.id}" data-tab="${g.id}"${i === 0 ? ' aria-current="true"' : ''}>${esc(g.c ? g.c.t[l][0] : OTHER[l])}</a>`).join('')}</nav>`;
-}
-function homeCities(l) {
-  const chev = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
-  return `<div class="card prose" id="destinos">${homeGroups().map(g => `<section class="cpanel" id="c-${g.id}" data-panel="${g.id}"><h2>${esc(g.c ? CTRY_UI[l].tableH(g.c.t[l][0]) : OTHER[l])}</h2><ul class="clist">${g.ds.map(d => `<li><a href="${url.dest(l, d)}"><b>${esc(dName(l, d))}</b>${g.c ? '' : ` <small>${esc(dCountry(l, d))}</small>`}<span class="pp" data-pp="${d.slug}"></span>${chev}</a></li>`).join('')}</ul>${g.c ? `<p class="cmore"><a href="${cPath(l, g.c)}">${esc(CTRY_UI[l].h1(g.c.t[l][0]))} ›</a></p>` : ''}</section>`).join('')}</div>`;
 }
 function destLinks(l, current) {
   const li = list => `<ul class="dest">${list.filter(d => d !== current).map(d => `<li><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
@@ -218,7 +207,7 @@ function sugDialog(l) {
 </form><script type="application/json" id="sugData">${JSON.stringify({ d: data, ok: S.ok, err: S.err, limit: S.limit }).replace(/</g, '\\u003c')}</script></dialog>`;
 }
 
-function page({ l, path: p, alts, title, desc, h1, lead, body, pre = '', mid = '', data = {}, app = true, jsonld, og, crumbs, home = false }) {
+function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs }) {
   const t = UI[l], u = UI2[l];
   const ogImg = og && fs.existsSync(path.join(OUT, 'og', og + '.jpg')) ? `/og/${og}.jpg` : '/icon-512.png';
   if (og) OG.push({ key: og, kicker: t.brand, title: h1 });
@@ -268,8 +257,7 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 ${crumbs ? `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map(([n, h]) => h ? `<a href="${h}">${esc(n)}</a>` : esc(n)).join(' › ')}</nav>` : ''}
 <h1>${esc(h1)}</h1>
 ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
-${pre}
-${app ? appMarkup(l, mid) : ''}
+${app ? appMarkup(l) : ''}
 ${body}
 <details class="card fold" id="src"><summary>${esc(u.srcH)}</summary>
 ${app ? '<p id="st"></p>' : ''}
@@ -281,7 +269,6 @@ ${app ? '<p id="st"></p>' : ''}
 <footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
-${home ? `<script defer src="/home.js?v=${V}"></script>` : ''}
 ${CONF.cfBeacon ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(CONF.cfBeacon)}"}'></script>` : ''}
 ${app ? `<script defer src="/vendor/leaflet.js"></script>
 <script defer src="/vendor/maplibre-gl.js"></script>
@@ -315,8 +302,8 @@ for (const l of LANGS) {
   const G = GUIDE_INDEX[l];
   const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${GUIDES.map(g => `<li><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a><span>${esc(g[l].desc.split('.')[0])}.</span></li>`).join('')}</ul></div>` : '';
   write(url.home(l), page({
-    l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l, home: true, pre: homeTabs(l), mid: homeCities(l),
-    body: `<div class="card prose"><h2>${esc(KP[l].h1)}</h2><p>${esc(KP[l].desc)}</p><p><a class="cta" href="${KP[l].path}">${esc(KP[l].nav)}</a></p></div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li></ul></div>` : ''}${guidesCard}${faq}`,
+    l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l,
+    body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div><div class="card prose"><h2>${esc(KP[l].h1)}</h2><p>${esc(KP[l].desc)}</p><p><a class="cta" href="${KP[l].path}">${esc(KP[l].nav)}</a></p></div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li></ul></div>` : ''}${guidesCard}${faq}`,
     jsonld: [
       { '@type': 'WebSite', name: t.brand, url: SITE + url.home(l), inLanguage: l, publisher: { '@id': SITE + '/#org' } },
       { '@type': 'Organization', '@id': SITE + '/#org', name: t.brand, url: SITE + '/', logo: SITE + '/icon-512.png', email: CONF.contact, founder: { '@type': 'Person', name: CONF.owner } },
@@ -331,13 +318,13 @@ for (const l of LANGS) {
     const body = `<div class="card prose"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 ${DD.table}</div>
+${spotsMarkup(l, d)}
 ${faqHtml(l, DD.faq)}
 ${guidesMini(l)}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
     const alts = allAlts(x => url.dest(x, d));
     write(url.dest(l, d), page({
       l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', body, og: d.slug + '-' + l,
-      pre: `<p class="pp dnow" data-pp="${d.slug}"></p>${spotsMarkup(l, d)}`,
       crumbs: [[UI2[l].home, url.home(l)], ...(cOf(d) ? [[cOf(d).t[l][0], cPath(l, cOf(d))]] : []), [n]],
       data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug },
       jsonld: [
