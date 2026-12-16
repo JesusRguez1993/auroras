@@ -48,9 +48,13 @@ export class Inbox extends DurableObject {
     const n = [...this.sql.exec('SELECT COUNT(*) AS n FROM errs WHERE ts > ?', Date.now() - 36e5)][0].n;
     if (n < 300) this.sql.exec('INSERT INTO errs (ts, path, msg) VALUES (?,?,?)', Date.now(), path, String(msg).slice(0, 300));
   }
+  // ---------- estadísticas de tráfico (las manda GitHub dos veces al día) ----------
+  setDash(txt) { this.sql.exec('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', 'dash', txt); return { ok: true }; }
   // ---------- panel ----------
   data() {
+    const dash = [...this.sql.exec("SELECT v FROM kv WHERE k = 'dash'")][0];
     return {
+      dash: dash ? JSON.parse(dash.v) : null,
       sugg: [...this.sql.exec('SELECT * FROM sugg ORDER BY done ASC, ts DESC LIMIT 300')].map(r => ({ ...r, who: undefined })),
       health: [...this.sql.exec('SELECT ts, src, ok, ms, err FROM health WHERE ts > ? ORDER BY ts DESC', Date.now() - 2 * DAY)],
       errs: [...this.sql.exec('SELECT ts, path, msg FROM errs ORDER BY ts DESC LIMIT 100')],
