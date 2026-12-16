@@ -4,6 +4,8 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   // dominio propio (comprado en Cloudflare). workers.dev sigue activo hasta comprobar que el dominio va bien.
+  "workers_dev": true,
+  "preview_urls": false,
   "routes": [{ "pattern": "nowaurora.com", "custom_domain": true }],
   "assets": {
     "directory": "./public",
