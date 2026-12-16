@@ -1,0 +1,90 @@
+// Buzón de sugerencias, panel privado (/admin/) y comprobación del estado de las fuentes.
+import { json, bad } from './data.js';
+import { DESTINATIONS, SPOTS } from '../tools/destinations.mjs';
+
+const inbox = env => env.INBOX.get(env.INBOX.idFromName('global'));
+const alerts = env => env.ALERTS.get(env.ALERTS.idFromName('global'));
+const LANGS = ['es', 'en', 'fr', 'it', 'de', 'zh'];
+const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+
+async function whoId(req) {
+  const ip = req.headers.get('cf-connecting-ip') || 'local';
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('auroras-buzon|' + ip));
+  return [...new Uint8Array(buf)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// POST /api/suggest {kind:'spot'|'comment'|'idea', dest?, spot?, place?, url?, text, lang, web (trampa para bots)}
+export async function suggestRoute(req, env) {
+  if (req.method !== 'POST') return json({ error: 'método no permitido' }, 405);
+  let b;
+  try { b = await req.json(); } catch (e) { throw bad('cuerpo no válido'); }
+  if (b.web) return json({ ok: true }); // campo oculto: solo lo rellenan los bots
+  const kind = ['spot', 'comment', 'idea'].includes(b.kind) ? b.kind : 'idea';
+  const dest = DESTINATIONS.some(d => d.slug === b.dest) ? b.dest : null;
+  const spot = dest && SPOTS[dest].some(s => s.id === b.spot) ? b.spot : null;
+  const text = clean(b.text, 1000);
+  if (text.length < 3) throw bad('texto demasiado corto');
+  let url = clean(b.url, 300);
+  if (url && !/^https:\/\//.test(url)) url = '';
+  const r = await inbox(env).suggest({ kind, dest, spot, place: clean(b.place, 120) || null, url: url || null, text, lang: LANGS.includes(b.lang) ? b.lang : null, who: await whoId(req) });
+  return r.ok ? json(r) : json(r, 429);
+}
+
+// /api/admin/* : necesita la cabecera x-admin-key igual al secreto ADMIN_KEY
+export async function adminRoute(req, env, path) {
+  if (!env.ADMIN_KEY) return json({ error: 'falta configurar ADMIN_KEY' }, 503);
+  const key = req.headers.get('x-admin-key') || '';
+  const a = new TextEncoder().encode(key), k = new TextEncoder().encode(env.ADMIN_KEY);
+  let diff = a.length ^ k.length;
+  for (let i = 0; i < k.length; i++) diff |= (a[i] || 0) ^ k[i];
+  if (diff) { await new Promise(r => setTimeout(r, 400)); return json({ error: 'clave incorrecta' }, 401); }
+  if (path === '/api/admin/data' && req.method === 'GET') {
+    const votes = await Promise.all(DESTINATIONS.map(d => Promise.resolve().then(() => env.VOTES.get(env.VOTES.idFromName(d.slug)).total()).catch(() => 0)));
+    return json({ ...(await inbox(env).data()), stats: { ...(await alerts(env).stats()), votes: votes.reduce((x, y) => x + y, 0) } });
+  }
+  if (req.method !== 'POST') return json({ error: 'método no permitido' }, 405);
+  let b = {};
+  try { b = await req.json(); } catch (e) {}
+  if (path === '/api/admin/done') return json(await inbox(env).setDone(+b.id, !!b.done));
+  if (path === '/api/admin/remove') return json(await inbox(env).remove(+b.id));
+  if (path === '/api/admin/notify-me') {
+    const s = b.sub || {}, k2 = s.keys || {};
+    if (!/^https:\/\//.test(s.endpoint || '') || !k2.p256dh || !k2.auth) throw bad('suscripción no válida');
+    return json(await alerts(env).setAdmin({ endpoint: s.endpoint, p256dh: k2.p256dh, auth: k2.auth }));
+  }
+  if (path === '/api/admin/test') return json(await alerts(env).adminNotify({ title: '✅ Prueba del panel', body: 'Los avisos de fallos llegan a este móvil.', url: '/admin/', tag: 'admin-test' }));
+  if (path === '/api/admin/check') return json({ results: await healthCheck(env) });
+  return json({ error: 'no existe' }, 404);
+}
+
+// ---------- comprobación de fuentes (cada 30 min, con el cron) ----------
+const UA = 'auroras-app/1.0 (+https://github.com/JesusRguez1993/auroras)';
+const CHECKS = () => [
+  ['NOAA', 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json'],
+  ['GFZ Hp30', 'https://kp.gfz-potsdam.de/app/json/?start=' + new Date(Date.now() - 36e5 * 3).toISOString().slice(0, 19) + 'Z&end=' + new Date().toISOString().slice(0, 19) + 'Z&index=Hp30'],
+  ['MET Norway', 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=66.50&lon=25.73'],
+  ['FMI', 'https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::forecast::meps::surface::point::simple&latlon=66.5,25.73&parameters=TotalCloudCover&timestep=60'],
+  ['OpenFreeMap', 'https://tiles.openfreemap.org/styles/dark'],
+];
+async function probe([src, u]) {
+  const t = Date.now();
+  try {
+    const r = await fetch(u, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10000) });
+    await r.arrayBuffer();
+    return { src, ok: r.ok, ms: Date.now() - t, err: r.ok ? null : 'HTTP ' + r.status + (r.status === 429 ? ' (demasiadas peticiones)' : '') };
+  } catch (e) { return { src, ok: false, ms: Date.now() - t, err: String(e.name === 'TimeoutError' ? 'no responde (10 s)' : e.message || e).slice(0, 200) }; }
+}
+export async function healthCheck(env) {
+  const results = await Promise.all(CHECKS().map(probe));
+  const warn = await inbox(env).health(results);
+  if (warn.length) await alerts(env).adminNotify({ title: '⚠️ Fallo en ' + warn.map(w => w.src).join(', '), body: warn.map(w => w.src + ': ' + w.err).join(' · ') + '. Lleva al menos 1 hora fallando.', url: '/admin/', tag: 'admin-health' });
+  return results;
+}
+// guarda errores 5xx de la API (como mucho 1 por ruta y minuto en cada instancia)
+const lastErr = new Map();
+export function logApiError(env, ctx, path, msg) {
+  const now = Date.now();
+  if (now - (lastErr.get(path) || 0) < 6e4) return;
+  lastErr.set(path, now);
+  ctx.waitUntil(inbox(env).logError(path, msg).catch(() => {}));
+}

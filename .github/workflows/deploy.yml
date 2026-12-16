@@ -19,7 +19,9 @@ jobs:
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ADMIN: ${{ secrets.ADMIN_KEY }}
         run: |
+          if [ -n "$ADMIN" ]; then echo "admin=true" >> "$GITHUB_OUTPUT"; fi
           if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
             echo "::notice::Faltan CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID en los secretos del repositorio; no se publica."
             echo "ok=false" >> "$GITHUB_OUTPUT"
@@ -34,3 +36,10 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.173.1"
           command: deploy
+      - name: Guardar la clave del panel privado (ADMIN_KEY)
+        if: steps.check.outputs.ok == 'true' && steps.check.outputs.admin == 'true'
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: printf '%s' "$ADMIN_KEY" | npx --yes wrangler@4.173.1 secret put ADMIN_KEY

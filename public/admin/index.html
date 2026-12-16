@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel · Auroras</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/app.css">
+<style>
+.dots{display:flex;gap:2px;flex-wrap:wrap}.dots i{width:9px;height:16px;border-radius:2px;background:var(--acc)}.dots i.ko{background:var(--pink)}
+.sg{border-top:1px solid var(--line);padding:12px 0}.sg.done{opacity:.5}.sg b{font-family:var(--head)}.sg p{margin:6px 0;white-space:pre-wrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin-right:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+</style>
+</head>
+<body>
+<header class="site"><span class="brand"><i></i>Panel privado</span><a href="/">Ir a la web</a></header>
+<main>
+<div class="card" id="login"><h2>Clave del panel</h2><form id="lf"><input id="key" type="password" autocomplete="current-password" placeholder="ADMIN_KEY"><button>Entrar</button></form><p id="lm" class="mute"></p></div>
+<div id="app" hidden>
+<div class="card"><h2>Resumen</h2><div class="kpi" id="kpi"></div>
+<p class="mute">Las visitas están en Cloudflare → Web Analytics. Los registros detallados de errores, en Cloudflare → Workers &amp; Pages → auroras → Observability.</p></div>
+<div class="card"><h2>Estado de las fuentes (últimas 48 h, cada 30 min)</h2><div id="health"></div>
+<div class="row" style="margin-top:12px"><button type="button" id="check" class="alt">Comprobar ahora</button><button type="button" id="notify" class="alt">Recibir avisos de fallos en este móvil</button><button type="button" id="test" class="alt">Enviar aviso de prueba</button></div><p id="hm" class="mute"></p></div>
+<div class="card"><h2>Buzón de sugerencias</h2><div id="sugg"></div></div>
+<div class="card"><h2>Errores recientes de la web</h2><div id="errs"></div></div>
+</div>
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = t => new Date(t).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+let KEY = localStorage.getItem('aur-admin') || '';
+const api = async (p, body) => {
+  const r = await fetch('/api/admin/' + p, { method: body ? 'POST' : 'GET', headers: { 'x-admin-key': KEY, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+  return j;
+};
+const KIND = { spot: 'Nuevo sitio', comment: 'Comentario', idea: 'Idea' };
+async function load() {
+  const j = await api('data');
+  $('login').hidden = true; $('app').hidden = false;
+  const s = j.stats, pend = j.sugg.filter(x => !x.done).length, e24 = Object.values(j.errCount).reduce((a, b) => a + b, 0);
+  $('kpi').innerHTML = [[pend, 'sugerencias pendientes'], [s.alerts, 'avisos activos'], [s.devices, 'móviles con avisos'], [s.sent24h, 'avisos enviados (24 h)'], [s.votes, 'votos de spots'], [e24, 'errores (24 h)']]
+    .map(([v, n]) => `<div class="k"><b>${v}</b><span>${n}</span></div>`).join('');
+  const by = {};
+  for (const h of [...j.health].reverse()) (by[h.src] = by[h.src] || []).push(h);
+  $('health').innerHTML = Object.entries(by).map(([src, a]) => { const last = a[a.length - 1];
+    return `<div style="margin:10px 0"><b>${esc(src)}</b> <span class="${last.ok ? 'ok' : 'ko'}">${last.ok ? '✓ funciona' : '✗ ' + esc(last.err)}</span> <span class="mute">· ${last.ms} ms · ${fmt(last.ts)}</span><div class="dots">${a.map(h => `<i class="${h.ok ? '' : 'ko'}" title="${esc(fmt(h.ts) + (h.err ? ' · ' + h.err : ''))}"></i>`).join('')}</div></div>`; }).join('') || '<p class="mute">Aún no hay comprobaciones (se hacen cada 30 min).</p>';
+  $('sugg').innerHTML = j.sugg.map(x => `<div class="sg${x.done ? ' done' : ''}"><span class="tag">${KIND[x.kind] || x.kind}</span>${x.dest ? `<span class="tag">${esc(x.dest)}${x.spot ? ' · ' + esc(x.spot) : ''}</span>` : ''}<span class="mute">${fmt(x.ts)} · ${esc(x.lang || '')}</span>
+    ${x.place ? `<div><b>${esc(x.place)}</b></div>` : ''}${x.url ? `<div><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.url)}</a></div>` : ''}<p>${esc(x.text)}</p>
+    <div class="row"><button type="button" class="alt" data-done="${x.id}" data-v="${x.done ? 0 : 1}">${x.done ? 'Marcar pendiente' : 'Marcar revisada'}</button><button type="button" class="alt" data-del="${x.id}">Borrar</button></div></div>`).join('') || '<p class="mute">No hay sugerencias todavía.</p>';
+  $('errs').innerHTML = j.errs.length ? `<table><tr><th>Cuándo</th><th>Ruta</th><th>Error</th></tr>${j.errs.slice(0, 50).map(e => `<tr><td>${fmt(e.ts)}</td><td>${esc(e.path)}</td><td>${esc(e.msg)}</td></tr>`).join('')}</table>` : '<p class="mute">Sin errores en los últimos 7 días.</p>';
+}
+$('lf').addEventListener('submit', async e => { e.preventDefault(); KEY = $('key').value.trim(); try { await load(); localStorage.setItem('aur-admin', KEY); } catch (err) { $('lm').textContent = err.message; } });
+$('sugg').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.done) await api('done', { id: +b.dataset.done, done: b.dataset.v === '1' });
+  if (b.dataset.del && confirm('¿Borrar esta sugerencia?')) await api('remove', { id: +b.dataset.del });
+  load(); });
+$('check').onclick = async () => { $('hm').textContent = 'Comprobando…'; try { const r = await api('check', {}); $('hm').textContent = r.results.map(x => x.src + (x.ok ? ' ✓' : ' ✗ ' + x.err)).join(' · '); load(); } catch (e) { $('hm').textContent = e.message; } };
+$('notify').onclick = async () => { try {
+  if (await Notification.requestPermission() !== 'granted') throw new Error('Sin permiso de notificaciones');
+  const reg = await navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready);
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) { const { key } = await fetch('/api/push/key').then(r => r.json()); const k = key.replace(/-/g, '+').replace(/_/g, '/'); sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(k + '='.repeat((4 - k.length % 4) % 4)), c => c.charCodeAt(0)) }); }
+  await api('notify-me', { sub: sub.toJSON() }); $('hm').textContent = 'Listo: este móvil recibirá los avisos de fallos.';
+} catch (e) { $('hm').textContent = e.message; } };
+$('test').onclick = async () => { try { const r = await api('test', {}); $('hm').textContent = 'Enviado a ' + r.sent + ' dispositivo(s).'; } catch (e) { $('hm').textContent = e.message; } };
+if (KEY) load().catch(() => { $('lm').textContent = 'Vuelve a escribir la clave.'; });
+})();
+</script>
+</body>
+</html>

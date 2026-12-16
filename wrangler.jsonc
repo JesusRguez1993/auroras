@@ -12,12 +12,14 @@
   "durable_objects": {
     "bindings": [
       { "name": "VOTES", "class_name": "Votes" },
-      { "name": "ALERTS", "class_name": "Alerts" }
+      { "name": "ALERTS", "class_name": "Alerts" },
+      { "name": "INBOX", "class_name": "Inbox" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Votes"] },
-    { "tag": "v2", "new_sqlite_classes": ["Alerts"] }
+    { "tag": "v2", "new_sqlite_classes": ["Alerts"] },
+    { "tag": "v3", "new_sqlite_classes": ["Inbox"] }
   ],
   // avisos de auroras: se revisan cada 30 minutos
   "triggers": { "crons": ["*/30 * * * *"] },

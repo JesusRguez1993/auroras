@@ -14,6 +14,7 @@ export class Votes extends DurableObject {
     for (const r of this.sql.exec('SELECT spot, val FROM v WHERE voter = ?', voter)) mine[r.spot] = r.val;
     return { counts, mine };
   }
+  total() { return [...this.sql.exec('SELECT COUNT(*) AS n FROM v')][0].n; }
   vote(spot, voter, val) {
     if (val === 0) this.sql.exec('DELETE FROM v WHERE spot = ? AND voter = ?', spot, voter);
     else this.sql.exec('INSERT OR REPLACE INTO v (spot, voter, val, ts) VALUES (?, ?, ?, ?)', spot, voter, val, Date.now());

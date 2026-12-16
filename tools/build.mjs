@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { DESTINATIONS, SPOTS } from './destinations.mjs';
 import { LANG_META, UI_X, HOME_X, PRIV_X, DEST_X, SPOT_X } from './i18n.mjs';
-import { UI2, PRIV_PUSH } from './ui2.mjs';
+import { UI2, PRIV_PUSH, SUG, PRIV_SUG } from './ui2.mjs';
 import { GUIDES, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import '../public/model.js';
@@ -146,7 +146,7 @@ function spotsMarkup(l, d) {
   return `<div class="card prose" id="spots" data-d="${d.slug}"><h2>${t.spotsH(n)}</h2>
 <p class="mute">${t.spotsIntro}</p>
 <ol class="spots">${SPOTS[d.slug].map(s => `<li data-id="${s.id}"><div><b>${esc(sName(l, s))}</b><p>${esc(sDesc(l, s))}</p><a href="${s.url ? esc(s.url) : `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.q)}`}" target="_blank" rel="noopener">${t.maps}</a></div><div class="vote"><button type="button" data-v="1" aria-label="${t.up}">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="${t.down}">👎 <span>0</span></button></div></li>`).join('')}</ol>
-<p class="mute">${t.spotsNote}</p></div>`;
+<p class="mute">${t.spotsNote}</p><p><button type="button" class="alt" data-sug data-dest="${d.slug}">${esc(SUG[l].spots)}</button></p></div>`;
 }
 function destLinks(l, current) {
   return `<ul class="dest">${DESTINATIONS.filter(d => d !== current).map(d => `<li><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
@@ -179,6 +179,22 @@ function destData(l, d) {
 const faqHtml = (l, faq, id) => `<div class="card prose"${id ? ` id="${id}"` : ''}><h2>${UI[l].faqH}</h2>${faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
 const faqLD = faq => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 const guidesMini = l => GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].guidesH)}</h2><ul class="guides">${GUIDES.map(g => `<li><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${COUNTRY[l] ? `<li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].short)}</a></li>` : ''}</ul></div>` : '';
+
+function sugDialog(l) {
+  const S = SUG[l], data = DESTINATIONS.map(d => ({ s: d.slug, n: dName(l, d), p: SPOTS[d.slug].map(x => [x.id, sName(l, x)]) }));
+  return `<dialog id="sug" aria-labelledby="sugT"><form method="dialog" id="sugF">
+<h2 id="sugT">${esc(S.title)}</h2><p class="mute">${esc(S.intro)}</p>
+<div class="seg3" role="radiogroup">${S.kinds.map((k, i) => `<label><input type="radio" name="kind" value="${['spot', 'comment', 'idea'][i]}"${i === 0 ? ' checked' : ''}><span>${esc(k)}</span></label>`).join('')}</div>
+<label class="fl">${esc(S.dest)}<select name="dest"><option value="">${S.any}</option>${data.map(d => `<option value="${d.s}">${esc(d.n)}</option>`).join('')}</select></label>
+<label class="fl" data-for="comment">${esc(S.spot)}<select name="spot"></select></label>
+<label class="fl" data-for="spot">${esc(S.place)}<input name="place" maxlength="120"></label>
+<label class="fl" data-for="spot">${esc(S.url)}<input name="url" type="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"></label>
+<label class="fl">${esc(S.text)}<textarea name="text" rows="4" maxlength="1000" required></textarea></label>
+<input name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+<p class="mute small">${esc(S.note)}</p><p id="sugMsg" role="status"></p>
+<div class="row"><button type="submit" value="send" id="sugSend">${esc(S.send)}</button><button type="button" class="alt" id="sugClose">${esc(S.close)}</button></div>
+</form><script type="application/json" id="sugData">${JSON.stringify({ d: data, ok: S.ok, err: S.err, limit: S.limit }).replace(/</g, '\\u003c')}</script></dialog>`;
+}
 
 function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs }) {
   const t = UI[l], u = UI2[l];
@@ -223,6 +239,7 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 <div class="langs">${LANGS.map(x => `<a href="${alts[x] || url.home(x)}" hreflang="${x}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${LANG_META[x].label}</a>`).join('')}</div>
 <div class="mh">${esc(u.go)}</div>
 <nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a></nav>
+<button type="button" class="alt wide" data-sug>${esc(SUG[l].btn)}</button>
 <button type="button" class="alt wide" id="install" hidden>${esc(u.install)}</button>
 </div></details></header>
 <main>
@@ -238,6 +255,7 @@ ${app ? '<p id="st"></p>' : ''}
 <p><a href="${url.privacy(l)}">${t.privacy}</a></p>
 </details>
 </main>
+${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 ${CONF.cfBeacon ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(CONF.cfBeacon)}"}'></script>` : ''}
 ${app ? `<script defer src="/vendor/leaflet.js"></script>
@@ -295,7 +313,7 @@ ${guidesMini(l)}
     write(url.dest(l, d), page({
       l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', body, og: d.slug + '-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [n]],
-      data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}` },
+      data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug },
       jsonld: [
         { '@type': 'WebPage', name: title, url: SITE + url.dest(l, d), inLanguage: l, about: { '@type': 'Place', name: n, address: { '@type': 'PostalAddress', addressCountry: c }, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lon } } },
         { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: n, item: SITE + url.dest(l, d) }] },
@@ -353,7 +371,7 @@ ${guidesMini(l)}
     pages.push([C.path, ca]);
   }
   // privacidad
-  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), PRIV_PUSH[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
+  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), PRIV_PUSH[l], PRIV_SUG[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
 }
 
 // sitemap y robots
@@ -366,6 +384,6 @@ write('/404.html', page({ l: 'es', path: '/404.html', alts: { es: '/', en: '/en/
   body: `<div class="card prose"><p><a class="cta" href="/">Ir a la previsión</a> &nbsp; <a href="/en/">English</a></p>${destLinks('es')}</div>` }).replace('index,follow', 'noindex'));
 fs.writeFileSync(path.join(OUT, '_headers'), `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/*\n  Cache-Control: public, max-age=2592000\n/og/*\n  Cache-Control: public, max-age=604800\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`);
 if (CONF.adsensePub) fs.writeFileSync(path.join(OUT, 'ads.txt'), `google.com, ${CONF.adsensePub}, DIRECT, f08c47fec0942fa0\n`);
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(path.dirname(OUT), 'tools', 'og-list.json'), JSON.stringify(OG));
 console.log(`${pages.length} páginas generadas para ${SITE}`);

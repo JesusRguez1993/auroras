@@ -30,7 +30,8 @@ export class Alerts extends DurableObject {
       CREATE TABLE IF NOT EXISTS subs (id TEXT PRIMARY KEY, endpoint TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL,
         lat REAL NOT NULL, lon REAL NOT NULL, name TEXT NOT NULL, lang TEXT NOT NULL, thr INTEGER NOT NULL, url TEXT NOT NULL,
         tz TEXT NOT NULL, last INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
-      CREATE INDEX IF NOT EXISTS subs_ep ON subs(endpoint);`);
+      CREATE INDEX IF NOT EXISTS subs_ep ON subs(endpoint);
+      CREATE TABLE IF NOT EXISTS admins (endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL);`);
   }
   kget(k) { const r = [...this.sql.exec('SELECT v FROM kv WHERE k = ?', k)][0]; return r ? JSON.parse(r.v) : null; }
   kset(k, v) { this.sql.exec('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', k, JSON.stringify(v)); }
@@ -58,6 +59,23 @@ export class Alerts extends DurableObject {
   }
   places(endpoint) {
     return [...this.sql.exec('SELECT lat, lon, name, thr FROM subs WHERE endpoint = ?', endpoint)];
+  }
+
+  // ---------- avisos para el administrador (fallos de fuentes) ----------
+  setAdmin(sub) { this.sql.exec('INSERT OR REPLACE INTO admins (endpoint, p256dh, auth) VALUES (?,?,?)', sub.endpoint, sub.p256dh, sub.auth); return { ok: true }; }
+  async adminNotify(payload) {
+    let n = 0;
+    for (const a of [...this.sql.exec('SELECT * FROM admins')]) {
+      let st = 0;
+      try { st = await sendPush({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, payload, await this.keys(), SUBJECT, 12 * 3600); } catch (e) {}
+      if (st === 404 || st === 410) this.sql.exec('DELETE FROM admins WHERE endpoint = ?', a.endpoint); else if (st >= 200 && st < 300) n++;
+    }
+    return { sent: n };
+  }
+  stats() {
+    const q = sql => [...this.sql.exec(sql)][0].n;
+    return { alerts: q('SELECT COUNT(*) AS n FROM subs'), devices: q('SELECT COUNT(DISTINCT endpoint) AS n FROM subs'), admins: q('SELECT COUNT(*) AS n FROM admins'),
+      sent24h: q(`SELECT COUNT(*) AS n FROM subs WHERE last > ${Date.now() - 864e5}`) };
   }
 
   // Lo llama el cron. Empieza una ronda nueva si no hay otra en marcha.

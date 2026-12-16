@@ -8,11 +8,13 @@
 //   /api/summary          % ahora y mejor hora de esta noche en cada destino · caché 15 min
 //   /api/votes?d          votos de los spots de un destino · POST /api/vote {d, spot, v: 1|-1|0}
 
-import { SPOTS } from '../tools/destinations.mjs';
+import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
 import { STEPS, TN, bad, num, json, cached, space, point, tile, geocode, summary } from './data.js';
 import { pushRoute } from './alerts.js';
+import { suggestRoute, adminRoute, healthCheck, logApiError } from './admin.js';
 export { Votes } from './votes.js';
 export { Alerts } from './alerts.js';
+export { Inbox } from './inbox.js';
 
 export default {
   async fetch(req, env, ctx) {
@@ -20,6 +22,10 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (url.pathname === '/api/vote' && req.method === 'POST') {
       try { return json(await vote(req, env)); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
+    }
+    if (url.pathname === '/api/suggest' || url.pathname.startsWith('/api/admin/')) {
+      try { return await (url.pathname === '/api/suggest' ? suggestRoute(req, env) : adminRoute(req, env, url.pathname)); }
+      catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
     if (url.pathname.startsWith('/api/push/')) {
       try { return await pushRoute(req, env, url.pathname); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
@@ -59,12 +65,15 @@ export default {
           return json({ error: 'no existe' }, 404);
       }
     } catch (e) {
-      return json({ error: String(e.message || e) }, e.status || 502);
+      const st = e.status || 502;
+      if (st >= 500) logApiError(env, ctx, url.pathname, e.message || e);
+      return json({ error: String(e.message || e) }, st);
     }
   },
   // cada 30 minutos: revisar los avisos
   async scheduled(event, env, ctx) {
     ctx.waitUntil(env.ALERTS.get(env.ALERTS.idFromName('global')).tick());
+    ctx.waitUntil(healthCheck(env));
   },
 };
 
