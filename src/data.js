@@ -22,18 +22,40 @@ export function json(d, status = 200, ttl = 0) {
     },
   });
 }
-// caché en dos niveles: memoria del propio Worker y caché de Cloudflare (solo con dominio propio)
-const mem = new Map();
+// caché en dos niveles: memoria del propio Worker y caché de Cloudflare (solo con dominio propio).
+// Si el dato ha caducado pero no hace mucho (hasta 3×ttl o 30 min más), se devuelve el viejo al momento y se renueva en segundo plano
+// (así nadie espera los ~5 s que tarda GFZ u otra fuente lenta).
+const mem = new Map(), busy = new Set();
 export async function getData(ctx, key, ttl, fn) {
-  const now = Date.now(), m = mem.get(key);
+  const now = Date.now(), m = mem.get(key), STALE = (ttl + Math.min(3 * ttl, 1800)) * 1000;
   if (m && now - m.ts < ttl * 1000) return m.d;
   const ck = new Request('https://cache.auroras' + key);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  if (cache) { const hit = await cache.match(ck); if (hit) { const d = await hit.json(); mem.set(key, { ts: now, d }); return d; } }
-  const d = await fn();
+  let stale = m && now - m.ts < STALE ? m : null;
+  if (cache && !stale) {
+    const hit = await cache.match(ck);
+    if (hit) {
+      const j = await hit.json(), e = j && j.__ts ? { ts: j.__ts, d: j.d } : { ts: now - ttl * 500, d: j };
+      mem.set(key, e);
+      if (now - e.ts < ttl * 1000) return e.d;
+      if (now - e.ts < STALE) stale = e;
+    }
+  }
+  const refresh = async () => {
+    const d = await fn(), ts = Date.now();
+    if (mem.size > 500) mem.clear();
+    mem.set(key, { ts, d });
+    if (cache) await cache.put(ck, new Response(JSON.stringify({ __ts: ts, d }), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${ttl + Math.min(3 * ttl, 1800)}` } }));
+    return d;
+  };
+  if (stale) {
+    if (!busy.has(key)) { busy.add(key); ctx.waitUntil(refresh().catch(() => {}).finally(() => busy.delete(key))); }
+    return stale.d;
+  }
+  const d = await fn(), ts = Date.now();
   if (mem.size > 500) mem.clear();
-  mem.set(key, { ts: now, d });
-  if (cache) ctx.waitUntil(cache.put(ck, new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${ttl}` } })));
+  mem.set(key, { ts, d });
+  if (cache) ctx.waitUntil(cache.put(ck, new Response(JSON.stringify({ __ts: ts, d }), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${ttl + Math.min(3 * ttl, 1800)}` } })));
   return d;
 }
 export async function cached(ctx, key, ttl, fn) { return json(await getData(ctx, key, ttl, fn), 200, ttl); }
