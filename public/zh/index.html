@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>今晚极光预报：实时概率与热力图</title>
 <meta name="description" content="计算任何地点看到北极光的概率：实时太阳活动（NOAA）、MET Norway 和 FMI 云量预报，以及未来 36 小时热力图。">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://auroras.jesus-rguez1993.workers.dev/zh/">
 <link rel="alternate" hreflang="es" href="https://auroras.jesus-rguez1993.workers.dev/">
 <link rel="alternate" hreflang="en" href="https://auroras.jesus-rguez1993.workers.dev/en/">
@@ -27,9 +28,10 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxq9atpj">
+<link rel="stylesheet" href="/app.css?v=mxqba8tg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"极光预报","url":"https://auroras.jesus-rguez1993.workers.dev/zh/","inLanguage":"zh"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"极光预报","url":"https://auroras.jesus-rguez1993.workers.dev/zh/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"zh","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"什么是 Kp 指数？","acceptedAnswer":{"@type":"Answer","text":"Kp 用 0 到 9 表示地球磁场受扰动的程度。数值越高，极光能到达的位置越靠南。在拉普兰、冰岛或挪威北部，Kp 2–3 就足够；在中欧则需要 Kp 7 或更高。"}},{"@type":"Question","name":"概率是怎么计算的？","acceptedAnswer":{"@type":"Answer","text":"我们将四个因素相乘：该地点可见的极光活动（NOAA 的 OVATION 模型和 Kp 预报）、天空的黑暗程度、根据云量预报得出的晴空比例，以及月光亮度。低云和中云会完全遮挡，薄的高云只部分遮挡。"}},{"@type":"Question","name":"什么季节和时间最好？","acceptedAnswer":{"@type":"Answer","text":"在北半球，从八月底到四月初，夜晚足够黑的时候。活动通常在当地时间 21:00 到 1:00 之间最强，但整晚任何时候都可能出现。"}},{"@type":"Question","name":"为什么活动很强却显示 0 %？","acceptedAnswer":{"@type":"Answer","text":"因为多云或天还没黑。看看热力图：有时开车 30–50 公里就能离开云层。"}},{"@type":"Question","name":"可以安装到手机上吗？","acceptedAnswer":{"@type":"Answer","text":"可以。在浏览器菜单中选择\"安装应用\"或\"添加到主屏幕\"，就能像应用一样打开。"}}]}</script>
@@ -98,13 +100,14 @@
 <p><a href="/zh/privacy/">隐私</a></p>
 </details>
 </main>
-<script src="/theme.js?v=mxq9atpj"></script>
-<script src="/vendor/leaflet.js"></script>
-<script src="/vendor/maplibre-gl.js"></script>
-<script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script src="/model.js?v=mxq9atpj"></script>
-<script src="/i18n.js?v=mxq9atpj"></script>
+<script defer src="/theme.js?v=mxqba8tg"></script>
 
-<script src="/app.js?v=mxq9atpj"></script>
+<script defer src="/vendor/leaflet.js"></script>
+<script defer src="/vendor/maplibre-gl.js"></script>
+<script defer src="/vendor/leaflet-maplibre-gl.js"></script>
+<script defer src="/model.js?v=mxqba8tg"></script>
+<script defer src="/i18n.js?v=mxqba8tg"></script>
+
+<script defer src="/app.js?v=mxqba8tg"></script>
 </body>
 </html>

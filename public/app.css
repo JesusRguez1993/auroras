@@ -178,3 +178,5 @@ details.qa>summary{cursor:pointer;list-style:none;display:flex;justify-content:s
 details.qa p{margin:0 0 12px;color:var(--mute)}
 #destinos,#faq{scroll-margin-top:16px}
 @media(max-width:520px){ul.dest{grid-template-columns:1fr 1fr;gap:8px}ul.dest li{padding:10px}ul.dest a{font-size:15px}.pp{font-size:12px;gap:4px}}
+table.dk{max-width:520px}table.dk td:last-child{position:relative;white-space:nowrap}
+.hbar{display:inline-block;vertical-align:middle;width:min(160px,30vw);height:8px;border-radius:4px;margin-right:10px;background:linear-gradient(90deg,var(--acc) var(--w),var(--track) var(--w))}

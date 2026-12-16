@@ -1,13 +1,17 @@
 // Genera las páginas estáticas de public/ (inicio, destinos, privacidad, sitemap) en español e inglés.
-// Uso:  node tools/build.mjs        (SITE_URL=https://midominio.com node tools/build.mjs al tener dominio)
+// Uso:  node tools/build.mjs   (el dominio, la analítica y AdSense se configuran en tools/site.json)
 import fs from 'fs';
 import path from 'path';
 import { DESTINATIONS, SPOTS } from './destinations.mjs';
 import { LANG_META, UI_X, HOME_X, PRIV_X, DEST_X, SPOT_X } from './i18n.mjs';
 import { UI2, PRIV_PUSH } from './ui2.mjs';
 import { GUIDES, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
+import { DEST_DATA, COUNTRY } from './seo-x.mjs';
+import '../public/model.js';
+const AM = globalThis.AuroraModel;
 
-const SITE = (process.env.SITE_URL || 'https://auroras.jesus-rguez1993.workers.dev').replace(/\/$/, '');
+const CONF = JSON.parse(fs.readFileSync(new URL('./site.json', import.meta.url), 'utf8'));
+const SITE = (process.env.SITE_URL || CONF.siteUrl).replace(/\/$/, '');
 const OUT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const V = Date.now().toString(36); // evita que el navegador use app.js/app.css viejos
@@ -148,6 +152,34 @@ function destLinks(l, current) {
   return `<ul class="dest">${DESTINATIONS.filter(d => d !== current).map(d => `<li><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
 }
 
+
+// ---------- datos propios de cada destino (se calculan al generar las páginas) ----------
+const MONTHS = [7, 8, 9, 10, 11, 0, 1, 2, 3]; // agosto → abril
+const AND = { es: ' y ', en: ' and ', fr: ' et ', it: ' e ', de: ' und ', zh: '和' };
+const mName = (l, m) => new Date(Date.UTC(2026, m, 15)).toLocaleDateString(LANG_META[l].loc.replace('_', '-'), { month: 'long', timeZone: 'UTC' });
+function darkHours(lat, lon, m) {
+  const t0 = Date.UTC(m >= 7 ? 2026 : 2027, m, 15, 12) - lon / 15 * 36e5; // mediodía local aproximado
+  let n = 0, up = false;
+  for (let k = 0; k < 144; k++) { const el = AM.sunEl(t0 + k * 6e5, lat, lon); if (el < -12) n++; if (el > 0) up = true; }
+  return { h: Math.round(n / 6 * 10) / 10, polar: !up };
+}
+function kpNeed(lat, lon) { const ml = Math.abs(AM.magLat(lat, lon)); return { k: Math.min(9, Math.max(1, Math.ceil((62.5 - ml) / 2))), ml: ml.toFixed(1) }; }
+function destData(l, d) {
+  const T = DEST_DATA[l], n = dName(l, d), rows = MONTHS.map(m => ({ m, ...darkHours(d.lat, d.lon, m) }));
+  const ok = rows.filter(r => r.h >= 2), best = [...rows].sort((a, b) => b.h - a.h).slice(0, 2).sort((a, b) => MONTHS.indexOf(a.m) - MONTHS.indexOf(b.m));
+  const kp = kpNeed(d.lat, d.lon);
+  const faq = [
+    ok.length ? [T.q1(n), T.a1(n, mName(l, ok[0].m), mName(l, ok[ok.length - 1].m), best.map(r => mName(l, r.m)).join(AND[l]))] : null,
+    [T.q2(n), T.a2(n, kp.k, Number(kp.ml).toLocaleString(LANG_META[l].loc.replace('_', '-')))],
+    [T.q3(n), T.a3(n)],
+  ].filter(Boolean);
+  const table = `<h3>${esc(T.darkH(n))}</h3><p class="mute">${esc(T.darkIntro)}</p><table class="dk"><thead><tr><th>${T.th[0]}</th><th>${T.th[1]}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(mName(l, r.m))}</td><td><span class="hbar" style="--w:${Math.round(r.h / 24 * 100)}%"></span>${r.h ? r.h.toLocaleString(LANG_META[l].loc.replace('_', '-')) + ' h' : esc(T.none)}${r.polar ? ' · ' + esc(T.polar) : ''}</td></tr>`).join('')}</tbody></table>`;
+  return { faq, table };
+}
+const faqHtml = (l, faq, id) => `<div class="card prose"${id ? ` id="${id}"` : ''}><h2>${UI[l].faqH}</h2>${faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
+const faqLD = faq => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+const guidesMini = l => GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].guidesH)}</h2><ul class="guides">${GUIDES.map(g => `<li><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${COUNTRY[l] ? `<li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].short)}</a></li>` : ''}</ul></div>` : '';
+
 function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs }) {
   const t = UI[l], u = UI2[l];
   const ogImg = og && fs.existsSync(path.join(OUT, 'og', og + '.jpg')) ? `/og/${og}.jpg` : '/icon-512.png';
@@ -161,9 +193,10 @@ function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="${SITE}${p}">
-${LANGS.map(x => `<link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}" href="${SITE}${alts[x]}">`).join('\n')}
-<link rel="alternate" hreflang="x-default" href="${SITE}${alts.en}">
+${LANGS.filter(x => alts[x]).map(x => `<link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}" href="${SITE}${alts[x]}">`).join('\n')}
+${alts.en ? `<link rel="alternate" hreflang="x-default" href="${SITE}${alts.en}">` : ''}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -178,7 +211,7 @@ ${LANGS.map(x => `<link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}"
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
-${app ? '<link rel="stylesheet" href="/vendor/leaflet.css">\n<link rel="stylesheet" href="/vendor/maplibre-gl.css">\n' : ''}<link rel="stylesheet" href="/app.css?v=${V}">
+${app ? '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>\n' : ''}${CONF.adsOn && CONF.adsensePub ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${CONF.adsensePub}" crossorigin="anonymous"></script>\n` : ''}${app ? '<link rel="stylesheet" href="/vendor/leaflet.css">\n<link rel="stylesheet" href="/vendor/maplibre-gl.css">\n' : ''}<link rel="stylesheet" href="/app.css?v=${V}">
 ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...x }).replace(/</g, '\\u003c')}</script>\n`).join('')}</head>
 <body${dataAttr}>
 <header class="site"><a class="brand" href="${url.home(l)}"><i></i>${t.brand}</a>
@@ -187,7 +220,7 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 <div class="mh">${esc(u.theme)}</div>
 <div class="seg" id="themes" role="group" aria-label="${esc(u.theme)}">${['aurora', 'minimal', 'revista'].map((x, i) => `<button type="button" data-theme="${x}"><i class="sw sw-${x}"></i>${esc(u.themes[i])}</button>`).join('')}</div>
 <div class="mh">${esc(u.lang)}</div>
-<div class="langs">${LANGS.map(x => `<a href="${alts[x]}" hreflang="${x}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${LANG_META[x].label}</a>`).join('')}</div>
+<div class="langs">${LANGS.map(x => `<a href="${alts[x] || url.home(x)}" hreflang="${x}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${LANG_META[x].label}</a>`).join('')}</div>
 <div class="mh">${esc(u.go)}</div>
 <nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a></nav>
 <button type="button" class="alt wide" id="install" hidden>${esc(u.install)}</button>
@@ -205,13 +238,14 @@ ${app ? '<p id="st"></p>' : ''}
 <p><a href="${url.privacy(l)}">${t.privacy}</a></p>
 </details>
 </main>
-<script src="/theme.js?v=${V}"></script>
-${app ? `<script src="/vendor/leaflet.js"></script>
-<script src="/vendor/maplibre-gl.js"></script>
-<script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script src="/model.js?v=${V}"></script>
-${l !== 'es' && l !== 'en' ? `<script src="/i18n.js?v=${V}"></script>\n` : ''}
-<script src="/app.js?v=${V}"></script>` : ''}
+<script defer src="/theme.js?v=${V}"></script>
+${CONF.cfBeacon ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(CONF.cfBeacon)}"}'></script>` : ''}
+${app ? `<script defer src="/vendor/leaflet.js"></script>
+<script defer src="/vendor/maplibre-gl.js"></script>
+<script defer src="/vendor/leaflet-maplibre-gl.js"></script>
+<script defer src="/model.js?v=${V}"></script>
+${l !== 'es' && l !== 'en' ? `<script defer src="/i18n.js?v=${V}"></script>\n` : ''}
+<script defer src="/app.js?v=${V}"></script>` : ''}
 </body>
 </html>
 `;
@@ -239,7 +273,7 @@ for (const l of LANGS) {
   const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${GUIDES.map(g => `<li><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a><span>${esc(g[l].desc.split('.')[0])}.</span></li>`).join('')}</ul></div>` : '';
   write(url.home(l), page({
     l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l,
-    body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div>${guidesCard}${faq}`,
+    body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li></ul></div>` : ''}${guidesCard}${faq}`,
     jsonld: [
       { '@type': 'WebSite', name: t.brand, url: SITE + url.home(l), inLanguage: l },
       { '@type': 'WebApplication', name: t.brand, url: SITE + url.home(l), applicationCategory: 'TravelApplication', operatingSystem: 'Any', inLanguage: l, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
@@ -249,10 +283,13 @@ for (const l of LANGS) {
   pages.push([url.home(l), allAlts(url.home)]);
   // destinos
   for (const d of DESTINATIONS) {
-    const n = dName(l, d), c = dCountry(l, d), title = t.title(n);
+    const n = dName(l, d), c = dCountry(l, d), title = t.title(n), DD = destData(l, d);
     const body = `<div class="card prose"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
-<h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+<h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+${DD.table}</div>
 ${spotsMarkup(l, d)}
+${faqHtml(l, DD.faq)}
+${guidesMini(l)}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
     const alts = allAlts(x => url.dest(x, d));
     write(url.dest(l, d), page({
@@ -262,6 +299,7 @@ ${spotsMarkup(l, d)}
       jsonld: [
         { '@type': 'WebPage', name: title, url: SITE + url.dest(l, d), inLanguage: l, about: { '@type': 'Place', name: n, address: { '@type': 'PostalAddress', addressCountry: c }, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lon } } },
         { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: n, item: SITE + url.dest(l, d) }] },
+        faqLD(DD.faq),
         { '@type': 'ItemList', name: t.spotsH(n), itemListElement: SPOTS[d.slug].map((sp, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'TouristAttraction', name: sName(l, sp), description: sDesc(l, sp) } })) },
       ],
     }));
@@ -298,6 +336,22 @@ ${spotsMarkup(l, d)}
       pages.push([gp, ga]);
     }
   }
+  // página "¿auroras esta noche en <país>?"
+  if (COUNTRY[l]) {
+    const C = COUNTRY[l], ca = { [l]: C.path };
+    write(C.path, page({
+      l, path: C.path, alts: ca, title: C.title, desc: C.desc, h1: C.h1, lead: C.lead, og: 'country-' + l,
+      crumbs: [[UI2[l].home, url.home(l)], [C.short]],
+      data: { lat: C.lat, lon: C.lon, place: C.place },
+      body: `<div class="card prose">${C.sec.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(x => `<p>${esc(x)}</p>`).join('')}`).join('')}</div>${faqHtml(l, C.faq)}${guidesMini(l)}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`,
+      jsonld: [
+        { '@type': 'WebPage', name: C.title, url: SITE + C.path, inLanguage: l },
+        faqLD(C.faq),
+        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: C.short, item: SITE + C.path }] },
+      ],
+    }));
+    pages.push([C.path, ca]);
+  }
   // privacidad
   write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), PRIV_PUSH[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
 }
@@ -308,6 +362,10 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="U
 ${pages.map(([p, alts]) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod>${Object.entries(alts).map(([x, a]) => `<xhtml:link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}" href="${SITE}${a}"/>`).join('')}</url>`).join('\n')}
 </urlset>
 `);
+write('/404.html', page({ l: 'es', path: '/404.html', alts: { es: '/', en: '/en/' }, title: 'Página no encontrada · ' + UI.es.brand, desc: 'Página no encontrada', h1: 'Esta página no existe', lead: 'Puede que el enlace esté mal o que la página se haya movido. Prueba con uno de estos destinos.', app: false,
+  body: `<div class="card prose"><p><a class="cta" href="/">Ir a la previsión</a> &nbsp; <a href="/en/">English</a></p>${destLinks('es')}</div>` }).replace('index,follow', 'noindex'));
+fs.writeFileSync(path.join(OUT, '_headers'), `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/*\n  Cache-Control: public, max-age=2592000\n/og/*\n  Cache-Control: public, max-age=604800\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`);
+if (CONF.adsensePub) fs.writeFileSync(path.join(OUT, 'ads.txt'), `google.com, ${CONF.adsensePub}, DIRECT, f08c47fec0942fa0\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(path.dirname(OUT), 'tools', 'og-list.json'), JSON.stringify(OG));
 console.log(`${pages.length} páginas generadas para ${SITE}`);
