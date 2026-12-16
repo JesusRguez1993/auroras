@@ -33,3 +33,12 @@ export const PRIV_SUG = {
   de: 'Wenn du einen Vorschlag sendest, speichern wir Text, Ort und Link sowie einen verschlüsselten Code aus deiner IP-Adresse, nur um Spam zu begrenzen (5 pro Tag). Bitte keine persönlichen Daten angeben.',
   zh: '如果你提交建议，我们会保存你填写的文字、地点和链接，以及由你的 IP 地址生成的加密代码，仅用于限制垃圾信息（每天 5 条）。请勿填写个人信息。',
 };
+// Analítica sin cookies (Cloudflare Web Analytics): solo se menciona si está activada en tools/site.json
+export const PRIV_STATS = {
+  es: 'Para contar visitas usamos Cloudflare Web Analytics, que no usa cookies ni guarda datos que te identifiquen: solo cifras agregadas como páginas vistas, país y tipo de dispositivo.',
+  en: 'To count visits we use Cloudflare Web Analytics, which uses no cookies and stores nothing that identifies you: only aggregate figures such as page views, country and device type.',
+  fr: 'Pour compter les visites, nous utilisons Cloudflare Web Analytics, sans cookies ni données qui vous identifient : seulement des chiffres agrégés comme les pages vues, le pays et le type d\'appareil.',
+  it: 'Per contare le visite usiamo Cloudflare Web Analytics, che non usa cookie né salva dati che ti identificano: solo cifre aggregate come pagine viste, paese e tipo di dispositivo.',
+  de: 'Zum Zählen der Besuche nutzen wir Cloudflare Web Analytics, ohne Cookies und ohne Daten, die dich identifizieren: nur zusammengefasste Zahlen wie Seitenaufrufe, Land und Gerätetyp.',
+  zh: '我们使用 Cloudflare Web Analytics 统计访问量，它不使用 Cookie，也不保存任何能识别你的数据，只有页面浏览量、国家和设备类型等汇总数字。',
+};

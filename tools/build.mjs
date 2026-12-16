@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { DESTINATIONS, SPOTS } from './destinations.mjs';
 import { LANG_META, UI_X, HOME_X, PRIV_X, DEST_X, SPOT_X } from './i18n.mjs';
-import { UI2, PRIV_PUSH, SUG, PRIV_SUG } from './ui2.mjs';
+import { UI2, PRIV_PUSH, SUG, PRIV_SUG, PRIV_STATS } from './ui2.mjs';
 import { GUIDES, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
@@ -375,7 +375,7 @@ ${guidesMini(l)}
     pages.push([C.path, ca]);
   }
   // privacidad
-  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), PRIV_PUSH[l], PRIV_SUG[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
+  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), ...(CONF.cfBeacon ? [PRIV_STATS[l]] : []), PRIV_PUSH[l], PRIV_SUG[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
 }
 
 // sitemap y robots
