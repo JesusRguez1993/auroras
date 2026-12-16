@@ -231,7 +231,7 @@ ${alts.en ? `<link rel="alternate" hreflang="x-default" href="${SITE}${alts.en}"
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
-${app ? '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>\n' : ''}${CONF.adsOn && CONF.adsensePub ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${CONF.adsensePub}" crossorigin="anonymous"></script>\n` : ''}${app ? '<link rel="stylesheet" href="/vendor/leaflet.css">\n<link rel="stylesheet" href="/vendor/maplibre-gl.css">\n' : ''}<link rel="stylesheet" href="/app.css?v=${V}">
+${app ? '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>\n' : ''}${CONF.adsensePub ? `<meta name="google-adsense-account" content="ca-${CONF.adsensePub}">\n` : ''}${CONF.adsOn && CONF.adsensePub ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${CONF.adsensePub}" crossorigin="anonymous"></script>\n` : ''}${app ? '<link rel="stylesheet" href="/vendor/leaflet.css">\n<link rel="stylesheet" href="/vendor/maplibre-gl.css">\n' : ''}<link rel="stylesheet" href="/app.css?v=${V}">
 ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...x }).replace(/</g, '\\u003c')}</script>\n`).join('')}</head>
 <body${dataAttr}>
 <header class="site"><a class="brand" href="${url.home(l)}"><i></i>${t.brand}</a>

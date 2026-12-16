@@ -2,6 +2,6 @@
   "_info": "Configuración del lanzamiento. Al comprar el dominio: cambiar siteUrl, poner cfBeacon (Cloudflare Web Analytics) y adsensePub (pub-…) y ejecutar node tools/build.mjs && node tools/og.mjs && node tools/build.mjs",
   "siteUrl": "https://nowaurora.com",
   "cfBeacon": "8bde5e8ec6a54d0b845d0b23dfe1173f",
-  "adsensePub": "",
+  "adsensePub": "pub-3092550002577017",
   "adsOn": false
 }
