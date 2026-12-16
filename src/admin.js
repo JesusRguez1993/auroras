@@ -66,6 +66,13 @@ export async function adminRoute(req, env, path) {
     return json({ ...(await inbox(env).data()), stats: { ...(await alerts(env).stats()), votes: votes.reduce((x, y) => x + y, 0) } });
   }
   if (req.method !== 'POST') return json({ error: 'método no permitido' }, 405);
+  if (path === '/api/admin/stats') {
+    const txt = await req.text();
+    if (txt.length > 900000) throw bad('demasiado grande');
+    const j = JSON.parse(txt);
+    if (!j || !Array.isArray(j.days)) throw bad('formato no válido');
+    return json(await inbox(env).setDash(txt));
+  }
   let b = {};
   try { b = await req.json(); } catch (e) {}
   if (path === '/api/admin/done') return json(await inbox(env).setDone(+b.id, !!b.done));

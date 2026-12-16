@@ -13,6 +13,12 @@
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin-right:6px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi .k small{display:block;font-size:12px;margin-top:2px}.up{color:var(--acc)}.dn{color:var(--pink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}.seg button{min-height:38px;padding:0 14px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}.seg button.on{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.bars{display:flex;gap:4px;align-items:flex-end;height:150px;margin:8px 0 4px}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}.bars i.off{opacity:.35}.bars b{font-size:11px;font-weight:600;margin-bottom:2px}.bars span{font-size:10px;color:var(--mute);margin-top:3px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.cols h3{font-size:15px;margin:14px 0 6px}
+.tl td:last-child,.tl th:last-child{text-align:right}.tl td:first-child{word-break:break-all}
 </style>
 </head>
 <body>
@@ -20,8 +26,16 @@
 <main>
 <div class="card" id="login"><h2>Clave del panel</h2><form id="lf"><input id="key" type="password" autocomplete="current-password" placeholder="ADMIN_KEY"><button>Entrar</button></form><p id="lm" class="mute"></p></div>
 <div id="app" hidden>
+<div class="card"><h2>Tráfico</h2><p class="mute" id="dUpd"></p>
+<div class="seg" id="dWin"><button type="button" data-n="1" class="on">24 h</button><button type="button" data-n="3">3 días</button><button type="button" data-n="7">7 días</button><button type="button" data-n="14">14 días</button></div>
+<div class="kpi" id="dKpi"></div>
+<h3 style="font-size:15px;margin:18px 0 0">Visitas por día</h3><div class="bars" id="dDays"></div>
+<h3 style="font-size:15px;margin:18px 0 0">¿A qué hora entran? (hora de Madrid, periodo elegido)</h3><div class="bars" id="dHours"></div>
+<div class="cols"><div><h3>Páginas más vistas</h3><div id="dPaths"></div></div><div><h3>Países</h3><div id="dCountries"></div></div><div><h3>De dónde vienen</h3><div id="dRefs"></div></div></div>
+<h3 style="font-size:15px;margin:18px 0 6px">Velocidad (visitantes reales)</h3><div class="kpi" id="dPerf"></div>
+<p class="mute small" style="margin-top:12px">Se actualiza solo a las 7:05 y a las 19:05. Datos de Cloudflare Web Analytics; los bloques son de 24 h contando hacia atrás desde la actualización.</p></div>
 <div class="card"><h2>Resumen</h2><div class="kpi" id="kpi"></div>
-<p class="mute">Las visitas están en Cloudflare → Web Analytics. Los registros detallados de errores, en Cloudflare → Workers &amp; Pages → auroras → Observability.</p></div>
+<p class="mute">Los registros detallados de errores están en Cloudflare → Workers &amp; Pages → auroras → Observability.</p></div>
 <div class="card"><h2>Estado de las fuentes (últimas 48 h, cada 30 min)</h2><div id="health"></div>
 <div class="row" style="margin-top:12px"><button type="button" id="check" class="alt">Comprobar ahora</button><button type="button" id="notify" class="alt">Recibir avisos de fallos en este móvil</button><button type="button" id="test" class="alt">Enviar aviso de prueba</button></div><p id="hm" class="mute"></p></div>
 <div class="card"><h2>Buzón de sugerencias</h2><div id="sugg"></div></div>
@@ -40,8 +54,49 @@ const api = async (p, body) => {
   return j;
 };
 const KIND = { spot: 'Nuevo sitio', comment: 'Comentario', idea: 'Idea' };
+// ---------- tráfico ----------
+let DASH = null, WIN = 1;
+const nf = n => Math.round(n).toLocaleString('es-ES'), pct = (a, b) => (b ? Math.round((a / b - 1) * 100) : null);
+function merge(list) {
+  const t = { views: 0, visits: 0, paths: {}, countries: {}, refs: {}, devices: {}, hours: Array(24).fill(0), req: 0, err: 0 };
+  for (const d of list) {
+    t.views += d.views || 0; t.visits += d.visits || 0; if (d.worker) { t.req += d.worker.requests; t.err += d.worker.errors; }
+    for (const k of ['paths', 'countries', 'refs', 'devices']) for (const [n, x] of Object.entries(d[k] || {})) { const y = t[k][n] || (t[k][n] = { n: 0, v: 0 }); y.n += x.n; y.v += x.v; }
+    (d.hours || []).forEach((v, h) => (t.hours[h] += v));
+  }
+  return t;
+}
+let RN = null; try { RN = new Intl.DisplayNames(['es'], { type: 'region' }); } catch (e) {}
+const cn = n => (RN && /^[A-Z]{2}$/.test(n) ? RN.of(n) : n);
+const top = (m, key, lim = 10, f = x => x) => { const a = Object.entries(m).sort((x, y) => y[1][key] - x[1][key]).slice(0, lim);
+  return a.length ? `<table class="tl"><tr><th></th><th>${key === 'n' ? 'Vistas' : 'Visitas'}</th></tr>${a.map(([n, x]) => `<tr><td>${esc(f(n))}</td><td>${nf(x[key])}</td></tr>`).join('')}</table>` : '<p class="mute">Sin datos.</p>'; };
+function paintDash() {
+  if (!DASH) { $('dUpd').textContent = 'Todavía no hay datos: llegan con la próxima actualización (7:05 o 19:05).'; return; }
+  const D = DASH.days, cur = merge(D.slice(0, WIN)), prev = D.length >= WIN * 2 ? merge(D.slice(WIN, WIN * 2)) : null;
+  $('dUpd').textContent = 'Actualizado: ' + fmt(DASH.ts) + (D.some(d => d.error) ? ' · algunos días sin datos' : '');
+  const cmp = (a, b) => { const p = b ? pct(a, b) : null; return p == null ? '' : `<small class="${p >= 0 ? 'up' : 'dn'}">${p >= 0 ? '+' : ''}${p} % vs. periodo anterior</small>`; };
+  const mob = Object.entries(cur.devices).reduce((a, [k, x]) => a + (/mobile|tablet/i.test(k) ? x.v : 0), 0);
+  $('dKpi').innerHTML = [[nf(cur.visits), 'visitas', cmp(cur.visits, prev && prev.visits)], [nf(cur.views), 'páginas vistas', cmp(cur.views, prev && prev.views)],
+    [cur.visits ? (cur.views / cur.visits).toFixed(1) : '–', 'páginas por visita', ''], [cur.visits ? Math.round(mob / cur.visits * 100) + ' %' : '–', 'desde el móvil', ''],
+    [nf(cur.req), 'peticiones al servidor', ''], [nf(cur.err), 'errores del servidor', '']]
+    .map(([v, n, c]) => `<div class="k"><b>${v}</b><span>${n}</span>${c}</div>`).join('');
+  const dd = [...D].reverse(), mx = Math.max(1, ...dd.map(d => d.visits || 0));
+  $('dDays').innerHTML = dd.map((d, i) => `<div title="${fmt(d.from)} – ${fmt(d.to)}"><b>${d.visits || 0}</b><i class="${i >= dd.length - WIN ? '' : 'off'}" style="height:${(d.visits || 0) / mx * 100}%"></i><span>${(dd.length - i) % 2 ? new Date(d.to).toLocaleDateString('es-ES', { day: 'numeric', month: 'numeric' }) : ''}</span></div>`).join('');
+  const tzh = (() => { const d = new Date(DASH.ts); return (+d.toLocaleString('en-US', { timeZone: 'Europe/Madrid', hour: 'numeric', hourCycle: 'h23' }) - d.getUTCHours() + 24) % 24; })();
+  const hh = Array(24).fill(0); cur.hours.forEach((v, h) => (hh[(h + tzh) % 24] += v)); const hm = Math.max(1, ...hh);
+  $('dHours').innerHTML = hh.map((v, h) => `<div title="${h}:00 · ${v} visitas"><i style="height:${v / hm * 100}%"></i><span>${h % 3 ? '' : h}</span></div>`).join('');
+  $('dPaths').innerHTML = top(cur.paths, 'n'); $('dCountries').innerHTML = top(cur.countries, 'v', 10, cn); $('dRefs').innerHTML = top(cur.refs, 'v');
+  const P = D.slice(0, Math.min(WIN, 7)).filter(d => d.perf), V = D.slice(0, Math.min(WIN, 7)).filter(d => d.vitals);
+  const avg = (a, f) => (a.length ? a.reduce((s, d) => s + f(d), 0) / a.length : null), ms = v => (v == null ? '–' : (v / 1e6).toFixed(2) + ' s');
+  const lcp = avg(V, d => d.vitals.largestContentfulPaintP75), cls = avg(V, d => d.vitals.cumulativeLayoutShiftP75), inp = avg(V, d => d.vitals.interactionToNextPaintP75);
+  $('dPerf').innerHTML = [[ms(avg(P, d => d.perf.pageLoadTimeP50)), 'carga típica (mediana)'], [ms(avg(P, d => d.perf.pageLoadTimeP90)), 'carga lenta (9 de cada 10)'],
+    [lcp == null ? '–' : (lcp / 1e6).toFixed(2) + ' s', 'LCP (bien: < 2,5 s)'], [cls == null ? '–' : cls.toFixed(2), 'CLS (bien: < 0,1)'], [inp == null ? '–' : Math.round(inp / 1e3) + ' ms', 'INP (bien: < 200 ms)']]
+    .map(([v, n]) => `<div class="k"><b>${v}</b><span>${n}</span></div>`).join('');
+}
+$('dWin').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; WIN = +b.dataset.n; $('dWin').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); paintDash(); });
 async function load() {
   const j = await api('data');
+  DASH = j.dash; paintDash();
   $('login').hidden = true; $('app').hidden = false;
   const s = j.stats, pend = j.sugg.filter(x => !x.done).length, e24 = Object.values(j.errCount).reduce((a, b) => a + b, 0);
   $('kpi').innerHTML = [[pend, 'sugerencias pendientes'], [s.alerts, 'avisos activos'], [s.devices, 'móviles con avisos'], [s.sent24h, 'avisos enviados (24 h)'], [s.votes, 'votos de spots'], [e24, 'errores (24 h)']]
