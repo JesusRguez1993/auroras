@@ -28,7 +28,7 @@ try {
   if (!zid) out.zone = { error: 'sin permiso para leer la zona: ' + JSON.stringify(z.errors || '').slice(0, 200) };
   else {
     const hr = (n, dim, lim, extra = '') => `${n}: httpRequestsAdaptiveGroups(limit:${lim}, filter:{${F}${extra}}, orderBy:[count_DESC]) { count dimensions { ${dim} } }`;
-    out.zone = await gql([hr('status', 'edgeResponseStatus', 20), hr('notFound', 'clientRequestPath', 25, ', edgeResponseStatus:404'), hr('errors5xx', 'clientRequestPath edgeResponseStatus', 25, ', edgeResponseStatus_geq:500'), hr('countries', 'clientCountryName', 15), hr('paths', 'clientRequestPath', 40), hr('ua', 'userAgent', 25)].join('\n'), zid);
+    out.zone = await gql([hr('status', 'edgeResponseStatus', 20), hr('notFound', 'clientRequestPath', 25, ', edgeResponseStatus:404'), hr('errors5xx', 'clientRequestPath edgeResponseStatus', 25, ', edgeResponseStatus_geq:500'), hr('countries', 'clientCountryName', 15), hr('e5xxHour', 'datetimeHour edgeResponseStatus', 48, ', edgeResponseStatus_geq:500'), hr('e5xxUA', 'userAgent clientCountryName', 15, ', edgeResponseStatus_geq:500'), hr('tileHour', 'datetimeHour edgeResponseStatus', 60, ', clientRequestPath:"/api/tile"'), hr('subHour', 'datetimeHour edgeResponseStatus', 60, ', clientRequestPath:"/weatherapi/locationforecast/2.0/complete"'), hr('paths', 'clientRequestPath', 40), hr('ua', 'userAgent', 25)].join('\n'), zid);
     out.zone2 = await gql(`t: httpRequestsAdaptiveGroups(limit:1, filter:{${F}}) { count sum { edgeResponseBytes visits } }`, zid);
   }
 } catch (e) { out.zone = { error: String(e) }; }
