@@ -1,0 +1,21 @@
+name: Estadísticas para el panel
+
+on:
+  schedule:
+    - cron: "5 6,18 * * *"   # 7:05 y 19:05 en Madrid (invierno)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dash:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Calcular y enviar al panel /admin/
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+        run: node tools/dash.mjs
