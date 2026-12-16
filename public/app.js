@@ -264,7 +264,8 @@ else go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'R
 (async()=>{
   const els=document.querySelectorAll('[data-pp]');if(!els.length)return;
   try{
-    const j=await getJ(API+'summary'),hm=t=>new Date(t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
+    const j=await getJ(API+'summary?p=0'),hm=t=>new Date(t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
+    if(j.parts>1)(await Promise.all(Array.from({length:j.parts-1},(_,i)=>getJ(API+'summary?p='+(i+1)).catch(()=>({d:{}}))))).forEach(x=>Object.assign(j.d,x.d));
     els.forEach(el=>{const r=j.d[el.dataset.pp];
       if(!r){el.textContent=tx('sin datos ahora','no data right now');return;}
       const bd=v=>{const c=solid(v/100);return'<b'+(c?' style="--bc:'+c+';--bi:#04121f"':'')+'>'+v+' %</b>';};

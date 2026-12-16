@@ -126,6 +126,7 @@ th{color:var(--mute);font-weight:500}
 ul.dest{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 ul.dest li{background:var(--panel2);border-radius:var(--r2);padding:12px 14px;position:relative;border:1px solid var(--line);transition:transform .15s,border-color .15s}
 ul.dest li:hover{transform:translateY(-2px);border-color:var(--acc)}
+h3.dsouth{margin:22px 0 2px}
 ul.dest a{font:600 16px var(--head);text-decoration:none;color:var(--ink)}ul.dest a::after{content:'';position:absolute;inset:0}
 ul.dest span{display:block;font-size:13px;color:var(--mute)}
 .pp{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}

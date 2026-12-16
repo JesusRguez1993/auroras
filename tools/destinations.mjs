@@ -252,3 +252,16 @@ export const SPOTS = {
     S('aurora-village', 'Aurora Village', 'Aurora Village, Yellowknife', 'Campamento con tipis y visitas guiadas (de pago).', 'Camp with tipis and guided tours (paid).'),
   ],
 };
+
+// Destinos nuevos (tools/destinations-2.mjs): se pasan al mismo formato. d.t y s.t llevan los 6 idiomas,
+// y build.mjs los usa antes que DEST_X / SPOT_X.
+import { DEST2 } from './destinations-2.mjs';
+for (const x of DEST2) {
+  const { t } = x;
+  DESTINATIONS.push({
+    slug: x.slug, en: x.en, lat: x.lat, lon: x.lon, south: !!x.south, t,
+    name: { es: t.es[0], en: t.en[0] }, country: { es: t.es[1], en: t.en[1] },
+    text: { es: t.es[2], en: t.en[2] }, tips: { es: t.es[3], en: t.en[3] },
+  });
+  SPOTS[x.slug] = x.spots.map(([id, q, st]) => ({ id, name: st.es[0], q, es: st.es[1], en: st.en[1], t: st }));
+}

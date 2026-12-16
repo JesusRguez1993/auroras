@@ -204,10 +204,14 @@ export function outlook(S, lat, lon, P, hours = 18) {
   for (let h = 1; h <= hours; h++) { const r = at(h0 + h * 36e5); if (!best || r.p > best.p) best = r; }
   return { now: Math.round(cur.p * 100), cl: cur.cl == null ? null : Math.round(cur.cl), best: best ? Math.round(best.p * 100) : null, bestT: best ? best.t : null };
 }
-export async function summary(ctx) {
+// En partes de 12 destinos: cada parte es una petición distinta y así no pasa de 50 subpeticiones (plan gratis).
+export const SUMMARY_PART = 12;
+export const summaryParts = () => Math.ceil(DESTINATIONS.length / SUMMARY_PART);
+export async function summary(ctx, part = 0) {
   const S = await spaceModel(ctx);
-  const res = await settle(DESTINATIONS.map(d => point(d.lat, d.lon, true)));
+  const list = DESTINATIONS.slice(part * SUMMARY_PART, (part + 1) * SUMMARY_PART);
+  const res = await settle(list.map(d => point(d.lat, d.lon, true)));
   const out = {};
-  DESTINATIONS.forEach((d, n) => { out[d.slug] = res[n].status === 'fulfilled' ? outlook(S, d.lat, d.lon, res[n].value) : null; });
-  return { ts: Date.now(), d: out };
+  list.forEach((d, n) => { out[d.slug] = res[n].status === 'fulfilled' ? outlook(S, d.lat, d.lon, res[n].value) : null; });
+  return { ts: Date.now(), parts: summaryParts(), d: out };
 }

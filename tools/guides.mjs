@@ -1,4 +1,5 @@
 import { GUIDE_SLUGS_X, GUIDE_INDEX_X, GUIDE_TEXT_X } from './guides-x.mjs';
+import { GUIDE_AUSTRAL } from './south.mjs';
 // Guías para Google: contenido que la gente busca meses antes de viajar.
 // Cada guía: slug por idioma, título, descripción, introducción, secciones y preguntas frecuentes.
 // Las secciones admiten párrafos (p) y listas (ul). {dest:slug} en el texto se convierte en enlace al destino.
@@ -126,3 +127,4 @@ export const GUIDE_INDEX = {
 // resto de idiomas (tools/guides-x.mjs)
 for (const g of GUIDES) { Object.assign(g.slug, GUIDE_SLUGS_X[g.id]); Object.assign(g, GUIDE_TEXT_X[g.id]); }
 Object.assign(GUIDE_INDEX, GUIDE_INDEX_X);
+GUIDES.push(GUIDE_AUSTRAL);

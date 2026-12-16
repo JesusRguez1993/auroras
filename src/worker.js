@@ -9,7 +9,7 @@
 //   /api/votes?d          votos de los spots de un destino · POST /api/vote {d, spot, v: 1|-1|0}
 
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
-import { STEPS, TN, bad, num, json, cached, space, point, tile, geocode, summary } from './data.js';
+import { STEPS, TN, bad, num, json, cached, space, point, tile, geocode, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
 import { suggestRoute, adminRoute, healthCheck, logApiError } from './admin.js';
 export { Votes } from './votes.js';
@@ -54,8 +54,10 @@ export default {
           if (!name) throw bad('falta el nombre');
           return await cached(ctx, `/api/geocode?lang=${lang}&q=` + encodeURIComponent(name.toLowerCase()), 7 * 86400, () => geocode(name, lang));
         }
-        case '/api/summary':
-          return await cached(ctx, '/api/summary', 900, () => summary(ctx));
+        case '/api/summary': {
+          const p = Math.min(summaryParts() - 1, Math.max(0, parseInt(q.get('p') || '0', 10) || 0));
+          return await cached(ctx, '/api/summary?p=' + p, 900, () => summary(ctx, p));
+        }
         case '/api/votes': {
           const d = q.get('d');
           if (!SPOTS[d]) throw bad('destino no válido');

@@ -5,10 +5,10 @@ import { UI_FR, HOME_FR, PRIV_FR, DEST_FR, SPOT_FR } from './i18n-fr.mjs';
 
 export const LANG_META = {
   es: { label: 'Español', loc: 'es_ES', home: '/', dest: s => `/auroras/${s.slug}/`, privacy: '/privacidad/' },
-  en: { label: 'English', loc: 'en_GB', home: '/en/', dest: s => `/en/northern-lights/${s.en}/`, privacy: '/en/privacy/' },
-  fr: { label: 'Français', loc: 'fr_FR', home: '/fr/', dest: s => `/fr/aurores-boreales/${s.en}/`, privacy: '/fr/confidentialite/' },
-  it: { label: 'Italiano', loc: 'it_IT', home: '/it/', dest: s => `/it/aurora-boreale/${s.en}/`, privacy: '/it/privacy/' },
-  de: { label: 'Deutsch', loc: 'de_DE', home: '/de/', dest: s => `/de/polarlichter/${s.en}/`, privacy: '/de/datenschutz/' },
+  en: { label: 'English', loc: 'en_GB', home: '/en/', dest: s => `/en/${s.south ? 'southern-lights' : 'northern-lights'}/${s.en}/`, privacy: '/en/privacy/' },
+  fr: { label: 'Français', loc: 'fr_FR', home: '/fr/', dest: s => `/fr/${s.south ? 'aurore-australe' : 'aurores-boreales'}/${s.en}/`, privacy: '/fr/confidentialite/' },
+  it: { label: 'Italiano', loc: 'it_IT', home: '/it/', dest: s => `/it/${s.south ? 'aurora-australe' : 'aurora-boreale'}/${s.en}/`, privacy: '/it/privacy/' },
+  de: { label: 'Deutsch', loc: 'de_DE', home: '/de/', dest: s => `/de/${s.south ? 'suedlicht' : 'polarlichter'}/${s.en}/`, privacy: '/de/datenschutz/' },
   zh: { label: '中文', loc: 'zh_CN', home: '/zh/', dest: s => `/zh/jiguang/${s.en}/`, privacy: '/zh/privacy/' },
 };
 

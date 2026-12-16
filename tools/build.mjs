@@ -7,6 +7,7 @@ import { LANG_META, UI_X, HOME_X, PRIV_X, DEST_X, SPOT_X } from './i18n.mjs';
 import { UI2, PRIV_PUSH, SUG, PRIV_SUG } from './ui2.mjs';
 import { GUIDES, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
+import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
 
@@ -20,12 +21,12 @@ const LANGS = Object.keys(LANG_META);
 const OG = []; // imágenes de vista previa que genera tools/og.mjs
 const url = { home: l => LANG_META[l].home, dest: (l, d) => LANG_META[l].dest(d), privacy: l => LANG_META[l].privacy };
 // textos de un destino / spot en cualquier idioma
-const dName = (l, d) => (DEST_X[l] && DEST_X[l][d.slug][0]) || d.name[l] || d.name.en;
-const dCountry = (l, d) => (DEST_X[l] ? DEST_X[l][d.slug][1] : d.country[l]);
-const dText = (l, d) => (DEST_X[l] ? DEST_X[l][d.slug][2] : d.text[l]);
-const dTips = (l, d) => (DEST_X[l] ? DEST_X[l][d.slug][3] : d.tips[l]);
-const sName = (l, s) => { const x = SPOT_X[s.id] || {}; return l === 'es' ? s.name : l === 'en' ? x.en || s.name : (x[l] && x[l][0]) || x.en || s.name; };
-const sDesc = (l, s) => (l === 'es' || l === 'en' ? s[l] : SPOT_X[s.id][l][1]);
+const dName = (l, d) => d.t ? d.t[l][0] : (DEST_X[l] && DEST_X[l][d.slug][0]) || d.name[l] || d.name.en;
+const dCountry = (l, d) => d.t ? d.t[l][1] : (DEST_X[l] ? DEST_X[l][d.slug][1] : d.country[l]);
+const dText = (l, d) => d.t ? d.t[l][2] : (DEST_X[l] ? DEST_X[l][d.slug][2] : d.text[l]);
+const dTips = (l, d) => d.t ? d.t[l][3] : (DEST_X[l] ? DEST_X[l][d.slug][3] : d.tips[l]);
+const sName = (l, s) => { if (s.t) return s.t[l][0]; const x = SPOT_X[s.id] || {}; return l === 'es' ? s.name : l === 'en' ? x.en || s.name : (x[l] && x[l][0]) || x.en || s.name; };
+const sDesc = (l, s) => (s.t ? s.t[l][1] : l === 'es' || l === 'en' ? s[l] : SPOT_X[s.id][l][1]);
 
 const UI = {
   es: {
@@ -141,20 +142,23 @@ function appMarkup(l) {
 </details>`;
 }
 
+// textos de la página de un destino: los del sur cambian "aurora boreal" por "aurora austral"
+const UId = (l, d) => (d.south ? { ...UI[l], ...SOUTH_UI[l] } : UI[l]);
 function spotsMarkup(l, d) {
-  const t = UI[l], n = esc(dName(l, d));
+  const t = UId(l, d), n = esc(dName(l, d));
   return `<div class="card prose" id="spots" data-d="${d.slug}"><h2>${t.spotsH(n)}</h2>
 <p class="mute">${t.spotsIntro}</p>
 <ol class="spots">${SPOTS[d.slug].map(s => `<li data-id="${s.id}"><div><b>${esc(sName(l, s))}</b><p>${esc(sDesc(l, s))}</p><a href="${s.url ? esc(s.url) : `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.q)}`}" target="_blank" rel="noopener">${t.maps}</a></div><div class="vote"><button type="button" data-v="1" aria-label="${t.up}">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="${t.down}">👎 <span>0</span></button></div></li>`).join('')}</ol>
 <p class="mute">${t.spotsNote}</p><p><button type="button" class="alt" data-sug data-dest="${d.slug}">${esc(SUG[l].spots)}</button></p></div>`;
 }
 function destLinks(l, current) {
-  return `<ul class="dest">${DESTINATIONS.filter(d => d !== current).map(d => `<li><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
+  const li = list => `<ul class="dest">${list.filter(d => d !== current).map(d => `<li><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
+  return li(DESTINATIONS.filter(d => !d.south)) + `<h3 class="dsouth">${esc(SOUTH_UI[l].homeH)}</h3><p class="mute">${esc(SOUTH_UI[l].homeP)}</p>` + li(DESTINATIONS.filter(d => d.south));
 }
 
 
 // ---------- datos propios de cada destino (se calculan al generar las páginas) ----------
-const MONTHS = [7, 8, 9, 10, 11, 0, 1, 2, 3]; // agosto → abril
+const MONTHS_N = [7, 8, 9, 10, 11, 0, 1, 2, 3]; // agosto → abril (en el sur, SOUTH_MONTHS)
 const AND = { es: ' y ', en: ' and ', fr: ' et ', it: ' e ', de: ' und ', zh: '和' };
 const mName = (l, m) => new Date(Date.UTC(2026, m, 15)).toLocaleDateString(LANG_META[l].loc.replace('_', '-'), { month: 'long', timeZone: 'UTC' });
 function darkHours(lat, lon, m) {
@@ -165,11 +169,11 @@ function darkHours(lat, lon, m) {
 }
 function kpNeed(lat, lon) { const ml = Math.abs(AM.magLat(lat, lon)); return { k: Math.min(9, Math.max(1, Math.ceil((62.5 - ml) / 2))), ml: ml.toFixed(1) }; }
 function destData(l, d) {
-  const T = DEST_DATA[l], n = dName(l, d), rows = MONTHS.map(m => ({ m, ...darkHours(d.lat, d.lon, m) }));
+  const T = DEST_DATA[l], n = dName(l, d), MONTHS = d.south ? SOUTH_MONTHS : MONTHS_N, rows = MONTHS.map(m => ({ m, ...darkHours(d.lat, d.lon, m) }));
   const ok = rows.filter(r => r.h >= 2), best = [...rows].sort((a, b) => b.h - a.h).slice(0, 2).sort((a, b) => MONTHS.indexOf(a.m) - MONTHS.indexOf(b.m));
   const kp = kpNeed(d.lat, d.lon);
   const faq = [
-    ok.length ? [T.q1(n), T.a1(n, mName(l, ok[0].m), mName(l, ok[ok.length - 1].m), best.map(r => mName(l, r.m)).join(AND[l]))] : null,
+    ok.length ? [(d.south ? SOUTH_UI[l].q1 : T.q1)(n), T.a1(n, mName(l, ok[0].m), mName(l, ok[ok.length - 1].m), best.map(r => mName(l, r.m)).join(AND[l]))] : null,
     [T.q2(n), T.a2(n, kp.k, Number(kp.ml).toLocaleString(LANG_META[l].loc.replace('_', '-')))],
     [T.q3(n), T.a3(n)],
   ].filter(Boolean);
@@ -301,7 +305,7 @@ for (const l of LANGS) {
   pages.push([url.home(l), allAlts(url.home)]);
   // destinos
   for (const d of DESTINATIONS) {
-    const n = dName(l, d), c = dCountry(l, d), title = t.title(n), DD = destData(l, d);
+    const t = UId(l, d), n = dName(l, d), c = dCountry(l, d), title = t.title(n), DD = destData(l, d);
     const body = `<div class="card prose"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 ${DD.table}</div>
