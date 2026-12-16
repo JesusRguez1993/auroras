@@ -29,13 +29,23 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxp9slih">
+<link rel="stylesheet" href="/app.css?v=mxq9atpj">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"今晚列维极光预报：实时概率与热力图","url":"https://auroras.jesus-rguez1993.workers.dev/zh/jiguang/levi/","inLanguage":"zh","about":{"@type":"Place","name":"列维","address":{"@type":"PostalAddress","addressCountry":"芬兰拉普兰"},"geo":{"@type":"GeoCoordinates","latitude":67.804,"longitude":24.809}}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"极光预报","item":"https://auroras.jesus-rguez1993.workers.dev/zh/"},{"@type":"ListItem","position":2,"name":"列维","item":"https://auroras.jesus-rguez1993.workers.dev/zh/jiguang/levi/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"列维最佳极光观测点","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"TouristAttraction","name":"列维山顶","description":"山顶，高于村镇灯光。"}},{"@type":"ListItem","position":2,"item":{"@type":"TouristAttraction","name":"Immeljärvi 湖","description":"村旁的冰湖，北方地平线开阔。"}},{"@type":"ListItem","position":3,"item":{"@type":"TouristAttraction","name":"Pallas-Yllästunturi 国家公园","description":"不到一小时车程，没有灯光的山地。"}}]}</script>
 </head>
 <body data-lat="67.804" data-lon="24.809" data-place="列维, 芬兰拉普兰">
-<header class="site"><a class="brand" href="/zh/"><i></i>极光预报</a><nav class="langs"><a class="gl" href="/zh/guides/">指南</a><select id="theme" aria-label="外观" hidden><option value="aurora">极光</option><option value="minimal">极简</option><option value="revista">杂志</option></select><select aria-label="Language" onchange="location.href=this.value"><option value="/auroras/levi/" lang="es">Español</option><option value="/en/northern-lights/levi/" lang="en">English</option><option value="/fr/aurores-boreales/levi/" lang="fr">Français</option><option value="/it/aurora-boreale/levi/" lang="it">Italiano</option><option value="/de/polarlichter/levi/" lang="de">Deutsch</option><option value="/zh/jiguang/levi/" lang="zh" selected>中文</option></select><noscript><a href="/auroras/levi/" hreflang="es">Español</a> <a href="/en/northern-lights/levi/" hreflang="en">English</a> <a href="/fr/aurores-boreales/levi/" hreflang="fr">Français</a> <a href="/it/aurora-boreale/levi/" hreflang="it">Italiano</a> <a href="/de/polarlichter/levi/" hreflang="de">Deutsch</a></noscript></nav></header>
+<header class="site"><a class="brand" href="/zh/"><i></i>极光预报</a>
+<details class="menu" id="menu"><summary aria-label="菜单"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>菜单</span></summary>
+<div class="panel">
+<div class="mh">外观</div>
+<div class="seg" id="themes" role="group" aria-label="外观"><button type="button" data-theme="aurora"><i class="sw sw-aurora"></i>极光</button><button type="button" data-theme="minimal"><i class="sw sw-minimal"></i>极简</button><button type="button" data-theme="revista"><i class="sw sw-revista"></i>杂志</button></div>
+<div class="mh">语言</div>
+<div class="langs"><a href="/auroras/levi/" hreflang="es" lang="es">Español</a><a href="/en/northern-lights/levi/" hreflang="en" lang="en">English</a><a href="/fr/aurores-boreales/levi/" hreflang="fr" lang="fr">Français</a><a href="/it/aurora-boreale/levi/" hreflang="it" lang="it">Italiano</a><a href="/de/polarlichter/levi/" hreflang="de" lang="de">Deutsch</a><a href="/zh/jiguang/levi/" hreflang="zh" lang="zh" aria-current="true">中文</a></div>
+<div class="mh">前往</div>
+<nav class="go"><a href="/zh/#destinos">目的地</a><a href="/zh/guides/">指南</a><a href="/zh/#faq">常见问题</a><a href="/zh/privacy/">隐私</a></nav>
+<button type="button" class="alt wide" id="install" hidden>安装应用</button>
+</div></details></header>
 <main>
 <nav class="crumbs" aria-label="breadcrumb"><a href="/zh/">首页</a> › 列维</nav>
 <h1>列维极光预报</h1>
@@ -58,7 +68,7 @@
 <div id="when"></div>
 </div>
 </div>
-<div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>分享</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>提醒我</button><button type="button" class="alt" id="install" hidden>安装应用</button></div>
+<div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>分享</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>提醒我</button></div>
 <div id="alertBox" hidden></div>
 <div id="factors"></div>
 </section>
@@ -74,14 +84,12 @@
 <div id="selLbl"></div>
 <div id="tl"></div>
 </div>
-<div class="card">
+<details class="card fold"><summary>技术数据：空间天气和云量</summary>
 <h2>空间天气</h2>
 <div class="grid" id="sw"></div>
-</div>
-<div class="card">
-<h2>所选时间各来源的云量</h2>
+<h2 style="margin-top:18px">所选时间各来源的云量</h2>
 <table><thead><tr><th>来源</th><th>总云量</th><th>低云</th><th>中云</th><th>高云</th></tr></thead><tbody id="mods"></tbody></table>
-</div>
+</details>
 <div class="card prose"><h2>在列维看极光</h2><p>列维是芬兰最大的滑雪胜地，位于北极圈以北约 150 公里，正处极光带内。晴朗的夜晚即使活动较弱也常能看到极光。</p><p>列维山顶和 Immeljärvi 湖周边都是好地点，灯光少，北方视野开阔。</p>
 <h3>建议</h3><ul><li>有灯光的雪道会影响观测：请远离。</li><li>最佳时间通常在 21:00 到 1:00 之间。</li><li>看看热力图：有时 30 公里外就是晴天。</li></ul></div>
 <div class="card prose" id="spots" data-d="levi"><h2>列维最佳极光观测点</h2>
@@ -89,20 +97,20 @@
 <ol class="spots"><li data-id="levitunturi"><div><b>列维山顶</b><p>山顶，高于村镇灯光。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Levitunturi" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li><li data-id="immeljarvi"><div><b>Immeljärvi 湖</b><p>村旁的冰湖，北方地平线开阔。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Immelj%C3%A4rvi%2C%20Kittil%C3%A4" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li><li data-id="pallas"><div><b>Pallas-Yllästunturi 国家公园</b><p>不到一小时车程，没有灯光的山地。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Pallas-Yll%C3%A4stunturi%20National%20Park" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li></ol>
 <p class="mute">位置仅供参考：出发前请确认交通、路况和安全。</p></div>
 <div class="card prose"><h2>其他目的地</h2><ul class="dest"><li><a href="/zh/jiguang/rovaniemi/">罗瓦涅米</a> <span>芬兰拉普兰</span><span class="pp" data-pp="rovaniemi"></span></li><li><a href="/zh/jiguang/inari-saariselka/">伊纳里和萨里色尔卡</a> <span>芬兰拉普兰</span><span class="pp" data-pp="inari-saariselka"></span></li><li><a href="/zh/jiguang/kilpisjarvi/">基尔皮斯耶尔维</a> <span>芬兰拉普兰</span><span class="pp" data-pp="kilpisjarvi"></span></li><li><a href="/zh/jiguang/abisko/">阿比斯库</a> <span>瑞典拉普兰</span><span class="pp" data-pp="abisko"></span></li><li><a href="/zh/jiguang/kiruna/">基律纳</a> <span>瑞典拉普兰</span><span class="pp" data-pp="kiruna"></span></li><li><a href="/zh/jiguang/tromso/">特罗姆瑟</a> <span>挪威北部</span><span class="pp" data-pp="tromso"></span></li><li><a href="/zh/jiguang/alta/">阿尔塔</a> <span>挪威北部</span><span class="pp" data-pp="alta"></span></li><li><a href="/zh/jiguang/lofoten/">罗弗敦群岛</a> <span>挪威</span><span class="pp" data-pp="lofoten"></span></li><li><a href="/zh/jiguang/north-cape/">北角</a> <span>挪威</span><span class="pp" data-pp="cabo-norte"></span></li><li><a href="/zh/jiguang/reykjavik/">雷克雅未克</a> <span>冰岛</span><span class="pp" data-pp="reikiavik"></span></li><li><a href="/zh/jiguang/akureyri/">阿克雷里</a> <span>冰岛北部</span><span class="pp" data-pp="akureyri"></span></li><li><a href="/zh/jiguang/fairbanks/">费尔班克斯</a> <span>阿拉斯加</span><span class="pp" data-pp="fairbanks"></span></li><li><a href="/zh/jiguang/yellowknife/">黄刀镇</a> <span>加拿大</span><span class="pp" data-pp="yellowknife"></span></li></ul></div>
-<div class="card" id="src">
+<details class="card fold" id="src"><summary>数据来源与计算方法</summary>
 <p id="st"></p>
 <p>数据来源：<a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>、<a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp 指数</a>、<a href="https://kp.gfz-potsdam.de/">GFZ Potsdam Hp30</a>（CC BY 4.0）以及实时太阳风（NOAA RTSW）。云量：<a href="https://api.met.no/">MET Norway</a>（CC BY 4.0）、<a href="https://en.ilmatieteenlaitos.fi/open-data">芬兰气象研究所</a>的 MEPS 预报和观测云量（CC BY 4.0）。地图：<a href="https://openfreemap.org">OpenFreeMap</a>，© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>。搜索：<a href="https://nominatim.org/">Nominatim</a>。</p>
 <p>这是估算值：概率 = 该地点可见的极光活动 × 黑暗程度 × 晴空比例 × 月光影响。OVATION 只覆盖未来一小时，之后使用 Kp 预报。</p>
 <p><a href="/zh/privacy/">隐私</a></p>
-</div>
+</details>
 </main>
-<script src="/theme.js?v=mxp9slih"></script>
+<script src="/theme.js?v=mxq9atpj"></script>
 <script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script src="/model.js?v=mxp9slih"></script>
-<script src="/i18n.js?v=mxp9slih"></script>
+<script src="/model.js?v=mxq9atpj"></script>
+<script src="/i18n.js?v=mxq9atpj"></script>
 
-<script src="/app.js?v=mxp9slih"></script>
+<script src="/app.js?v=mxq9atpj"></script>
 </body>
 </html>

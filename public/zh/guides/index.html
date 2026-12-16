@@ -27,25 +27,35 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="stylesheet" href="/app.css?v=mxp9slih">
+<link rel="stylesheet" href="/app.css?v=mxq9atpj">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"极光观赏指南","url":"https://auroras.jesus-rguez1993.workers.dev/zh/guides/","inLanguage":"zh"}</script>
 </head>
 <body>
-<header class="site"><a class="brand" href="/zh/"><i></i>极光预报</a><nav class="langs"><a class="gl" href="/zh/guides/">指南</a><select id="theme" aria-label="外观" hidden><option value="aurora">极光</option><option value="minimal">极简</option><option value="revista">杂志</option></select><select aria-label="Language" onchange="location.href=this.value"><option value="/guias/" lang="es">Español</option><option value="/en/guides/" lang="en">English</option><option value="/fr/guides/" lang="fr">Français</option><option value="/it/guide/" lang="it">Italiano</option><option value="/de/ratgeber/" lang="de">Deutsch</option><option value="/zh/guides/" lang="zh" selected>中文</option></select><noscript><a href="/guias/" hreflang="es">Español</a> <a href="/en/guides/" hreflang="en">English</a> <a href="/fr/guides/" hreflang="fr">Français</a> <a href="/it/guide/" hreflang="it">Italiano</a> <a href="/de/ratgeber/" hreflang="de">Deutsch</a></noscript></nav></header>
+<header class="site"><a class="brand" href="/zh/"><i></i>极光预报</a>
+<details class="menu" id="menu"><summary aria-label="菜单"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>菜单</span></summary>
+<div class="panel">
+<div class="mh">外观</div>
+<div class="seg" id="themes" role="group" aria-label="外观"><button type="button" data-theme="aurora"><i class="sw sw-aurora"></i>极光</button><button type="button" data-theme="minimal"><i class="sw sw-minimal"></i>极简</button><button type="button" data-theme="revista"><i class="sw sw-revista"></i>杂志</button></div>
+<div class="mh">语言</div>
+<div class="langs"><a href="/guias/" hreflang="es" lang="es">Español</a><a href="/en/guides/" hreflang="en" lang="en">English</a><a href="/fr/guides/" hreflang="fr" lang="fr">Français</a><a href="/it/guide/" hreflang="it" lang="it">Italiano</a><a href="/de/ratgeber/" hreflang="de" lang="de">Deutsch</a><a href="/zh/guides/" hreflang="zh" lang="zh" aria-current="true">中文</a></div>
+<div class="mh">前往</div>
+<nav class="go"><a href="/zh/#destinos">目的地</a><a href="/zh/guides/">指南</a><a href="/zh/#faq">常见问题</a><a href="/zh/privacy/">隐私</a></nav>
+<button type="button" class="alt wide" id="install" hidden>安装应用</button>
+</div></details></header>
 <main>
 <nav class="crumbs" aria-label="breadcrumb"><a href="/zh/">首页</a> › 指南</nav>
 <h1>极光指南</h1>
 <p class="lead">出发追极光之前需要知道的事。</p>
 
 <div class="card prose"><ul class="guides"><li><a href="/zh/guides/best-time/">看极光的最佳时间</a><span>什么时候看北极光：最佳月份、夜里最佳时段、需要安排几晚，以及为什么春分秋分前后更容易看到。附目的地的实用指南。</span></li><li><a href="/zh/guides/kp-index/">Kp 指数详解</a><span>Kp 指数是什么、怎么看，以及在拉普兰、冰岛、挪威或更南的地方看极光需要多少 Kp。附 Bz、太阳风和 Hp30 说明。</span></li><li><a href="/zh/guides/phone-photography/">用手机拍极光</a><span>用手机（iPhone 和安卓）拍摄北极光的设置：夜景模式、曝光时间、ISO、对焦和三脚架。拍出清晰照片的技巧。</span></li></ul></div>
-<div class="card" id="src">
+<details class="card fold" id="src"><summary>数据来源与计算方法</summary>
 
 <p>数据来源：<a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>、<a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp 指数</a>、<a href="https://kp.gfz-potsdam.de/">GFZ Potsdam Hp30</a>（CC BY 4.0）以及实时太阳风（NOAA RTSW）。云量：<a href="https://api.met.no/">MET Norway</a>（CC BY 4.0）、<a href="https://en.ilmatieteenlaitos.fi/open-data">芬兰气象研究所</a>的 MEPS 预报和观测云量（CC BY 4.0）。地图：<a href="https://openfreemap.org">OpenFreeMap</a>，© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>。搜索：<a href="https://nominatim.org/">Nominatim</a>。</p>
 <p>这是估算值：概率 = 该地点可见的极光活动 × 黑暗程度 × 晴空比例 × 月光影响。OVATION 只覆盖未来一小时，之后使用 Kp 预报。</p>
 <p><a href="/zh/privacy/">隐私</a></p>
-</div>
+</details>
 </main>
-<script src="/theme.js?v=mxp9slih"></script>
+<script src="/theme.js?v=mxq9atpj"></script>
 
 </body>
 </html>

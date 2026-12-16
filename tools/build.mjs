@@ -113,7 +113,7 @@ function appMarkup(l) {
 <div id="when"></div>
 </div>
 </div>
-<div class="actions"><button type="button" id="share">${ICON.share}${esc(u.share)}</button><button type="button" class="alt" id="alert" aria-expanded="false">${ICON.bell}${esc(u.alert)}</button><button type="button" class="alt" id="install" hidden>${esc(u.install)}</button></div>
+<div class="actions"><button type="button" id="share">${ICON.share}${esc(u.share)}</button><button type="button" class="alt" id="alert" aria-expanded="false">${ICON.bell}${esc(u.alert)}</button></div>
 <div id="alertBox" hidden></div>
 <div id="factors"></div>
 </section>
@@ -129,14 +129,12 @@ function appMarkup(l) {
 <div id="selLbl"></div>
 <div id="tl"></div>
 </div>
-<div class="card">
+<details class="card fold"><summary>${esc(u.tech)}</summary>
 <h2>${t.space}</h2>
 <div class="grid" id="sw"></div>
-</div>
-<div class="card">
-<h2>${t.clouds}</h2>
+<h2 style="margin-top:18px">${t.clouds}</h2>
 <table><thead><tr>${t.th.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody id="mods"></tbody></table>
-</div>`;
+</details>`;
 }
 
 function spotsMarkup(l, d) {
@@ -183,19 +181,29 @@ ${LANGS.map(x => `<link rel="alternate" hreflang="${x === 'zh' ? 'zh-Hans' : x}"
 ${app ? '<link rel="stylesheet" href="/vendor/leaflet.css">\n<link rel="stylesheet" href="/vendor/maplibre-gl.css">\n' : ''}<link rel="stylesheet" href="/app.css?v=${V}">
 ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...x }).replace(/</g, '\\u003c')}</script>\n`).join('')}</head>
 <body${dataAttr}>
-<header class="site"><a class="brand" href="${url.home(l)}"><i></i>${t.brand}</a><nav class="langs">${GUIDE_INDEX[l] ? `<a class="gl" href="${GUIDE_INDEX[l].path}">${GUIDE_INDEX[l].nav}</a>` : ''}<select id="theme" aria-label="${esc(u.theme)}" hidden>${['aurora', 'minimal', 'revista'].map((x, i) => `<option value="${x}">${esc(u.themes[i])}</option>`).join('')}</select><select aria-label="Language" onchange="location.href=this.value">${LANGS.map(x => `<option value="${alts[x]}" lang="${x}"${x === l ? ' selected' : ''}>${LANG_META[x].label}</option>`).join('')}</select><noscript>${LANGS.filter(x => x !== l).map(x => `<a href="${alts[x]}" hreflang="${x}">${LANG_META[x].label}</a>`).join(' ')}</noscript></nav></header>
+<header class="site"><a class="brand" href="${url.home(l)}"><i></i>${t.brand}</a>
+<details class="menu" id="menu"><summary aria-label="${esc(u.menu)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>${esc(u.menu)}</span></summary>
+<div class="panel">
+<div class="mh">${esc(u.theme)}</div>
+<div class="seg" id="themes" role="group" aria-label="${esc(u.theme)}">${['aurora', 'minimal', 'revista'].map((x, i) => `<button type="button" data-theme="${x}"><i class="sw sw-${x}"></i>${esc(u.themes[i])}</button>`).join('')}</div>
+<div class="mh">${esc(u.lang)}</div>
+<div class="langs">${LANGS.map(x => `<a href="${alts[x]}" hreflang="${x}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${LANG_META[x].label}</a>`).join('')}</div>
+<div class="mh">${esc(u.go)}</div>
+<nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a></nav>
+<button type="button" class="alt wide" id="install" hidden>${esc(u.install)}</button>
+</div></details></header>
 <main>
 ${crumbs ? `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map(([n, h]) => h ? `<a href="${h}">${esc(n)}</a>` : esc(n)).join(' › ')}</nav>` : ''}
 <h1>${esc(h1)}</h1>
 ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
 ${app ? appMarkup(l) : ''}
 ${body}
-<div class="card" id="src">
+<details class="card fold" id="src"><summary>${esc(u.srcH)}</summary>
 ${app ? '<p id="st"></p>' : ''}
 <p>${t.sources}</p>
 <p>${t.method}</p>
 <p><a href="${url.privacy(l)}">${t.privacy}</a></p>
-</div>
+</details>
 </main>
 <script src="/theme.js?v=${V}"></script>
 ${app ? `<script src="/vendor/leaflet.js"></script>
@@ -226,12 +234,12 @@ const pages = [];
 for (const l of LANGS) {
   const H = HOME[l], t = UI[l];
   // inicio
-  const faq = `<div class="card prose"><h2>${t.faqH}</h2>${H.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>`;
+  const faq = `<div class="card prose" id="faq"><h2>${t.faqH}</h2>${H.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
   const G = GUIDE_INDEX[l];
   const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${GUIDES.map(g => `<li><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a><span>${esc(g[l].desc.split('.')[0])}.</span></li>`).join('')}</ul></div>` : '';
   write(url.home(l), page({
     l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l,
-    body: `<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>${guidesCard}${faq}`,
+    body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div>${guidesCard}${faq}`,
     jsonld: [
       { '@type': 'WebSite', name: t.brand, url: SITE + url.home(l), inLanguage: l },
       { '@type': 'WebApplication', name: t.brand, url: SITE + url.home(l), applicationCategory: 'TravelApplication', operatingSystem: 'Any', inLanguage: l, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
@@ -275,7 +283,7 @@ ${spotsMarkup(l, d)}
       const others = GUIDES.filter(o => o !== g);
       const body = `<article class="card prose">${x.sec.map(sc => `<h2>${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkify(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkify(li)}</li>`).join('')}</ul>` : ''}`).join('')}
 <p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
-<div class="card prose"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>
+<div class="card prose"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
 <div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
 <div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
       write(gp, page({

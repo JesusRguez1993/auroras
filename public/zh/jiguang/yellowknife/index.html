@@ -29,13 +29,23 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxp9slih">
+<link rel="stylesheet" href="/app.css?v=mxq9atpj">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"今晚黄刀镇极光预报：实时概率与热力图","url":"https://auroras.jesus-rguez1993.workers.dev/zh/jiguang/yellowknife/","inLanguage":"zh","about":{"@type":"Place","name":"黄刀镇","address":{"@type":"PostalAddress","addressCountry":"加拿大"},"geo":{"@type":"GeoCoordinates","latitude":62.454,"longitude":-114.3718}}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"极光预报","item":"https://auroras.jesus-rguez1993.workers.dev/zh/"},{"@type":"ListItem","position":2,"name":"黄刀镇","item":"https://auroras.jesus-rguez1993.workers.dev/zh/jiguang/yellowknife/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"黄刀镇最佳极光观测点","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"TouristAttraction","name":"飞行员纪念碑","description":"俯瞰老城的观景点，方便但有些灯光。"}},{"@type":"ListItem","position":2,"item":{"@type":"TouristAttraction","name":"Prelude 湖","description":"Ingraham Trail 沿线的湖，约 30 分钟车程，非常黑暗。"}},{"@type":"ListItem","position":3,"item":{"@type":"TouristAttraction","name":"极光村","description":"有印第安帐篷和导览的营地（收费）。"}}]}</script>
 </head>
 <body data-lat="62.454" data-lon="-114.3718" data-place="黄刀镇, 加拿大">
-<header class="site"><a class="brand" href="/zh/"><i></i>极光预报</a><nav class="langs"><a class="gl" href="/zh/guides/">指南</a><select id="theme" aria-label="外观" hidden><option value="aurora">极光</option><option value="minimal">极简</option><option value="revista">杂志</option></select><select aria-label="Language" onchange="location.href=this.value"><option value="/auroras/yellowknife/" lang="es">Español</option><option value="/en/northern-lights/yellowknife/" lang="en">English</option><option value="/fr/aurores-boreales/yellowknife/" lang="fr">Français</option><option value="/it/aurora-boreale/yellowknife/" lang="it">Italiano</option><option value="/de/polarlichter/yellowknife/" lang="de">Deutsch</option><option value="/zh/jiguang/yellowknife/" lang="zh" selected>中文</option></select><noscript><a href="/auroras/yellowknife/" hreflang="es">Español</a> <a href="/en/northern-lights/yellowknife/" hreflang="en">English</a> <a href="/fr/aurores-boreales/yellowknife/" hreflang="fr">Français</a> <a href="/it/aurora-boreale/yellowknife/" hreflang="it">Italiano</a> <a href="/de/polarlichter/yellowknife/" hreflang="de">Deutsch</a></noscript></nav></header>
+<header class="site"><a class="brand" href="/zh/"><i></i>极光预报</a>
+<details class="menu" id="menu"><summary aria-label="菜单"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>菜单</span></summary>
+<div class="panel">
+<div class="mh">外观</div>
+<div class="seg" id="themes" role="group" aria-label="外观"><button type="button" data-theme="aurora"><i class="sw sw-aurora"></i>极光</button><button type="button" data-theme="minimal"><i class="sw sw-minimal"></i>极简</button><button type="button" data-theme="revista"><i class="sw sw-revista"></i>杂志</button></div>
+<div class="mh">语言</div>
+<div class="langs"><a href="/auroras/yellowknife/" hreflang="es" lang="es">Español</a><a href="/en/northern-lights/yellowknife/" hreflang="en" lang="en">English</a><a href="/fr/aurores-boreales/yellowknife/" hreflang="fr" lang="fr">Français</a><a href="/it/aurora-boreale/yellowknife/" hreflang="it" lang="it">Italiano</a><a href="/de/polarlichter/yellowknife/" hreflang="de" lang="de">Deutsch</a><a href="/zh/jiguang/yellowknife/" hreflang="zh" lang="zh" aria-current="true">中文</a></div>
+<div class="mh">前往</div>
+<nav class="go"><a href="/zh/#destinos">目的地</a><a href="/zh/guides/">指南</a><a href="/zh/#faq">常见问题</a><a href="/zh/privacy/">隐私</a></nav>
+<button type="button" class="alt wide" id="install" hidden>安装应用</button>
+</div></details></header>
 <main>
 <nav class="crumbs" aria-label="breadcrumb"><a href="/zh/">首页</a> › 黄刀镇</nav>
 <h1>黄刀镇极光预报</h1>
@@ -58,7 +68,7 @@
 <div id="when"></div>
 </div>
 </div>
-<div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>分享</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>提醒我</button><button type="button" class="alt" id="install" hidden>安装应用</button></div>
+<div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>分享</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>提醒我</button></div>
 <div id="alertBox" hidden></div>
 <div id="factors"></div>
 </section>
@@ -74,14 +84,12 @@
 <div id="selLbl"></div>
 <div id="tl"></div>
 </div>
-<div class="card">
+<details class="card fold"><summary>技术数据：空间天气和云量</summary>
 <h2>空间天气</h2>
 <div class="grid" id="sw"></div>
-</div>
-<div class="card">
-<h2>所选时间各来源的云量</h2>
+<h2 style="margin-top:18px">所选时间各来源的云量</h2>
 <table><thead><tr><th>来源</th><th>总云量</th><th>低云</th><th>中云</th><th>高云</th></tr></thead><tbody id="mods"></tbody></table>
-</div>
+</details>
 <div class="card prose"><h2>在黄刀镇看极光</h2><p>黄刀镇位于加拿大西北地区大奴湖畔，正处极光椭圆带下方，气候干燥、地势平坦，晴夜很多。</p><p>如果停留三晚或以上，这里是看到极光概率最高的目的地之一。结冰的湖面和 Ingraham Trail 一带都是好地点。</p>
 <h3>建议</h3><ul><li>有两个季节：八月底到十月（湖未结冰）和十二月到三月。</li><li>隆冬要准备应对零下 40 度。</li><li>开车离开城镇几公里。</li></ul></div>
 <div class="card prose" id="spots" data-d="yellowknife"><h2>黄刀镇最佳极光观测点</h2>
@@ -89,20 +97,20 @@
 <ol class="spots"><li data-id="pilots-monument"><div><b>飞行员纪念碑</b><p>俯瞰老城的观景点，方便但有些灯光。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Pilot's%20Monument%2C%20Yellowknife" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li><li data-id="prelude-lake"><div><b>Prelude 湖</b><p>Ingraham Trail 沿线的湖，约 30 分钟车程，非常黑暗。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Prelude%20Lake%20Territorial%20Park" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li><li data-id="aurora-village"><div><b>极光村</b><p>有印第安帐篷和导览的营地（收费）。</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Aurora%20Village%2C%20Yellowknife" target="_blank" rel="noopener">在 Google 地图中打开</a></div><div class="vote"><button type="button" data-v="1" aria-label="赞">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="踩">👎 <span>0</span></button></div></li></ol>
 <p class="mute">位置仅供参考：出发前请确认交通、路况和安全。</p></div>
 <div class="card prose"><h2>其他目的地</h2><ul class="dest"><li><a href="/zh/jiguang/rovaniemi/">罗瓦涅米</a> <span>芬兰拉普兰</span><span class="pp" data-pp="rovaniemi"></span></li><li><a href="/zh/jiguang/levi/">列维</a> <span>芬兰拉普兰</span><span class="pp" data-pp="levi"></span></li><li><a href="/zh/jiguang/inari-saariselka/">伊纳里和萨里色尔卡</a> <span>芬兰拉普兰</span><span class="pp" data-pp="inari-saariselka"></span></li><li><a href="/zh/jiguang/kilpisjarvi/">基尔皮斯耶尔维</a> <span>芬兰拉普兰</span><span class="pp" data-pp="kilpisjarvi"></span></li><li><a href="/zh/jiguang/abisko/">阿比斯库</a> <span>瑞典拉普兰</span><span class="pp" data-pp="abisko"></span></li><li><a href="/zh/jiguang/kiruna/">基律纳</a> <span>瑞典拉普兰</span><span class="pp" data-pp="kiruna"></span></li><li><a href="/zh/jiguang/tromso/">特罗姆瑟</a> <span>挪威北部</span><span class="pp" data-pp="tromso"></span></li><li><a href="/zh/jiguang/alta/">阿尔塔</a> <span>挪威北部</span><span class="pp" data-pp="alta"></span></li><li><a href="/zh/jiguang/lofoten/">罗弗敦群岛</a> <span>挪威</span><span class="pp" data-pp="lofoten"></span></li><li><a href="/zh/jiguang/north-cape/">北角</a> <span>挪威</span><span class="pp" data-pp="cabo-norte"></span></li><li><a href="/zh/jiguang/reykjavik/">雷克雅未克</a> <span>冰岛</span><span class="pp" data-pp="reikiavik"></span></li><li><a href="/zh/jiguang/akureyri/">阿克雷里</a> <span>冰岛北部</span><span class="pp" data-pp="akureyri"></span></li><li><a href="/zh/jiguang/fairbanks/">费尔班克斯</a> <span>阿拉斯加</span><span class="pp" data-pp="fairbanks"></span></li></ul></div>
-<div class="card" id="src">
+<details class="card fold" id="src"><summary>数据来源与计算方法</summary>
 <p id="st"></p>
 <p>数据来源：<a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>、<a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp 指数</a>、<a href="https://kp.gfz-potsdam.de/">GFZ Potsdam Hp30</a>（CC BY 4.0）以及实时太阳风（NOAA RTSW）。云量：<a href="https://api.met.no/">MET Norway</a>（CC BY 4.0）、<a href="https://en.ilmatieteenlaitos.fi/open-data">芬兰气象研究所</a>的 MEPS 预报和观测云量（CC BY 4.0）。地图：<a href="https://openfreemap.org">OpenFreeMap</a>，© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>。搜索：<a href="https://nominatim.org/">Nominatim</a>。</p>
 <p>这是估算值：概率 = 该地点可见的极光活动 × 黑暗程度 × 晴空比例 × 月光影响。OVATION 只覆盖未来一小时，之后使用 Kp 预报。</p>
 <p><a href="/zh/privacy/">隐私</a></p>
-</div>
+</details>
 </main>
-<script src="/theme.js?v=mxp9slih"></script>
+<script src="/theme.js?v=mxq9atpj"></script>
 <script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script src="/model.js?v=mxp9slih"></script>
-<script src="/i18n.js?v=mxp9slih"></script>
+<script src="/model.js?v=mxq9atpj"></script>
+<script src="/i18n.js?v=mxq9atpj"></script>
 
-<script src="/app.js?v=mxp9slih"></script>
+<script src="/app.js?v=mxq9atpj"></script>
 </body>
 </html>

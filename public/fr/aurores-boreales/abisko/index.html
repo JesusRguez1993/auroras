@@ -29,13 +29,23 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxp9slih">
+<link rel="stylesheet" href="/app.css?v=mxq9atpj">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Aurores boréales à Abisko ce soir : prévisions en direct","url":"https://auroras.jesus-rguez1993.workers.dev/fr/aurores-boreales/abisko/","inLanguage":"fr","about":{"@type":"Place","name":"Abisko","address":{"@type":"PostalAddress","addressCountry":"Laponie suédoise"},"geo":{"@type":"GeoCoordinates","latitude":68.3495,"longitude":18.8312}}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aurores maintenant","item":"https://auroras.jesus-rguez1993.workers.dev/fr/"},{"@type":"ListItem","position":2,"name":"Abisko","item":"https://auroras.jesus-rguez1993.workers.dev/fr/aurores-boreales/abisko/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Meilleurs endroits pour voir les aurores à Abisko","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"TouristAttraction","name":"Aurora Sky Station","description":"Belvédère sur le mont Nuolja, accessible en télésiège (payant)."}},{"@type":"ListItem","position":2,"item":{"@type":"TouristAttraction","name":"Rive du Torneträsk","description":"Le grand lac près du village, horizon nord complètement dégagé."}},{"@type":"ListItem","position":3,"item":{"@type":"TouristAttraction","name":"Aire de repos de Vuoskojaure","description":"Parking au bord de la route E10, près du lac Vuoskojaure. Recommandé par d'autres voyageurs."}},{"@type":"ListItem","position":4,"item":{"@type":"TouristAttraction","name":"Canyon d'Abisko","description":"Canyon de la rivière à quelques minutes à pied, idéal pour les photos."}}]}</script>
 </head>
 <body data-lat="68.3495" data-lon="18.8312" data-place="Abisko, Laponie suédoise">
-<header class="site"><a class="brand" href="/fr/"><i></i>Aurores maintenant</a><nav class="langs"><a class="gl" href="/fr/guides/">Guides</a><select id="theme" aria-label="Apparence" hidden><option value="aurora">Aurore</option><option value="minimal">Minimal</option><option value="revista">Magazine</option></select><select aria-label="Language" onchange="location.href=this.value"><option value="/auroras/abisko/" lang="es">Español</option><option value="/en/northern-lights/abisko/" lang="en">English</option><option value="/fr/aurores-boreales/abisko/" lang="fr" selected>Français</option><option value="/it/aurora-boreale/abisko/" lang="it">Italiano</option><option value="/de/polarlichter/abisko/" lang="de">Deutsch</option><option value="/zh/jiguang/abisko/" lang="zh">中文</option></select><noscript><a href="/auroras/abisko/" hreflang="es">Español</a> <a href="/en/northern-lights/abisko/" hreflang="en">English</a> <a href="/it/aurora-boreale/abisko/" hreflang="it">Italiano</a> <a href="/de/polarlichter/abisko/" hreflang="de">Deutsch</a> <a href="/zh/jiguang/abisko/" hreflang="zh">中文</a></noscript></nav></header>
+<header class="site"><a class="brand" href="/fr/"><i></i>Aurores maintenant</a>
+<details class="menu" id="menu"><summary aria-label="Menu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></summary>
+<div class="panel">
+<div class="mh">Apparence</div>
+<div class="seg" id="themes" role="group" aria-label="Apparence"><button type="button" data-theme="aurora"><i class="sw sw-aurora"></i>Aurore</button><button type="button" data-theme="minimal"><i class="sw sw-minimal"></i>Minimal</button><button type="button" data-theme="revista"><i class="sw sw-revista"></i>Magazine</button></div>
+<div class="mh">Langue</div>
+<div class="langs"><a href="/auroras/abisko/" hreflang="es" lang="es">Español</a><a href="/en/northern-lights/abisko/" hreflang="en" lang="en">English</a><a href="/fr/aurores-boreales/abisko/" hreflang="fr" lang="fr" aria-current="true">Français</a><a href="/it/aurora-boreale/abisko/" hreflang="it" lang="it">Italiano</a><a href="/de/polarlichter/abisko/" hreflang="de" lang="de">Deutsch</a><a href="/zh/jiguang/abisko/" hreflang="zh" lang="zh">中文</a></div>
+<div class="mh">Aller à</div>
+<nav class="go"><a href="/fr/#destinos">Destinations</a><a href="/fr/guides/">Guides</a><a href="/fr/#faq">Questions fréquentes</a><a href="/fr/confidentialite/">Confidentialité</a></nav>
+<button type="button" class="alt wide" id="install" hidden>Installer l&#39;app</button>
+</div></details></header>
 <main>
 <nav class="crumbs" aria-label="breadcrumb"><a href="/fr/">Accueil</a> › Abisko</nav>
 <h1>Prévisions d&#39;aurores à Abisko</h1>
@@ -58,7 +68,7 @@
 <div id="when"></div>
 </div>
 </div>
-<div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Partager</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>M&#39;alerter</button><button type="button" class="alt" id="install" hidden>Installer l&#39;app</button></div>
+<div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Partager</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>M&#39;alerter</button></div>
 <div id="alertBox" hidden></div>
 <div id="factors"></div>
 </section>
@@ -74,14 +84,12 @@
 <div id="selLbl"></div>
 <div id="tl"></div>
 </div>
-<div class="card">
+<details class="card fold"><summary>Données techniques : météo spatiale et nuages</summary>
 <h2>Météo spatiale</h2>
 <div class="grid" id="sw"></div>
-</div>
-<div class="card">
-<h2>Nuages par source à l'heure choisie</h2>
+<h2 style="margin-top:18px">Nuages par source à l'heure choisie</h2>
 <table><thead><tr><th>Source</th><th>Total</th><th>Bas</th><th>Moyens</th><th>Hauts</th></tr></thead><tbody id="mods"></tbody></table>
-</div>
+</details>
 <div class="card prose"><h2>Voir les aurores boréales à Abisko</h2><p>Abisko est célèbre pour son microclimat : les montagnes alentour créent souvent un « trou bleu » de ciel dégagé même quand il fait nuageux autour. C&#39;est l&#39;un des endroits les plus fiables au monde pour les aurores.</p><p>L&#39;Aurora Sky Station sur le mont Nuolja et la rive du lac Torneträsk sont les lieux les plus connus.</p>
 <h3>Conseils</h3><ul><li>Accessible en train depuis Kiruna ou Narvik.</li><li>La rive du lac a un horizon nord dégagé.</li><li>Un Kp 2 suffit généralement pour une aurore visible.</li></ul></div>
 <div class="card prose" id="spots" data-d="abisko"><h2>Meilleurs endroits pour voir les aurores à Abisko</h2>
@@ -89,20 +97,20 @@
 <ol class="spots"><li data-id="sky-station"><div><b>Aurora Sky Station</b><p>Belvédère sur le mont Nuolja, accessible en télésiège (payant).</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Aurora%20Sky%20Station%2C%20Abisko" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div><div class="vote"><button type="button" data-v="1" aria-label="J'aime">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="Je n'aime pas">👎 <span>0</span></button></div></li><li data-id="tornetrask"><div><b>Rive du Torneträsk</b><p>Le grand lac près du village, horizon nord complètement dégagé.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Tornetr%C3%A4sk%2C%20Abisko" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div><div class="vote"><button type="button" data-v="1" aria-label="J'aime">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="Je n'aime pas">👎 <span>0</span></button></div></li><li data-id="parking-viajeros"><div><b>Aire de repos de Vuoskojaure</b><p>Parking au bord de la route E10, près du lac Vuoskojaure. Recommandé par d&#39;autres voyageurs.</p><a href="https://maps.app.goo.gl/Rz4CeCPRPk6MVo8Q6" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div><div class="vote"><button type="button" data-v="1" aria-label="J'aime">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="Je n'aime pas">👎 <span>0</span></button></div></li><li data-id="canon-abisko"><div><b>Canyon d&#39;Abisko</b><p>Canyon de la rivière à quelques minutes à pied, idéal pour les photos.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Abiskoj%C3%A5kka%20canyon" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div><div class="vote"><button type="button" data-v="1" aria-label="J'aime">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="Je n'aime pas">👎 <span>0</span></button></div></li></ol>
 <p class="mute">Emplacements approximatifs : vérifie l'accès, l'état des routes et la sécurité avant d'y aller.</p></div>
 <div class="card prose"><h2>Autres destinations</h2><ul class="dest"><li><a href="/fr/aurores-boreales/rovaniemi/">Rovaniemi</a> <span>Laponie finlandaise</span><span class="pp" data-pp="rovaniemi"></span></li><li><a href="/fr/aurores-boreales/levi/">Levi</a> <span>Laponie finlandaise</span><span class="pp" data-pp="levi"></span></li><li><a href="/fr/aurores-boreales/inari-saariselka/">Inari et Saariselkä</a> <span>Laponie finlandaise</span><span class="pp" data-pp="inari-saariselka"></span></li><li><a href="/fr/aurores-boreales/kilpisjarvi/">Kilpisjärvi</a> <span>Laponie finlandaise</span><span class="pp" data-pp="kilpisjarvi"></span></li><li><a href="/fr/aurores-boreales/kiruna/">Kiruna</a> <span>Laponie suédoise</span><span class="pp" data-pp="kiruna"></span></li><li><a href="/fr/aurores-boreales/tromso/">Tromsø</a> <span>Nord de la Norvège</span><span class="pp" data-pp="tromso"></span></li><li><a href="/fr/aurores-boreales/alta/">Alta</a> <span>Nord de la Norvège</span><span class="pp" data-pp="alta"></span></li><li><a href="/fr/aurores-boreales/lofoten/">Îles Lofoten</a> <span>Norvège</span><span class="pp" data-pp="lofoten"></span></li><li><a href="/fr/aurores-boreales/north-cape/">Cap Nord</a> <span>Norvège</span><span class="pp" data-pp="cabo-norte"></span></li><li><a href="/fr/aurores-boreales/reykjavik/">Reykjavík</a> <span>Islande</span><span class="pp" data-pp="reikiavik"></span></li><li><a href="/fr/aurores-boreales/akureyri/">Akureyri</a> <span>Nord de l&#39;Islande</span><span class="pp" data-pp="akureyri"></span></li><li><a href="/fr/aurores-boreales/fairbanks/">Fairbanks</a> <span>Alaska</span><span class="pp" data-pp="fairbanks"></span></li><li><a href="/fr/aurores-boreales/yellowknife/">Yellowknife</a> <span>Canada</span><span class="pp" data-pp="yellowknife"></span></li></ul></div>
-<div class="card" id="src">
+<details class="card fold" id="src"><summary>Sources et méthode</summary>
 <p id="st"></p>
 <p>Sources : <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">indice Kp</a>, <a href="https://kp.gfz-potsdam.de/">Hp30 du GFZ Potsdam</a> (CC BY 4.0) et vent solaire en temps réel (NOAA RTSW). Nuages : données de <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0), prévision MEPS et nébulosité observée de l'<a href="https://en.ilmatieteenlaitos.fi/open-data">Institut météorologique finlandais</a> (CC BY 4.0). Carte : <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>. Recherche : <a href="https://nominatim.org/">Nominatim</a>.</p>
 <p>C'est une estimation : probabilité = activité aurorale visible depuis le lieu × obscurité × ciel dégagé × effet de la Lune. OVATION ne couvre que l'heure suivante ; au-delà, on utilise la prévision du Kp.</p>
 <p><a href="/fr/confidentialite/">Confidentialité</a></p>
-</div>
+</details>
 </main>
-<script src="/theme.js?v=mxp9slih"></script>
+<script src="/theme.js?v=mxq9atpj"></script>
 <script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script src="/model.js?v=mxp9slih"></script>
-<script src="/i18n.js?v=mxp9slih"></script>
+<script src="/model.js?v=mxq9atpj"></script>
+<script src="/i18n.js?v=mxq9atpj"></script>
 
-<script src="/app.js?v=mxp9slih"></script>
+<script src="/app.js?v=mxq9atpj"></script>
 </body>
 </html>

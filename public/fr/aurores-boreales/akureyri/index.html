@@ -29,13 +29,23 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxp9slih">
+<link rel="stylesheet" href="/app.css?v=mxq9atpj">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Aurores boréales à Akureyri ce soir : prévisions en direct","url":"https://auroras.jesus-rguez1993.workers.dev/fr/aurores-boreales/akureyri/","inLanguage":"fr","about":{"@type":"Place","name":"Akureyri","address":{"@type":"PostalAddress","addressCountry":"Nord de l'Islande"},"geo":{"@type":"GeoCoordinates","latitude":65.6885,"longitude":-18.1262}}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aurores maintenant","item":"https://auroras.jesus-rguez1993.workers.dev/fr/"},{"@type":"ListItem","position":2,"name":"Akureyri","item":"https://auroras.jesus-rguez1993.workers.dev/fr/aurores-boreales/akureyri/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Meilleurs endroits pour voir les aurores à Akureyri","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"TouristAttraction","name":"Kjarnaskógur","description":"Forêt au sud de la ville, à quelques minutes en voiture."}},{"@type":"ListItem","position":2,"item":{"@type":"TouristAttraction","name":"Goðafoss","description":"La cascade des dieux, à 30 minutes ; aurores au-dessus de la cascade."}},{"@type":"ListItem","position":3,"item":{"@type":"TouristAttraction","name":"Lac Mývatn","description":"Zone volcanique à une heure, avec certains des ciels les plus dégagés d'Islande."}}]}</script>
 </head>
 <body data-lat="65.6885" data-lon="-18.1262" data-place="Akureyri, Nord de l&#39;Islande">
-<header class="site"><a class="brand" href="/fr/"><i></i>Aurores maintenant</a><nav class="langs"><a class="gl" href="/fr/guides/">Guides</a><select id="theme" aria-label="Apparence" hidden><option value="aurora">Aurore</option><option value="minimal">Minimal</option><option value="revista">Magazine</option></select><select aria-label="Language" onchange="location.href=this.value"><option value="/auroras/akureyri/" lang="es">Español</option><option value="/en/northern-lights/akureyri/" lang="en">English</option><option value="/fr/aurores-boreales/akureyri/" lang="fr" selected>Français</option><option value="/it/aurora-boreale/akureyri/" lang="it">Italiano</option><option value="/de/polarlichter/akureyri/" lang="de">Deutsch</option><option value="/zh/jiguang/akureyri/" lang="zh">中文</option></select><noscript><a href="/auroras/akureyri/" hreflang="es">Español</a> <a href="/en/northern-lights/akureyri/" hreflang="en">English</a> <a href="/it/aurora-boreale/akureyri/" hreflang="it">Italiano</a> <a href="/de/polarlichter/akureyri/" hreflang="de">Deutsch</a> <a href="/zh/jiguang/akureyri/" hreflang="zh">中文</a></noscript></nav></header>
+<header class="site"><a class="brand" href="/fr/"><i></i>Aurores maintenant</a>
+<details class="menu" id="menu"><summary aria-label="Menu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></summary>
+<div class="panel">
+<div class="mh">Apparence</div>
+<div class="seg" id="themes" role="group" aria-label="Apparence"><button type="button" data-theme="aurora"><i class="sw sw-aurora"></i>Aurore</button><button type="button" data-theme="minimal"><i class="sw sw-minimal"></i>Minimal</button><button type="button" data-theme="revista"><i class="sw sw-revista"></i>Magazine</button></div>
+<div class="mh">Langue</div>
+<div class="langs"><a href="/auroras/akureyri/" hreflang="es" lang="es">Español</a><a href="/en/northern-lights/akureyri/" hreflang="en" lang="en">English</a><a href="/fr/aurores-boreales/akureyri/" hreflang="fr" lang="fr" aria-current="true">Français</a><a href="/it/aurora-boreale/akureyri/" hreflang="it" lang="it">Italiano</a><a href="/de/polarlichter/akureyri/" hreflang="de" lang="de">Deutsch</a><a href="/zh/jiguang/akureyri/" hreflang="zh" lang="zh">中文</a></div>
+<div class="mh">Aller à</div>
+<nav class="go"><a href="/fr/#destinos">Destinations</a><a href="/fr/guides/">Guides</a><a href="/fr/#faq">Questions fréquentes</a><a href="/fr/confidentialite/">Confidentialité</a></nav>
+<button type="button" class="alt wide" id="install" hidden>Installer l&#39;app</button>
+</div></details></header>
 <main>
 <nav class="crumbs" aria-label="breadcrumb"><a href="/fr/">Accueil</a> › Akureyri</nav>
 <h1>Prévisions d&#39;aurores à Akureyri</h1>
@@ -58,7 +68,7 @@
 <div id="when"></div>
 </div>
 </div>
-<div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Partager</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>M&#39;alerter</button><button type="button" class="alt" id="install" hidden>Installer l&#39;app</button></div>
+<div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Partager</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>M&#39;alerter</button></div>
 <div id="alertBox" hidden></div>
 <div id="factors"></div>
 </section>
@@ -74,14 +84,12 @@
 <div id="selLbl"></div>
 <div id="tl"></div>
 </div>
-<div class="card">
+<details class="card fold"><summary>Données techniques : météo spatiale et nuages</summary>
 <h2>Météo spatiale</h2>
 <div class="grid" id="sw"></div>
-</div>
-<div class="card">
-<h2>Nuages par source à l'heure choisie</h2>
+<h2 style="margin-top:18px">Nuages par source à l'heure choisie</h2>
 <table><thead><tr><th>Source</th><th>Total</th><th>Bas</th><th>Moyens</th><th>Hauts</th></tr></thead><tbody id="mods"></tbody></table>
-</div>
+</details>
 <div class="card prose"><h2>Voir les aurores boréales à Akureyri</h2><p>Akureyri, la « capitale du nord » islandaise, est au bord du fjord Eyjafjörður, abritée par les montagnes. Elle a souvent un ciel plus dégagé que Reykjavík et le sud.</p><p>En sortant de la ville le long du fjord ou vers le lac Mývatn, à une heure, le ciel est très sombre.</p>
 <h3>Conseils</h3><ul><li>Mývatn est l&#39;un des meilleurs endroits d&#39;Islande pour les aurores.</li><li>Vérifie l&#39;état des routes avant de partir.</li><li>Un Kp 2–3 suffit déjà.</li></ul></div>
 <div class="card prose" id="spots" data-d="akureyri"><h2>Meilleurs endroits pour voir les aurores à Akureyri</h2>
@@ -89,20 +97,20 @@
 <ol class="spots"><li data-id="kjarnaskogur"><div><b>Kjarnaskógur</b><p>Forêt au sud de la ville, à quelques minutes en voiture.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Kjarnask%C3%B3gur%2C%20Akureyri" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div><div class="vote"><button type="button" data-v="1" aria-label="J'aime">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="Je n'aime pas">👎 <span>0</span></button></div></li><li data-id="godafoss"><div><b>Goðafoss</b><p>La cascade des dieux, à 30 minutes ; aurores au-dessus de la cascade.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Go%C3%B0afoss" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div><div class="vote"><button type="button" data-v="1" aria-label="J'aime">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="Je n'aime pas">👎 <span>0</span></button></div></li><li data-id="myvatn"><div><b>Lac Mývatn</b><p>Zone volcanique à une heure, avec certains des ciels les plus dégagés d&#39;Islande.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=M%C3%BDvatn" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div><div class="vote"><button type="button" data-v="1" aria-label="J'aime">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="Je n'aime pas">👎 <span>0</span></button></div></li></ol>
 <p class="mute">Emplacements approximatifs : vérifie l'accès, l'état des routes et la sécurité avant d'y aller.</p></div>
 <div class="card prose"><h2>Autres destinations</h2><ul class="dest"><li><a href="/fr/aurores-boreales/rovaniemi/">Rovaniemi</a> <span>Laponie finlandaise</span><span class="pp" data-pp="rovaniemi"></span></li><li><a href="/fr/aurores-boreales/levi/">Levi</a> <span>Laponie finlandaise</span><span class="pp" data-pp="levi"></span></li><li><a href="/fr/aurores-boreales/inari-saariselka/">Inari et Saariselkä</a> <span>Laponie finlandaise</span><span class="pp" data-pp="inari-saariselka"></span></li><li><a href="/fr/aurores-boreales/kilpisjarvi/">Kilpisjärvi</a> <span>Laponie finlandaise</span><span class="pp" data-pp="kilpisjarvi"></span></li><li><a href="/fr/aurores-boreales/abisko/">Abisko</a> <span>Laponie suédoise</span><span class="pp" data-pp="abisko"></span></li><li><a href="/fr/aurores-boreales/kiruna/">Kiruna</a> <span>Laponie suédoise</span><span class="pp" data-pp="kiruna"></span></li><li><a href="/fr/aurores-boreales/tromso/">Tromsø</a> <span>Nord de la Norvège</span><span class="pp" data-pp="tromso"></span></li><li><a href="/fr/aurores-boreales/alta/">Alta</a> <span>Nord de la Norvège</span><span class="pp" data-pp="alta"></span></li><li><a href="/fr/aurores-boreales/lofoten/">Îles Lofoten</a> <span>Norvège</span><span class="pp" data-pp="lofoten"></span></li><li><a href="/fr/aurores-boreales/north-cape/">Cap Nord</a> <span>Norvège</span><span class="pp" data-pp="cabo-norte"></span></li><li><a href="/fr/aurores-boreales/reykjavik/">Reykjavík</a> <span>Islande</span><span class="pp" data-pp="reikiavik"></span></li><li><a href="/fr/aurores-boreales/fairbanks/">Fairbanks</a> <span>Alaska</span><span class="pp" data-pp="fairbanks"></span></li><li><a href="/fr/aurores-boreales/yellowknife/">Yellowknife</a> <span>Canada</span><span class="pp" data-pp="yellowknife"></span></li></ul></div>
-<div class="card" id="src">
+<details class="card fold" id="src"><summary>Sources et méthode</summary>
 <p id="st"></p>
 <p>Sources : <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">indice Kp</a>, <a href="https://kp.gfz-potsdam.de/">Hp30 du GFZ Potsdam</a> (CC BY 4.0) et vent solaire en temps réel (NOAA RTSW). Nuages : données de <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0), prévision MEPS et nébulosité observée de l'<a href="https://en.ilmatieteenlaitos.fi/open-data">Institut météorologique finlandais</a> (CC BY 4.0). Carte : <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>. Recherche : <a href="https://nominatim.org/">Nominatim</a>.</p>
 <p>C'est une estimation : probabilité = activité aurorale visible depuis le lieu × obscurité × ciel dégagé × effet de la Lune. OVATION ne couvre que l'heure suivante ; au-delà, on utilise la prévision du Kp.</p>
 <p><a href="/fr/confidentialite/">Confidentialité</a></p>
-</div>
+</details>
 </main>
-<script src="/theme.js?v=mxp9slih"></script>
+<script src="/theme.js?v=mxq9atpj"></script>
 <script src="/vendor/leaflet.js"></script>
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/leaflet-maplibre-gl.js"></script>
-<script src="/model.js?v=mxp9slih"></script>
-<script src="/i18n.js?v=mxp9slih"></script>
+<script src="/model.js?v=mxq9atpj"></script>
+<script src="/i18n.js?v=mxq9atpj"></script>
 
-<script src="/app.js?v=mxp9slih"></script>
+<script src="/app.js?v=mxq9atpj"></script>
 </body>
 </html>

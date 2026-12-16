@@ -27,24 +27,34 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="stylesheet" href="/app.css?v=mxp9slih">
+<link rel="stylesheet" href="/app.css?v=mxq9atpj">
 </head>
 <body>
-<header class="site"><a class="brand" href="/zh/"><i></i>极光预报</a><nav class="langs"><a class="gl" href="/zh/guides/">指南</a><select id="theme" aria-label="外观" hidden><option value="aurora">极光</option><option value="minimal">极简</option><option value="revista">杂志</option></select><select aria-label="Language" onchange="location.href=this.value"><option value="/privacidad/" lang="es">Español</option><option value="/en/privacy/" lang="en">English</option><option value="/fr/confidentialite/" lang="fr">Français</option><option value="/it/privacy/" lang="it">Italiano</option><option value="/de/datenschutz/" lang="de">Deutsch</option><option value="/zh/privacy/" lang="zh" selected>中文</option></select><noscript><a href="/privacidad/" hreflang="es">Español</a> <a href="/en/privacy/" hreflang="en">English</a> <a href="/fr/confidentialite/" hreflang="fr">Français</a> <a href="/it/privacy/" hreflang="it">Italiano</a> <a href="/de/datenschutz/" hreflang="de">Deutsch</a></noscript></nav></header>
+<header class="site"><a class="brand" href="/zh/"><i></i>极光预报</a>
+<details class="menu" id="menu"><summary aria-label="菜单"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>菜单</span></summary>
+<div class="panel">
+<div class="mh">外观</div>
+<div class="seg" id="themes" role="group" aria-label="外观"><button type="button" data-theme="aurora"><i class="sw sw-aurora"></i>极光</button><button type="button" data-theme="minimal"><i class="sw sw-minimal"></i>极简</button><button type="button" data-theme="revista"><i class="sw sw-revista"></i>杂志</button></div>
+<div class="mh">语言</div>
+<div class="langs"><a href="/privacidad/" hreflang="es" lang="es">Español</a><a href="/en/privacy/" hreflang="en" lang="en">English</a><a href="/fr/confidentialite/" hreflang="fr" lang="fr">Français</a><a href="/it/privacy/" hreflang="it" lang="it">Italiano</a><a href="/de/datenschutz/" hreflang="de" lang="de">Deutsch</a><a href="/zh/privacy/" hreflang="zh" lang="zh" aria-current="true">中文</a></div>
+<div class="mh">前往</div>
+<nav class="go"><a href="/zh/#destinos">目的地</a><a href="/zh/guides/">指南</a><a href="/zh/#faq">常见问题</a><a href="/zh/privacy/">隐私</a></nav>
+<button type="button" class="alt wide" id="install" hidden>安装应用</button>
+</div></details></header>
 <main>
 
 <h1>隐私</h1>
 
 
 <div class="card prose"><p>本网站无需注册，也不会在任何服务器上保存个人数据。</p><p>你最后查询的地点和部分预报数据仅保存在你的浏览器中（本地存储），以便页面更快加载。你可以在浏览器设置中清除它们。</p><p>如果你使用&quot;我的位置&quot;，位置会在你的设备上使用，并以约 1 公里的精度发送到我们的服务器以获取天气数据。它不会与你关联，也不会用于其他用途。</p><p>本网站托管在 Cloudflare 上，出于安全原因，Cloudflare 可能记录访问的技术数据（例如 IP 地址）。地图由 OpenFreeMap 加载。地点投票使用由 IP 派生的加密代码保存，从不保存 IP 本身。</p><p>如果你开启提醒，我们会保存浏览器提供的通知地址（一个技术链接，不含姓名或邮箱）、所选地点、阈值、语言和时区，仅用于发送提醒。删除提醒或屏蔽通知后即会删除。</p><p>如果将来显示广告（Google AdSense），在使用广告 Cookie 之前会征求你的同意，并更新本页面。</p></div>
-<div class="card" id="src">
+<details class="card fold" id="src"><summary>数据来源与计算方法</summary>
 
 <p>数据来源：<a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC OVATION</a>、<a href="https://www.swpc.noaa.gov/products/planetary-k-index">Kp 指数</a>、<a href="https://kp.gfz-potsdam.de/">GFZ Potsdam Hp30</a>（CC BY 4.0）以及实时太阳风（NOAA RTSW）。云量：<a href="https://api.met.no/">MET Norway</a>（CC BY 4.0）、<a href="https://en.ilmatieteenlaitos.fi/open-data">芬兰气象研究所</a>的 MEPS 预报和观测云量（CC BY 4.0）。地图：<a href="https://openfreemap.org">OpenFreeMap</a>，© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>。搜索：<a href="https://nominatim.org/">Nominatim</a>。</p>
 <p>这是估算值：概率 = 该地点可见的极光活动 × 黑暗程度 × 晴空比例 × 月光影响。OVATION 只覆盖未来一小时，之后使用 Kp 预报。</p>
 <p><a href="/zh/privacy/">隐私</a></p>
-</div>
+</details>
 </main>
-<script src="/theme.js?v=mxp9slih"></script>
+<script src="/theme.js?v=mxq9atpj"></script>
 
 </body>
 </html>

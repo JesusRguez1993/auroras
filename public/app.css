@@ -146,4 +146,35 @@ ol.spots p{margin:2px 0 4px;font-size:14px;color:var(--mute)}ol.spots a{font-siz
 .crumbs{font-size:13px;color:var(--mute);margin-top:6px}.crumbs a{color:var(--mute)}
 .cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:600;text-decoration:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:2000;box-shadow:var(--shadow)}
-@media(max-width:520px){header.site{padding:12px 12px 0}header.site .brand{font-size:16px}nav.langs{flex-wrap:nowrap;gap:6px}nav.langs .gl{display:none}nav.langs select{max-width:31vw;font-size:13px;padding:4px 6px;min-height:36px}}
+/* menú */
+header.site{position:relative;z-index:1500}
+details.menu{position:relative}
+details.menu>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600;font-size:14px;user-select:none}
+details.menu>summary::-webkit-details-marker{display:none}
+details.menu>summary svg{width:20px;height:20px}
+details.menu[open]>summary{border-color:var(--acc)}
+details.menu .panel{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 24px));background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:pop .16s ease-out}
+html[data-theme=revista] details.menu .panel{background:#fff;box-shadow:0 20px 50px rgba(13,34,54,.18)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.panel .mh{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin:12px 0 8px}.panel .mh:first-child{margin-top:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:64px;padding:8px 4px;border-radius:var(--r2);background:transparent;color:var(--ink);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.sw{width:28px;height:18px;border-radius:6px;display:block;border:1px solid rgba(128,128,128,.35)}
+.sw-aurora{background:linear-gradient(135deg,#050b16 30%,#2bf5a0 60%,#8f6bff)}.sw-minimal{background:linear-gradient(135deg,#000 55%,#c9ff5c 56%)}.sw-revista{background:linear-gradient(135deg,#eef3f7 55%,#0b6e61 56%)}
+.panel .langs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.panel .langs a,.panel .go a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:var(--r2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+.panel .langs a[aria-current]{border-color:var(--acc);font-weight:700}
+.panel .go{display:grid;grid-template-columns:1fr 1fr;gap:6px}.panel .go a{text-align:center;padding:4px 8px;line-height:1.2}
+.panel .wide{width:100%;margin-top:12px}
+/* bloques plegables */
+details.fold>summary{cursor:pointer;font:600 16px var(--head);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:28px}
+details.fold>summary::after,details.qa>summary::after{content:'+';font-size:22px;line-height:1;color:var(--mute);flex:none}
+details.fold[open]>summary::after,details.qa[open]>summary::after{content:'–'}
+details.fold>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.fold[open]>summary{margin-bottom:14px}
+details.qa{border-top:1px solid var(--line);padding:4px 0}details.qa:first-of-type{border-top:0}
+details.qa>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;font:600 16px var(--head);padding:10px 0}
+details.qa p{margin:0 0 12px;color:var(--mute)}
+#destinos,#faq{scroll-margin-top:16px}
+@media(max-width:520px){ul.dest{grid-template-columns:1fr 1fr;gap:8px}ul.dest li{padding:10px}ul.dest a{font-size:15px}.pp{font-size:12px;gap:4px}}
