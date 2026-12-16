@@ -3,8 +3,8 @@
 export const HOME_NEW = {
   es: {
     live: 'En directo', h1: '¿Se encenderá el cielo esta noche?',
-    gaugeLbl: 'Índice Kp ahora', bz: 'Bz (nT)', bzNeg: 'favorable', bzPos: 'desfavorable', speed: 'Viento km/s', max24: 'Kp máx. 24 h',
-    where: 'auroras en', reach: 'llegan hasta el', nowL: 'ahora', geo: 'Ver mi ubicación', alert: 'Avisarme',
+    gaugeLbl: 'Índice Kp ahora', calm: 'calma', storm: 'tormenta', bz: 'Bz (nT)', bzNeg: 'favorable', bzPos: 'desfavorable', speed: 'Viento km/s', max24: 'Kp máx. 24 h',
+    where: 'Auroras en', reach: 'Llegan hasta el', nowL: 'ahora', geo: 'Ver mi ubicación', alert: 'Avisarme',
     lookH: 'Dónde mirar esta noche', all: 'Todos', need: 'Basta con Kp', tonight: 'mejor a las', loading: 'Calculando…', none: 'sin datos',
     mapH: 'Mapa de la aurora', tabs: [['Europa', 64, 15, 3], ['Norteamérica', 60, -110, 2], ['Atlántico N.', 64, -25, 3]],
     limit: 'Límite sur con Kp', yourH: 'Tu sitio: probabilidad hora a hora',

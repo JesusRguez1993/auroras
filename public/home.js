@@ -17,12 +17,11 @@
       $('hxT').textContent = hm(now);
       if (cur != null) {
         curKp = cur;
-        const a = Math.PI * (1 - Math.min(9, Math.max(0, cur)) / 9);
-        $('hxNd').setAttribute('x2', (150 + 95 * Math.cos(a)).toFixed(1)); $('hxNd').setAttribute('y2', (150 - 95 * Math.sin(a)).toFixed(1));
+        $('hxNd').style.left = (Math.min(9, Math.max(0, cur)) / 9 * 100).toFixed(1) + '%';
+        $('hxLv1').textContent = lvl(cur); $('hxLv1').style.color = col(cur);
         $('hxKp').textContent = f1(cur); $('hxKp').style.color = col(cur);
         const reg = D.regions.filter(x => x[0] <= Math.round(cur)).map(x => x[1]);
-        $('hxLvl').textContent = lvl(cur) + ' · ' + (reg.length > 1 ? T.reach + ' ' + reg.slice(-1)[0].replace(/^(además|incluso)\s+/, '') : T.where + ' ' + reg[0]);
-        $('hxLvl').style.color = col(cur);
+        $('hxLvl').textContent = (reg.length > 1 ? T.reach + ' ' + reg.slice(-1)[0].replace(/^(además|incluso)\s+/, '') : T.where + ' ' + reg[0]);
         try { limit(cur); } catch (e) { console.error('limit', e); }
       }
       $('hxBz').textContent = f1(s.bz); $('hxBzT').textContent = s.bz == null ? '' : s.bz < 0 ? T.bzNeg : T.bzPos;

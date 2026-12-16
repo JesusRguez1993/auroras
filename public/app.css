@@ -214,13 +214,15 @@ html[data-theme=revista] .hx{background:var(--hero);color:#f2f8ff;border:0;--mut
 html[data-theme=revista] .hx-live{color:#3ff0b0}
 .hx-live i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:hxp 2s infinite}@keyframes hxp{50%{opacity:.35}}
 .hx h1{margin:12px 0 14px;font-size:clamp(28px,6vw,46px)}
-.hx-g{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;text-align:center;max-width:520px}
-.hx-g svg{width:100%;max-width:320px;display:block;margin:0 auto;color:var(--ink)}
-.hx-ax{fill:var(--mute);font-size:12px}
-.hx-kp{font:700 40px/1 var(--head);margin-top:2px}
-.hx-lvl{margin:6px 0 10px;font-weight:600;font-size:14px;min-height:1.3em}
+.hx-g{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 12px;max-width:520px}
+.hx-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hx-kp{font:700 32px/1 var(--head)}.hx-lv1{font-weight:700;font-size:15px}
+.hx-bar{position:relative;height:14px;margin:14px 0 6px;border-radius:999px;background:linear-gradient(90deg,#0f6b55 0%,#2bd68c 25%,#c8ff3c 38%,#ffe628 50%,#ff9f1c 64%,#ff4d6d 82%,#c64dff 100%);box-shadow:0 0 18px rgba(43,245,160,.3)}
+.hx-bar i{position:absolute;left:0;top:-6px;width:6px;height:26px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff;transition:left .6s}
+.hx-ax{position:relative;height:16px;color:var(--mute);font-size:11px}.hx-ax span{position:absolute;transform:translateX(-50%)}.hx-ax span:first-child{left:0;transform:none}.hx-ax span:last-child{right:0;transform:none}
+.hx-lvl{margin:4px 0 10px;font-size:13px;color:var(--mute);min-height:1.3em}
 .hx-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:10px}
-.hx-st b{display:block;font-size:18px}.hx-st small{color:var(--mute);font-size:11px;line-height:1.3}.hx-st em{font-style:normal}
+.hx-st{text-align:center}.hx-st b{display:block;font-size:18px}.hx-st small{color:var(--mute);font-size:11px;line-height:1.3}.hx-st em{font-style:normal}
 .hx-act{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.hx-act button{flex:1 1 140px;display:inline-flex;gap:8px;align-items:center;justify-content:center}.hx-act svg{width:16px;height:16px}
 html[data-theme=revista] .hx-act .alt{color:#f2f8ff}
 .hx-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 10px}.hx-hd h2{margin:0;font-size:21px}

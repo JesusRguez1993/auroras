@@ -288,17 +288,15 @@ ${scripts}
 function homeNew(l) {
   const T = HOME_NEW[l];
   const dests = DESTINATIONS.filter(d => !d.south).map(d => ({ s: d.slug, n: dName(l, d), c: dCountry(l, d), u: url.dest(l, d), k: kpNeed(d.lat, d.lon).k }));
-  const arc = (a0, a1, c) => { const P = a => [150 + 120 * Math.cos(Math.PI * (1 - a / 9)), 150 - 120 * Math.sin(Math.PI * (1 - a / 9))].map(v => v.toFixed(1)).join(' '); return `<path d="M${P(a0)} A120 120 0 0 1 ${P(a1)}" stroke="${c}"/>`; };
   const top = `<section class="hx">
 <div class="hx-live"><i></i>${esc(T.live)} · <span id="hxT">–</span></div>
 <h1>${esc(T.h1)}</h1>
 <div class="hx-g">
-<svg viewBox="0 0 300 172" role="img" aria-labelledby="hxKpL"><g fill="none" stroke-width="22">${arc(0.05, 2.95, '#2bd68c')}${arc(3.05, 3.95, '#c8ff3c')}${arc(4.05, 4.95, '#ffe628')}${arc(5.05, 6.95, '#ff9f1c')}${arc(7.05, 8.95, '#ff4d6d')}</g>
-<line id="hxNd" x1="150" y1="150" x2="55" y2="150" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="150" r="10" fill="currentColor"/>
-<text x="22" y="170" class="hx-ax">0</text><text x="270" y="170" class="hx-ax">9</text></svg>
-<div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b></div>
+<div class="hx-row"><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b></div><span class="hx-lv1" id="hxLv1"></span></div>
+<div class="hx-bar" role="img" aria-labelledby="hxKpL"><i id="hxNd"></i></div>
+<div class="hx-ax"><span>0 ${esc(T.calm)}</span><span style="left:33.3%">3</span><span style="left:55.6%">5 ${esc(T.storm)}</span><span>9</span></div>
 <p class="hx-lvl" id="hxLvl"></p>
-<div class="hx-st"><div><b id="hxBz">–</b><small>${esc(T.bz)}<br><em id="hxBzT"></em></small></div><div><b id="hxV">–</b><small>${esc(T.speed)}</small></div><div><b id="hxMax">–</b><small>${esc(T.max24)}</small></div></div>
+<div class="hx-st"><div><b id="hxBz">–</b><small>${esc(T.bz)} <em id="hxBzT"></em></small></div><div><b id="hxV">–</b><small>${esc(T.speed)}</small></div><div><b id="hxMax">–</b><small>${esc(T.max24)}</small></div></div>
 </div>
 <div class="hx-act"><button type="button" id="hxGeo">${ICON.pin}${esc(T.geo)}</button><button type="button" class="alt" id="hxAlert">${ICON.bell}${esc(T.alert)}</button></div>
 </section>
