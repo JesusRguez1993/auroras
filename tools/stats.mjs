@@ -8,7 +8,7 @@ async function q(query) {
   return j.data.viewer.accounts[0];
 }
 const F = `datetime_geq:"${iso(from)}", datetime_leq:"${iso(to)}"`;
-const rum = dim => `rumPageloadEventsAdaptiveGroups(limit:15, filter:{siteTag:"${SITE}", ${F}}, orderBy:[count_DESC]) { count sum { visits } dimensions { ${dim} } }`;
+const rum = dim => `rumPageloadEventsAdaptiveGroups(limit:15, filter:{${F}}, orderBy:[count_DESC]) { count sum { visits } dimensions { ${dim} } }`;
 const out = { horas: H, desde: iso(from), hasta: iso(to) };
 const a = await q(`{ viewer { accounts(filter:{accountTag:"${A}"}) {
   total: ${rum('date')}
@@ -16,7 +16,7 @@ const a = await q(`{ viewer { accounts(filter:{accountTag:"${A}"}) {
   countries: ${rum('countryName')}
   refs: ${rum('refererHost')}
   devices: ${rum('deviceType')}
-  hourly: rumPageloadEventsAdaptiveGroups(limit:48, filter:{siteTag:"${SITE}", ${F}}, orderBy:[datetimeHour_ASC]) { count sum { visits } dimensions { datetimeHour } }
+  hourly: rumPageloadEventsAdaptiveGroups(limit:48, filter:{${F}}, orderBy:[datetimeHour_ASC]) { count sum { visits } dimensions { datetimeHour } }
 } } }`);
 out.web = a.err ? { error: a.err } : a;
 const w = await q(`{ viewer { accounts(filter:{accountTag:"${A}"}) {
