@@ -206,3 +206,57 @@ footer.sitef{text-align:center;font-size:.85rem;color:var(--mute);padding:18px 1
 .kpleg{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem;margin-top:6px;gap:8px;flex-wrap:wrap}
 .kptab td,.kptab th{padding:4px 8px}
 .ctry{margin:0 0 6px;font-weight:600}
+/* ---------- portada nueva (maqueta G) ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hx{margin:4px 0 18px;padding:18px;border-radius:var(--r);border:1px solid var(--line);background:radial-gradient(80% 60% at 15% 0%,rgba(43,245,160,.22),transparent 70%),radial-gradient(60% 50% at 95% 10%,rgba(143,107,255,.26),transparent 70%),var(--panel)}
+html[data-theme=revista] .hx{background:var(--hero);color:#f2f8ff;border:0;--mute:#a9c4dc;--line:rgba(255,255,255,.16);--panel2:rgba(255,255,255,.08)}
+.hx-live{display:inline-flex;gap:7px;align-items:center;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600}
+html[data-theme=revista] .hx-live{color:#3ff0b0}
+.hx-live i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:hxp 2s infinite}@keyframes hxp{50%{opacity:.35}}
+.hx h1{margin:12px 0 14px;font-size:clamp(28px,6vw,46px)}
+.hx-g{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;text-align:center;max-width:520px}
+.hx-g svg{width:100%;max-width:320px;display:block;margin:0 auto;color:var(--ink)}
+.hx-ax{fill:var(--mute);font-size:12px}
+.hx-kp{font:700 40px/1 var(--head);margin-top:2px}
+.hx-lvl{margin:6px 0 10px;font-weight:600;font-size:14px;min-height:1.3em}
+.hx-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.hx-st b{display:block;font-size:18px}.hx-st small{color:var(--mute);font-size:11px;line-height:1.3}.hx-st em{font-style:normal}
+.hx-act{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.hx-act button{flex:1 1 140px;display:inline-flex;gap:8px;align-items:center;justify-content:center}.hx-act svg{width:16px;height:16px}
+html[data-theme=revista] .hx-act .alt{color:#f2f8ff}
+.hx-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 10px}.hx-hd h2{margin:0;font-size:21px}
+.hx-look{margin-bottom:18px}
+.hx-cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.hx-cards::-webkit-scrollbar{display:none}
+.hx-c{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;gap:2px;min-height:150px;padding:12px;border-radius:16px;border:1px solid var(--line);text-decoration:none;color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--cc,#2bf5a0) 35%,transparent),transparent 75%),var(--panel)}
+.hx-c b{margin-top:auto;font-size:16px}.hx-c small{color:var(--mute)}.hx-c em{font-style:normal;font-size:12px;color:var(--mute)}
+.hx-p{align-self:flex-start;font-weight:700;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--panel2);color:var(--ink)}
+.hx-p.on{background:var(--cc);color:#04121f}
+.hx-tabs{display:flex;gap:8px;overflow-x:auto;margin:-2px 0 10px;scrollbar-width:none}
+.hx-tabs button{min-height:40px;padding:0 14px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.hx-tabs button.on{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.hx-lim{color:#ff8aa1;font:600 11px/1.2 var(--body);background:rgba(5,11,22,.75);padding:2px 6px;border-radius:6px;white-space:nowrap}
+.hx-seen{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column}
+.hx-seen li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.hx-seen li:last-child{border:0}
+.hx-seen i{flex:none;width:14px;height:14px;border-radius:50%}.hx-seen b{display:block;font-size:15px}.hx-seen small{color:var(--mute)}
+.wide{width:100%}
+.hx-seenb{background:#8f6bff;color:#fff}
+.hx-plan{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:10px}
+.hx-plan li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;column-gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.hx-plan li::before{content:counter(s);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-weight:700}
+.hx-plan span{color:var(--mute);font-size:14px}
+dialog.dlg{width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:1px solid var(--line);border-radius:var(--r);background:var(--panel2);color:var(--ink);padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+html[data-theme=revista] dialog.dlg{background:#fff}
+dialog.dlg::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+dialog.dlg h2{font-size:22px;margin:0 0 6px}
+.dlg .mh{font-weight:600;margin:14px 0 8px}
+.hx-lv{border:0;padding:0;margin:12px 0 0;display:grid;gap:8px}.hx-lv legend{font-weight:600;margin-bottom:8px;padding:0}
+.hx-lv label{display:flex;gap:12px;align-items:center;min-height:54px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.hx-lv input{position:absolute;opacity:0;pointer-events:none}.hx-lv i{flex:none;width:14px;height:14px;border-radius:50%}
+.hx-lv span{display:flex;flex-direction:column}.hx-lv small{color:var(--mute)}
+.hx-lv label:has(input:checked){border:2px solid #8f6bff;background:rgba(143,107,255,.15)}
+.hx-lv label:has(input:focus-visible){outline:2px solid var(--link)}
+#seenLoc{display:flex;gap:8px;align-items:center;justify-content:flex-start}#seenLoc svg{width:16px;height:16px}#seenLoc.ok{border-color:var(--acc);color:var(--acc)}
+#seenMsg{min-height:1.3em;margin:6px 0;font-weight:600}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap}
+.hx-you{font-size:21px;margin:8px 0 10px}
+.hx-c .hx-w{margin-top:4px;color:var(--ink);font-size:12px}
+.hx-act button{padding:0 12px;white-space:nowrap;font-size:15px}

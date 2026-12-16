@@ -238,7 +238,7 @@ $('tl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){se
 setInterval(()=>{space=null;if(pt)go(pt,ptLabel,true,true);},15*6e4);
 
 if(window.L){
-  map=L.map('map',{zoomControl:true}).setView([66.5,25.7],5);
+  map=L.map('map',{zoomControl:true}).setView([66.5,25.7],5);window.AURMAP=map;
   const attr='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   let base=null;
   const styleUrl=()=>'https://tiles.openfreemap.org/styles/'+(document.documentElement.dataset.theme==='revista'?'positron':'dark');

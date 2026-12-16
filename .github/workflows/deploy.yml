@@ -2,7 +2,7 @@ name: Publicar en Cloudflare
 
 on:
   push:
-    branches: [main, cloudflare]
+    branches: [main, cloudflare]  # la rama dev se publica aparte (deploy-dev.yml)
   workflow_dispatch:
 
 concurrency:

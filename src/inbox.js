@@ -12,7 +12,9 @@ export class Inbox extends DurableObject {
       CREATE TABLE IF NOT EXISTS health (ts INTEGER NOT NULL, src TEXT NOT NULL, ok INTEGER NOT NULL, ms INTEGER, err TEXT);
       CREATE INDEX IF NOT EXISTS health_ts ON health(ts);
       CREATE TABLE IF NOT EXISTS errs (ts INTEGER NOT NULL, path TEXT NOT NULL, msg TEXT);
-      CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, lvl INTEGER NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, place TEXT, who TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS seen_ts ON seen(ts);`);
   }
   // ---------- sugerencias ----------
   suggest(s) {
@@ -26,6 +28,17 @@ export class Inbox extends DurableObject {
   }
   setDone(id, done) { this.sql.exec('UPDATE sugg SET done = ? WHERE id = ?', done ? 1 : 0, id); return { ok: true }; }
   remove(id) { this.sql.exec('DELETE FROM sugg WHERE id = ?', id); return { ok: true }; }
+  // ---------- avistamientos de la comunidad ----------
+  addSighting(x) {
+    const n = [...this.sql.exec('SELECT COUNT(*) AS n FROM seen WHERE who = ? AND ts > ?', x.who, Date.now() - 36e5)][0].n;
+    if (n >= 3) return { ok: false, error: 'limit' };
+    this.sql.exec('DELETE FROM seen WHERE ts < ?', Date.now() - 30 * DAY);
+    this.sql.exec('INSERT INTO seen (ts, lvl, lat, lon, place, who) VALUES (?,?,?,?,?,?)', Date.now(), x.lvl, x.lat, x.lon, x.place, x.who);
+    return { ok: true, list: this.sightings() };
+  }
+  sightings() {
+    return [...this.sql.exec('SELECT ts, lvl, lat, lon, place FROM seen WHERE ts > ? ORDER BY ts DESC LIMIT 40', Date.now() - DAY)];
+  }
   // ---------- estado de las fuentes ----------
   // Guarda el resultado de una ronda de comprobaciones y devuelve las fuentes que llevan 2 rondas seguidas fallando
   // y de las que no se ha avisado en las últimas 6 horas.

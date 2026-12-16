@@ -30,6 +30,29 @@ export async function suggestRoute(req, env) {
   return r.ok ? json(r) : json(r, 429);
 }
 
+// GET /api/sightings · POST /api/sighting {lvl: 0..3, lat, lon, web (trampa)}: avistamientos de las últimas 24 h.
+// La posición se redondea a 0,05° (unos 5 km) y el nombre del sitio sale de Nominatim (a nivel de ciudad).
+export async function sightingRoute(req, env) {
+  if (req.method === 'GET') return json({ list: await inbox(env).sightings() });
+  if (req.method !== 'POST') return json({ error: 'método no permitido' }, 405);
+  let b;
+  try { b = await req.json(); } catch (e) { throw bad('cuerpo no válido'); }
+  if (b.web) return json({ ok: true });
+  const lvl = Math.trunc(+b.lvl), lat = +b.lat, lon = +b.lon;
+  if (!(lvl >= 0 && lvl <= 3) || !(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) throw bad('datos no válidos');
+  const la = Math.round(lat * 20) / 20, lo = Math.round(lon * 20) / 20;
+  const lang = LANGS.includes(b.lang) ? b.lang : 'en';
+  let place = null;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=${lang}&lat=${la}&lon=${lo}`, { headers: { 'User-Agent': 'auroras-app (nowaurora.com)' }, cf: { cacheTtl: 30 * 86400, cacheEverything: true } });
+    const j = r.ok ? await r.json() : null, a = (j && j.address) || {};
+    const town = a.city || a.town || a.village || a.municipality || a.county || a.state || '';
+    place = clean([town, a.country].filter(Boolean).join(', '), 80) || null;
+  } catch (e) {}
+  const r = await inbox(env).addSighting({ lvl, lat: la, lon: lo, place, who: await whoId(req) });
+  return r.ok ? json(r) : json(r, 429);
+}
+
 // /api/admin/* : necesita la cabecera x-admin-key igual al secreto ADMIN_KEY
 export async function adminRoute(req, env, path) {
   if (!env.ADMIN_KEY) return json({ error: 'falta configurar ADMIN_KEY' }, 503);

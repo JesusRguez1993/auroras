@@ -11,6 +11,7 @@ import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
 import { KP } from './kp.mjs';
 import { CTRY, CTRY_UI } from './countries.mjs';
+import { HOME_NEW } from './home-new.mjs';
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
 
@@ -207,7 +208,7 @@ function sugDialog(l) {
 </form><script type="application/json" id="sugData">${JSON.stringify({ d: data, ok: S.ok, err: S.err, limit: S.limit }).replace(/</g, '\\u003c')}</script></dialog>`;
 }
 
-function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs }) {
+function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '' }) {
   const t = UI[l], u = UI2[l];
   const ogImg = og && fs.existsSync(path.join(OUT, 'og', og + '.jpg')) ? `/og/${og}.jpg` : '/icon-512.png';
   if (og) OG.push({ key: og, kicker: t.brand, title: h1 });
@@ -255,9 +256,10 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 </div></details></header>
 <main>
 ${crumbs ? `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map(([n, h]) => h ? `<a href="${h}">${esc(n)}</a>` : esc(n)).join(' › ')}</nav>` : ''}
-<h1>${esc(h1)}</h1>
-${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
+${top || `<h1>${esc(h1)}</h1>
+${lead ? `<p class="lead">${esc(lead)}</p>` : ''}`}
 ${app ? appMarkup(l) : ''}
+${after}
 ${body}
 <details class="card fold" id="src"><summary>${esc(u.srcH)}</summary>
 ${app ? '<p id="st"></p>' : ''}
@@ -276,9 +278,47 @@ ${app ? `<script defer src="/vendor/leaflet.js"></script>
 <script defer src="/model.js?v=${V}"></script>
 ${l !== 'es' && l !== 'en' ? `<script defer src="/i18n.js?v=${V}"></script>\n` : ''}
 <script defer src="/app.js?v=${V}"></script>` : ''}
+${scripts}
 </body>
 </html>
 `;
+}
+
+// ---------- portada nueva (maqueta G) ----------
+function homeNew(l) {
+  const T = HOME_NEW[l];
+  const dests = DESTINATIONS.filter(d => !d.south).map(d => ({ s: d.slug, n: dName(l, d), c: dCountry(l, d), u: url.dest(l, d), k: kpNeed(d.lat, d.lon).k }));
+  const arc = (a0, a1, c) => { const P = a => [150 + 120 * Math.cos(Math.PI * (1 - a / 9)), 150 - 120 * Math.sin(Math.PI * (1 - a / 9))].map(v => v.toFixed(1)).join(' '); return `<path d="M${P(a0)} A120 120 0 0 1 ${P(a1)}" stroke="${c}"/>`; };
+  const top = `<section class="hx">
+<div class="hx-live"><i></i>${esc(T.live)} · <span id="hxT">–</span></div>
+<h1>${esc(T.h1)}</h1>
+<div class="hx-g">
+<svg viewBox="0 0 300 172" role="img" aria-labelledby="hxKpL"><g fill="none" stroke-width="22">${arc(0.05, 2.95, '#2bd68c')}${arc(3.05, 3.95, '#c8ff3c')}${arc(4.05, 4.95, '#ffe628')}${arc(5.05, 6.95, '#ff9f1c')}${arc(7.05, 8.95, '#ff4d6d')}</g>
+<line id="hxNd" x1="150" y1="150" x2="55" y2="150" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="150" r="10" fill="currentColor"/>
+<text x="22" y="170" class="hx-ax">0</text><text x="270" y="170" class="hx-ax">9</text></svg>
+<div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b></div>
+<p class="hx-lvl" id="hxLvl"></p>
+<div class="hx-st"><div><b id="hxBz">–</b><small>${esc(T.bz)}<br><em id="hxBzT"></em></small></div><div><b id="hxV">–</b><small>${esc(T.speed)}</small></div><div><b id="hxMax">–</b><small>${esc(T.max24)}</small></div></div>
+</div>
+<div class="hx-act"><button type="button" id="hxGeo">${ICON.pin}${esc(T.geo)}</button><button type="button" class="alt" id="hxAlert">${ICON.bell}${esc(T.alert)}</button></div>
+</section>
+<section class="hx-look"><div class="hx-hd"><h2>${esc(T.lookH)}</h2><a href="#destinos">${esc(T.all)}</a></div>
+<div class="hx-cards" id="hxCards">${dests.slice(0, 6).map(d => `<a class="hx-c" href="${d.u}"><span class="hx-p">${esc(T.loading)}</span><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`).join('')}</div></section>
+<div class="hx-tabs" id="hxTabs" role="group" aria-label="${esc(T.mapH)}">${T.tabs.map((x, i) => `<button type="button" data-i="${i}"${i ? '' : ' class="on"'}>${esc(x[0])}</button>`).join('')}</div>`;
+  const after = `<div class="card"><h2>${esc(T.kpH)}</h2><div class="kpchart" id="hxKpc"></div><div class="kpleg"><span id="hxKpd"></span><span>▮ ${esc(T.kpLeg[0])} · ▯ ${esc(T.kpLeg[1])}</span></div></div>
+<div class="card" id="hxSeenC"><h2>${esc(T.seenH)}</h2><ul class="hx-seen" id="hxSeen"><li class="mute">…</li></ul>
+<button type="button" class="wide hx-seenb" id="hxSeenB">${esc(T.seenBtn)}</button></div>
+<div class="card"><h2>${esc(T.planH)}</h2><ol class="hx-plan">${T.plan.map(([h, p]) => `<li><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join('')}</ol></div>
+<dialog id="seenDlg" class="dlg"><form method="dialog" id="seenF">
+<h2>${esc(T.dlgH)}</h2><p class="mute">${esc(T.dlgP)}</p>
+<fieldset class="hx-lv"><legend>${esc(T.intensity)}</legend>${T.lv.map(([h, p, c], i) => `<label><input type="radio" name="lvl" value="${i}"${i === 1 ? ' checked' : ''}><i style="background:${c}"></i><span><b>${esc(h)}</b><small>${esc(p)}</small></span></label>`).join('')}</fieldset>
+<div class="mh">${esc(T.place)}</div><button type="button" class="alt wide" id="seenLoc">${ICON.pin}<span>${esc(T.locAsk)}</span></button>
+<input type="text" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+<p class="mute small">${esc(T.note)}</p><p id="seenMsg" role="status"></p>
+<div class="row"><button type="button" id="seenSend">${esc(T.send)}</button><button type="button" class="alt" id="seenClose">${esc(T.close)}</button></div>
+</form></dialog>
+<script type="application/json" id="hxData">${JSON.stringify({ T, dests, kpT: KP[l].live, regions: KP[l].regions }).replace(/</g, '\\u003c')}</script>`;
+  return { top, after, scripts: `<script defer src="/home.js?v=${V}"></script>` };
 }
 
 function write(p, html) {
@@ -302,7 +342,7 @@ for (const l of LANGS) {
   const G = GUIDE_INDEX[l];
   const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${GUIDES.map(g => `<li><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a><span>${esc(g[l].desc.split('.')[0])}.</span></li>`).join('')}</ul></div>` : '';
   write(url.home(l), page({
-    l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l,
+    l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l, ...(HOME_NEW[l] ? homeNew(l) : {}),
     body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div><div class="card prose"><h2>${esc(KP[l].h1)}</h2><p>${esc(KP[l].desc)}</p><p><a class="cta" href="${KP[l].path}">${esc(KP[l].nav)}</a></p></div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li></ul></div>` : ''}${guidesCard}${faq}`,
     jsonld: [
       { '@type': 'WebSite', name: t.brand, url: SITE + url.home(l), inLanguage: l, publisher: { '@id': SITE + '/#org' } },

@@ -11,15 +11,32 @@
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
 import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
-import { suggestRoute, adminRoute, healthCheck, logApiError } from './admin.js';
+import { suggestRoute, sightingRoute, adminRoute, healthCheck, logApiError } from './admin.js';
 export { Votes } from './votes.js';
 export { Alerts } from './alerts.js';
 export { Inbox } from './inbox.js';
 
+// Web de prueba (wrangler --env dev): no se indexa, no cuenta en la analítica y lleva un aviso arriba.
+async function devAsset(req, env, url) {
+  if (url.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'content-type': 'text/plain' } });
+  const r = await env.ASSETS.fetch(req), h = new Headers(r.headers);
+  h.set('X-Robots-Tag', 'noindex, nofollow');
+  const out = new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+  if (!(h.get('content-type') || '').includes('text/html')) return out;
+  return new HTMLRewriter()
+    .on('script[src*="cloudflareinsights"]', { element: e => e.remove() })
+    .on('meta[name="robots"]', { element: e => e.setAttribute('content', 'noindex,nofollow') })
+    .on('body', { element: e => e.prepend('<div style="background:#ff9f1c;color:#1a1200;text-align:center;font:600 13px/1.3 system-ui,sans-serif;padding:7px 10px">Versión de prueba · la web real es <a href="https://nowaurora.com" style="color:inherit">nowaurora.com</a></div>', { html: true }) })
+    .transform(out);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (!url.pathname.startsWith('/api/')) return env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req);
+    if (url.pathname === '/api/sighting' || url.pathname === '/api/sightings') {
+      try { return await sightingRoute(req, env); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
+    }
     if (url.pathname === '/api/vote' && req.method === 'POST') {
       try { return json(await vote(req, env)); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
