@@ -289,15 +289,10 @@ function homeNew(l) {
   const T = HOME_NEW[l];
   const dests = DESTINATIONS.filter(d => !d.south).map(d => ({ s: d.slug, n: dName(l, d), c: dCountry(l, d), u: url.dest(l, d), k: kpNeed(d.lat, d.lon).k }));
   const top = `<section class="hx">
-<div class="hx-live"><i></i>${esc(T.live)} · <span id="hxT">–</span></div>
-<h1>${esc(T.h1)}</h1>
-<div class="hx-g">
-<div class="hx-row"><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b></div><span class="hx-lv1" id="hxLv1"></span></div>
+<div class="hx-row"><span class="hx-live"><i></i>${esc(T.live)} · <span id="hxT">–</span></span><span class="hx-lv1" id="hxLv1"></span></div>
+<div class="hx-row hx-tt"><h1>${esc(T.h1)}</h1><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b></div></div>
 <div class="hx-bar" role="img" aria-labelledby="hxKpL"><i id="hxNd"></i></div>
-<div class="hx-ax"><span>0 ${esc(T.calm)}</span><span style="left:33.3%">3</span><span style="left:55.6%">5 ${esc(T.storm)}</span><span>9</span></div>
-<p class="hx-lvl" id="hxLvl"></p>
-<div class="hx-st"><div><b id="hxBz">–</b><small>${esc(T.bz)} <em id="hxBzT"></em></small></div><div><b id="hxV">–</b><small>${esc(T.speed)}</small></div><div><b id="hxMax">–</b><small>${esc(T.max24)}</small></div></div>
-</div>
+<p class="hx-lvl"><span id="hxBz">–</span> <span id="hxBzT"></span> · <span id="hxV">–</span> km/s · ${esc(T.max24)} <span id="hxMax">–</span> · <span id="hxLvl"></span></p>
 <div class="hx-act"><button type="button" id="hxGeo">${ICON.pin}${esc(T.geo)}</button><button type="button" class="alt" id="hxAlert">${ICON.bell}${esc(T.alert)}</button></div>
 </section>
 <section class="hx-look"><div class="hx-hd"><h2>${esc(T.lookH)}</h2><a href="#destinos">${esc(T.all)}</a></div>

@@ -24,8 +24,8 @@
         $('hxLvl').textContent = (reg.length > 1 ? T.reach + ' ' + reg.slice(-1)[0].replace(/^(además|incluso)\s+/, '') : T.where + ' ' + reg[0]);
         try { limit(cur); } catch (e) { console.error('limit', e); }
       }
-      $('hxBz').textContent = f1(s.bz); $('hxBzT').textContent = s.bz == null ? '' : s.bz < 0 ? T.bzNeg : T.bzPos;
-      $('hxBz').style.color = s.bz == null ? '' : s.bz < 0 ? '#2bf5a0' : '#ff8aa1';
+      $('hxBz').textContent = 'Bz ' + f1(s.bz); $('hxBzT').textContent = s.bz == null ? '' : s.bz < 0 ? T.bzNeg : T.bzPos;
+      $('hxBzT').style.color = s.bz == null ? '' : s.bz < 0 ? '#2bf5a0' : '#ff8aa1';
       $('hxV').textContent = s.speed == null ? '–' : Math.round(s.speed);
       const list = (s.kp || []).filter(x => x.t > now - 12 * 36e5 && x.t < now + 48 * 36e5), next = list.filter(x => x.t >= now - 3 * 36e5 && x.t < now + 24 * 36e5).map(x => x.kp);
       $('hxMax').textContent = next.length ? f1(Math.max(...next)) : '–';
