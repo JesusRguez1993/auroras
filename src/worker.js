@@ -9,7 +9,7 @@
 //   /api/votes?d          votos de los spots de un destino · POST /api/vote {d, spot, v: 1|-1|0}
 
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
-import { STEPS, TN, bad, num, json, cached, space, point, tile, geocode, summary, summaryParts } from './data.js';
+import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
 import { suggestRoute, adminRoute, healthCheck, logApiError } from './admin.js';
 export { Votes } from './votes.js';
@@ -36,6 +36,10 @@ export default {
       switch (url.pathname) {
         case '/api/space':
           return await cached(ctx, '/api/space', 180, space);
+        case '/api/kp': { // versión ligera para la página del índice Kp (sin la malla OVATION)
+          const { ov, ...k } = await getData(ctx, '/api/space', 180, space);
+          return json(k, 200, 180);
+        }
         case '/api/point': {
           const lat = num(q.get('lat'), -90, 90), lon = num(q.get('lon'), -180, 180);
           const la = lat.toFixed(2), lo = lon.toFixed(2);

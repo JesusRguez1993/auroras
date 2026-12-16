@@ -9,6 +9,7 @@ import { GUIDES, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
+import { KP } from './kp.mjs';
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
 
@@ -29,6 +30,7 @@ const dTips = (l, d) => d.t ? d.t[l][3] : (DEST_X[l] ? DEST_X[l][d.slug][3] : d.
 const sName = (l, s) => { if (s.t) return s.t[l][0]; const x = SPOT_X[s.id] || {}; return l === 'es' ? s.name : l === 'en' ? x.en || s.name : (x[l] && x[l][0]) || x.en || s.name; };
 const sDesc = (l, s) => (s.t ? s.t[l][1] : l === 'es' || l === 'en' ? s[l] : SPOT_X[s.id][l][1]);
 
+const ISO = { abisko: 'SE', akureyri: 'IS', alta: 'NO', 'cabo-norte': 'NO', escocia: 'GB', fairbanks: 'US', groenlandia: 'GL', 'inari-saariselka': 'FI', 'islas-feroe': 'FO', kilpisjarvi: 'FI', kiruna: 'SE', levi: 'FI', lofoten: 'NO', lulea: 'SE', 'nueva-zelanda': 'NZ', reikiavik: 'IS', rovaniemi: 'FI', senja: 'NO', svalbard: 'SJ', tasmania: 'AU', tromso: 'NO', ushuaia: 'AR', whitehorse: 'CA', yellowknife: 'CA' };
 const CONTACT = { es: 'Contacto', en: 'Contact', fr: 'Contact', it: 'Contatti', de: 'Kontakt', zh: '联系我们' };
 const UI = {
   es: {
@@ -244,7 +246,7 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 <div class="mh">${esc(u.lang)}</div>
 <div class="langs">${LANGS.map(x => `<a href="${alts[x] || url.home(x)}" hreflang="${x}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${LANG_META[x].label}</a>`).join('')}</div>
 <div class="mh">${esc(u.go)}</div>
-<nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a></nav>
+<nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a><a href="${KP[l].path}">${esc(KP[l].nav)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a></nav>
 <button type="button" class="alt wide" data-sug>${esc(SUG[l].btn)}</button>
 <button type="button" class="alt wide" id="install" hidden>${esc(u.install)}</button>
 </div></details></header>
@@ -298,9 +300,10 @@ for (const l of LANGS) {
   const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${GUIDES.map(g => `<li><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a><span>${esc(g[l].desc.split('.')[0])}.</span></li>`).join('')}</ul></div>` : '';
   write(url.home(l), page({
     l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l,
-    body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li></ul></div>` : ''}${guidesCard}${faq}`,
+    body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div><div class="card prose"><h2>${esc(KP[l].h1)}</h2><p>${esc(KP[l].desc)}</p><p><a class="cta" href="${KP[l].path}">${esc(KP[l].nav)}</a></p></div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li></ul></div>` : ''}${guidesCard}${faq}`,
     jsonld: [
-      { '@type': 'WebSite', name: t.brand, url: SITE + url.home(l), inLanguage: l },
+      { '@type': 'WebSite', name: t.brand, url: SITE + url.home(l), inLanguage: l, publisher: { '@id': SITE + '/#org' } },
+      { '@type': 'Organization', '@id': SITE + '/#org', name: t.brand, url: SITE + '/', logo: SITE + '/icon-512.png', email: CONF.contact, founder: { '@type': 'Person', name: CONF.owner } },
       { '@type': 'WebApplication', name: t.brand, url: SITE + url.home(l), applicationCategory: 'TravelApplication', operatingSystem: 'Any', inLanguage: l, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
       { '@type': 'FAQPage', mainEntity: H.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
@@ -322,7 +325,7 @@ ${guidesMini(l)}
       crumbs: [[UI2[l].home, url.home(l)], [n]],
       data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug },
       jsonld: [
-        { '@type': 'WebPage', name: title, url: SITE + url.dest(l, d), inLanguage: l, about: { '@type': 'Place', name: n, address: { '@type': 'PostalAddress', addressCountry: c }, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lon } } },
+        { '@type': 'WebPage', name: title, url: SITE + url.dest(l, d), inLanguage: l, about: { '@type': 'Place', name: n, address: { '@type': 'PostalAddress', addressRegion: c, addressCountry: ISO[d.slug] }, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lon } } },
         { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: n, item: SITE + url.dest(l, d) }] },
         faqLD(DD.faq),
         { '@type': 'ItemList', name: t.spotsH(n), itemListElement: SPOTS[d.slug].map((sp, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'TouristAttraction', name: sName(l, sp), description: sDesc(l, sp) } })) },
@@ -377,6 +380,29 @@ ${guidesMini(l)}
     }));
     pages.push([C.path, ca]);
   }
+  // índice Kp en directo
+  { const K = KP[l], kAlts = Object.fromEntries(LANGS.map(x => [x, KP[x].path])), Gk = GUIDE_INDEX[l] && GUIDES.find(g => g.id === 'kp');
+    const scale = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<tr><td><b>${k}</b></td><td>${esc(K.live.level[k >= 9 ? 7 : k >= 8 ? 6 : k >= 7 ? 5 : k >= 6 ? 4 : k >= 5 ? 3 : k >= 4 ? 2 : k >= 3 ? 1 : 0])}</td><td>${esc(K.regions.filter(r => r[0] <= k).map(r => r[1]).pop())}</td></tr>`).join('');
+    const body = `<div class="card"><div class="kpnow"><div class="big" id="kpBig">–</div><div><div class="lv" id="kpLvl"></div><div class="mute small">${esc(K.live.now)}</div></div></div>
+<p id="kpWhere"></p><div class="kpgrid" id="kpGrid"></div>
+<h2 style="margin-top:18px">${esc(K.live.chartH)}</h2><div class="kpchart" id="kpChart" role="img" aria-label="${esc(K.live.chartH)}"></div>
+<div class="kpleg"><span id="kpDays"></span><span>▮ ${esc(K.live.past)} · ▯ ${esc(K.live.fut)}</span></div><p class="mute small" id="kpUpd"></p>
+<p><a class="cta" href="${url.home(l)}">${esc(K.cta)}</a></p></div>
+<div class="card prose">${K.sec.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(x => `<p>${esc(x)}</p>`).join('')}`).join('')}
+<table class="kptab"><thead><tr><th>Kp</th><th></th><th>${esc(K.live.where)}</th></tr></thead><tbody>${scale}</tbody></table>
+${Gk ? `<p><a href="${GUIDE_INDEX[l].path_(Gk.slug[l])}">${esc(Gk[l].short)}</a></p>` : ''}</div>
+${faqHtml(l, K.faq)}
+<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>
+<script type="application/json" id="kpT">${JSON.stringify({ live: K.live, regions: K.regions }).replace(/</g, '\\u003c')}</script>
+<script defer src="/kp.js?v=${V}"></script>`;
+    write(K.path, page({ l, path: K.path, alts: kAlts, title: K.title, desc: K.desc, h1: K.h1, lead: K.lead, app: false, og: 'kp-' + l, body,
+      crumbs: [[UI2[l].home, url.home(l)], [K.short]],
+      jsonld: [
+        { '@type': 'WebPage', name: K.title, description: K.desc, url: SITE + K.path, inLanguage: l, dateModified: today },
+        faqLD(K.faq),
+        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: K.short, item: SITE + K.path }] },
+      ] }));
+    pages.push([K.path, kAlts]); }
   // privacidad
   write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), ...(CONF.cfBeacon ? [PRIV_STATS[l]] : []), PRIV_PUSH[l], PRIV_SUG[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
   // sobre nosotros + aviso legal

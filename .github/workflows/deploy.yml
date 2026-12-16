@@ -43,3 +43,17 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: printf '%s' "$ADMIN_KEY" | npx --yes wrangler@4.173.1 secret put ADMIN_KEY
+      - name: Avisar a Bing y Yandex de las páginas (IndexNow)
+        if: steps.check.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          KEY=$(node -p "require('./tools/site.json').indexNowKey||''")
+          SITE=$(node -p "require('./tools/site.json').siteUrl")
+          [ -n "$KEY" ] || exit 0
+          sleep 20
+          node -e '
+            const fs=require("fs"),[key,site]=process.argv.slice(1);
+            const urls=[...fs.readFileSync("public/sitemap.xml","utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+            fetch("https://api.indexnow.org/indexnow",{method:"POST",headers:{"content-type":"application/json; charset=utf-8"},body:JSON.stringify({host:new URL(site).host,key,keyLocation:site+"/"+key+".txt",urlList:urls})})
+              .then(r=>console.log("IndexNow",r.status,urls.length,"URLs"));
+          ' "$KEY" "$SITE"

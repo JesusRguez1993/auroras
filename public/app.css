@@ -200,3 +200,8 @@ html[data-theme=revista] .fl select,html[data-theme=revista] .fl textarea,html[d
 dialog#sug .row{display:flex;gap:8px;flex-wrap:wrap}
 .fl select,.fl textarea,.fl input{align-self:stretch;box-sizing:border-box}
 footer.sitef{text-align:center;font-size:.85rem;color:var(--mute);padding:18px 12px 28px}footer.sitef a{color:inherit}
+.kpnow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.kpnow .big{font:700 64px/1 var(--head,inherit);min-width:90px}.kpnow .lv{font-weight:700;font-size:1.15rem}
+.kpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}.kpgrid div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}.kpgrid b{display:block;font-size:1.3rem}.kpgrid small{color:var(--mute)}
+.kpchart{display:flex;gap:3px;align-items:flex-end;height:170px;margin-top:10px;overflow-x:auto}.kpchart .kb{flex:1 0 16px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.kpchart .kb i{display:block;width:100%;border-radius:4px 4px 0 0}.kpchart .kb.fut i{opacity:.55;outline:1px dashed var(--mute);outline-offset:-1px}.kpchart .kb span{font-size:10px;color:var(--mute);margin-top:2px}
+.kpleg{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem;margin-top:6px;gap:8px;flex-wrap:wrap}
+.kptab td,.kptab th{padding:4px 8px}
