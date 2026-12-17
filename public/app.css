@@ -270,3 +270,18 @@ dialog.dlg h2{font-size:22px;margin:0 0 6px}
 .hx .hx-lvl{margin:0 0 12px;font-size:12.5px;line-height:1.4}
 .hx .hx-act{margin-top:0;gap:8px}.hx .hx-act button{min-height:44px;font-size:14px}
 .go a[hidden]{display:none}
+/* fotos propias: cabecera, tarjetas de la portada y galería */
+.hero{position:relative;margin:0 -16px 18px;min-height:320px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px 18px;overflow:hidden;background:#050b16}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,11,22,.2) 0%,rgba(5,11,22,.05) 38%,rgba(5,11,22,.88) 100%)}
+.hero>:not(img){position:relative;z-index:1}
+.hero h1,.hero .lead{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.5)}.hero .lead{margin-bottom:0}
+.hero .crumbs,.hero .crumbs a{color:#dfe9f7}
+.hero>.hero-cr{position:absolute;top:10px;right:12px;font-size:11px;color:#fff;background:rgba(0,0,0,.4);padding:3px 9px;border-radius:99px}
+@media(min-width:760px){.hero{margin:6px 0 20px;border-radius:22px;min-height:380px;padding:0 28px 24px}}
+.hx-c.ph{background:linear-gradient(180deg,rgba(5,11,22,.15),rgba(5,11,22,.88)),var(--ph) center/cover;color:#fff}
+.hx-c.ph small,.hx-c.ph em{color:#dfe9f7}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gal a{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:3/4;text-decoration:none}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}

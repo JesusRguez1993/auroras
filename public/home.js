@@ -45,7 +45,7 @@
       $('hxCards').innerHTML = rows.map(d => {
         const c = d.v >= 40 ? '#2bf5a0' : d.v >= 20 ? '#c8ff3c' : d.v >= 8 ? '#ffe628' : '#5d7a96';
         const when = d.r.best != null && d.r.best > d.r.now ? `${T.tonight} ${hm(d.r.bestT)}` : T.nowL;
-        return `<a class="hx-c" href="${d.u}" style="--cc:${c}"><span class="hx-p on">${d.v} %</span><em class="hx-w">${esc(when)}</em><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`;
+        return `<a class="hx-c${d.ph ? ' ph' : ''}" href="${d.u}" style="--cc:${c}${d.ph ? `;--ph:url(${d.ph})` : ''}"><span class="hx-p on">${d.v} %</span><em class="hx-w">${esc(when)}</em><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`;
       }).join('');
     } catch (e) { document.querySelectorAll('#hxCards .hx-p').forEach(x => (x.textContent = T.none)); }
   }

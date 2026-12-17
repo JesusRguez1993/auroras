@@ -12,6 +12,7 @@ import { ABOUT } from './about.mjs';
 import { KP } from './kp.mjs';
 import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
+import { PHOTOS, PH_TAG, ABOUT_PH } from './photos.mjs';
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
 
@@ -34,7 +35,7 @@ const dTips = (l, d) => d.t ? d.t[l][3] : (DEST_X[l] ? DEST_X[l][d.slug][3] : d.
 const sName = (l, s) => { if (s.t) return s.t[l][0]; const x = SPOT_X[s.id] || {}; return l === 'es' ? s.name : l === 'en' ? x.en || s.name : (x[l] && x[l][0]) || x.en || s.name; };
 const sDesc = (l, s) => (s.t ? s.t[l][1] : l === 'es' || l === 'en' ? s[l] : SPOT_X[s.id][l][1]);
 
-const ISO = { abisko: 'SE', akureyri: 'IS', alta: 'NO', 'cabo-norte': 'NO', escocia: 'GB', fairbanks: 'US', groenlandia: 'GL', 'inari-saariselka': 'FI', 'islas-feroe': 'FO', kilpisjarvi: 'FI', kiruna: 'SE', levi: 'FI', lofoten: 'NO', lulea: 'SE', 'nueva-zelanda': 'NZ', reikiavik: 'IS', rovaniemi: 'FI', senja: 'NO', svalbard: 'SJ', tasmania: 'AU', tromso: 'NO', ushuaia: 'AR', whitehorse: 'CA', yellowknife: 'CA' };
+const ISO = { abisko: 'SE', siberia: 'RU', akureyri: 'IS', alta: 'NO', 'cabo-norte': 'NO', escocia: 'GB', fairbanks: 'US', groenlandia: 'GL', 'inari-saariselka': 'FI', 'islas-feroe': 'FO', kilpisjarvi: 'FI', kiruna: 'SE', levi: 'FI', lofoten: 'NO', lulea: 'SE', 'nueva-zelanda': 'NZ', reikiavik: 'IS', rovaniemi: 'FI', senja: 'NO', svalbard: 'SJ', tasmania: 'AU', tromso: 'NO', ushuaia: 'AR', whitehorse: 'CA', yellowknife: 'CA' };
 const CONTACT = { es: 'Contacto', en: 'Contact', fr: 'Contact', it: 'Contatti', de: 'Kontakt', zh: '联系我们' };
 const UI = {
   es: {
@@ -208,7 +209,7 @@ function sugDialog(l) {
 </form><script type="application/json" id="sugData">${JSON.stringify({ d: data, ok: S.ok, err: S.err, limit: S.limit }).replace(/</g, '\\u003c')}</script></dialog>`;
 }
 
-function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '' }) {
+function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '', hero = null }) {
   const t = UI[l], u = UI2[l];
   // la marca en el título: delante en la portada, detrás en el resto (para que salga al buscar "NowAurora" / "now aurora")
   title = p === url.home(l) ? `${t.brand} – ${title}` : title.includes(t.brand) ? title : `${title} | ${t.brand}`;
@@ -260,9 +261,11 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 <button type="button" class="alt wide" id="install" hidden>${esc(u.install)}</button>
 </div></details></header>
 <main>
+${hero ? `<div class="hero"><img src="/img/fotos/${hero.img}-1200.jpg" srcset="/img/fotos/${hero.img}-600.jpg 600w, /img/fotos/${hero.img}-1200.jpg 1200w" sizes="(min-width:1120px) 1088px, 100vw" alt="${esc(hero.alt[l])}" style="object-position:${hero.pos}" fetchpriority="high">${hero.cap ? `<span class="hero-cr">📷 ${esc(PH_TAG[l])} · ${esc(hero.cap[l])}</span>` : ''}` : ''}
 ${crumbs ? `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map(([n, h]) => h ? `<a href="${h}">${esc(n)}</a>` : esc(n)).join(' › ')}</nav>` : ''}
 ${top || `<h1>${esc(h1)}</h1>
 ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}`}
+${hero ? '</div>' : ''}
 ${app ? appMarkup(l) : ''}
 ${after}
 ${body}
@@ -292,7 +295,7 @@ ${scripts}
 // ---------- portada nueva (maqueta G) ----------
 function homeNew(l) {
   const T = HOME_NEW[l];
-  const dests = DESTINATIONS.filter(d => !d.south).map(d => ({ s: d.slug, n: dName(l, d), c: dCountry(l, d), u: url.dest(l, d), k: kpNeed(d.lat, d.lon).k }));
+  const dests = DESTINATIONS.filter(d => !d.south).map(d => ({ s: d.slug, n: dName(l, d), c: dCountry(l, d), u: url.dest(l, d), k: kpNeed(d.lat, d.lon).k, ...(PHOTOS[d.slug] ? { ph: `/img/fotos/${PHOTOS[d.slug].img}-600.jpg` } : {}) }));
   const top = `<section class="hx">
 <div class="hx-row"><span class="hx-live"><i></i>${esc(T.live)} · <span id="hxT">–</span></span><span class="hx-lv1" id="hxLv1"></span></div>
 <div class="hx-row hx-tt"><h1>${esc(T.h1)}</h1><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b></div></div>
@@ -362,7 +365,7 @@ ${guidesMini(l)}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
     const alts = allAlts(x => url.dest(x, d));
     write(url.dest(l, d), page({
-      l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', body, og: d.slug + '-' + l,
+      l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', body, og: d.slug + '-' + l, hero: PHOTOS[d.slug] || null,
       crumbs: [[UI2[l].home, url.home(l)], ...(cOf(d) ? [[cOf(d).t[l][0], cPath(l, cOf(d))]] : []), [n]],
       data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug },
       jsonld: [
@@ -473,8 +476,8 @@ ${faqHtml(l, K.faq)}
   // sobre nosotros + aviso legal
   { const A = ABOUT[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ABOUT[x].path]));
     const rows = [[A.owner, esc(CONF.owner)], [A.contact, `<a href="mailto:${esc(CONF.contact)}">${esc(CONF.contact)}</a>`], ...(CONF.nif ? [[A.nif, esc(CONF.nif)]] : [])];
-    write(A.path, page({ l, path: A.path, alts: aAlts, title: A.title, desc: A.desc, h1: A.h1, lead: '', app: false,
-      body: `<div class="card prose">${A.p(CONF.owner).map(x => `<p>${esc(x)}</p>`).join('')}</div><div class="card prose"><h2>${esc(A.legalH)}</h2><ul>${rows.map(([k, v]) => `<li><b>${esc(k)}:</b> ${v}</li>`).join('')}</ul><p class="mute">${esc(A.legal)}</p></div>`,
+    write(A.path, page({ l, path: A.path, alts: aAlts, title: A.title, desc: A.desc, h1: A.h1, lead: ABOUT_PH.tag[l], app: false, hero: ABOUT_PH.hero,
+      body: `<div class="card prose">${A.p(CONF.owner).map(x => `<p>${esc(x)}</p>`).join('')}<h3>${esc(ABOUT_PH.galH[l])}</h3><div class="gal">${ABOUT_PH.gallery.map(([im, ds]) => { const d = DESTINATIONS.find(x => x.slug === ds); return `<a href="${url.dest(l, d)}"><img src="/img/fotos/${im}-600.jpg" alt="${esc(dName(l, d))}" loading="lazy"><span>${esc(dName(l, d))}</span></a>`; }).join('')}</div></div><div class="card prose"><h2>${esc(A.legalH)}</h2><ul>${rows.map(([k, v]) => `<li><b>${esc(k)}:</b> ${v}</li>`).join('')}</ul><p class="mute">${esc(A.legal)}</p></div>`,
       jsonld: [{ '@type': 'AboutPage', name: A.title, url: SITE + A.path, inLanguage: l, mainEntity: { '@type': 'Person', name: CONF.owner, email: CONF.contact } }] }));
     pages.push([A.path, aAlts]); }
 }
