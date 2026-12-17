@@ -34,6 +34,12 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req);
+    // Web de prueba: el panel privado lee y escribe los datos reales de nowaurora.com (la clave la comprueba la web real).
+    if (env.DEV && url.pathname.startsWith('/api/admin/')) {
+      const h = { 'content-type': 'application/json', 'x-admin-key': req.headers.get('x-admin-key') || '' };
+      const r = await fetch('https://nowaurora.com' + url.pathname + url.search, { method: req.method, headers: h, body: req.method === 'POST' ? await req.text() : undefined });
+      return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+    }
     if (url.pathname === '/api/sighting' || url.pathname === '/api/sightings') {
       try { return await sightingRoute(req, env); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
