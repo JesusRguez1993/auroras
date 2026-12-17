@@ -210,6 +210,7 @@ export const SPOTS = {
   kiruna: [
     S('jukkasjarvi', 'Jukkasjärvi y el río Torne', 'Jukkasjärvi', 'Pueblo del Icehotel junto al río, a 17 km de Kiruna.', 'The Icehotel village on the river, 17 km from Kiruna.'),
     S('kurravaara', 'Kurravaara', 'Kurravaara', 'Aldea a orillas del Torne, al norte de la ciudad, muy oscura.', 'Village on the Torne river north of town, very dark.'),
+    { ...S('aurora-camp', 'Aurora Camp', 'Aurora Camp, Kiruna', 'Campamento junto al lago. Si te alojas allí, hay zonas geniales al lado del lago para ver auroras sin moverte. Recomendado por un viajero.', 'Lakeside camp. If you stay there, there are great spots right by the lake to watch the aurora without driving. Recommended by a traveller.'), url: 'https://maps.app.goo.gl/nd93cKCbBwENdiLn8' },
     S('irf', 'Instituto Sueco de Física Espacial (IRF)', 'Institutet för rymdfysik, Kiruna', 'Pequeña colina con buenas vistas. Pasa la estación y sigue el camino hasta un edificio pequeño rodeado de árboles; se puede aparcar allí.', 'Small hill with good views. Go past the station and follow the road to a small building among trees; you can park there.'),
     S('luossavaara', 'Luossavaara', 'Luossavaara, Kiruna', 'Colina junto a la ciudad, práctica sin coche, pero con algo de luz.', 'Hill next to town, handy without a car, but with some light.'),
   ],
