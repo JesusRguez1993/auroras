@@ -106,3 +106,62 @@ export const HOME_NEW = {
 // colores de cada nivel de avistamiento (iguales en todos los idiomas)
 const LV_C = ['#93adc6', '#c8ff3c', '#2bf5a0', '#ff6bd6'];
 for (const l of Object.keys(HOME_NEW)) HOME_NEW[l].lv = HOME_NEW[l].lv.map((x, i) => [x[0], x[1], LV_C[i]]);
+
+// SEO de la portada: títulos y descripciones con búsquedas genéricas ("auroras ahora", "northern lights tonight"…)
+// y preguntas frecuentes visibles que responden a esas búsquedas (también van al JSON-LD FAQPage).
+export const SEO_HOME = {
+  es: {
+    title: 'Auroras boreales hoy y ahora: previsión en directo y dónde verlas esta noche',
+    desc: '¿Hay auroras ahora mismo? Índice Kp en directo y probabilidad de ver auroras boreales esta noche en Laponia, Noruega, Islandia o donde estés, con nubes, oscuridad y mapa de calor.',
+    faq: [
+      ['¿Hay auroras ahora mismo?', 'Arriba de la portada tienes el índice Kp en directo, actualizado cada pocos minutos con datos de la NOAA. Si la barra está en verde claro o más (Kp 3 o más) hay auroras en Laponia, el norte de Noruega e Islandia, siempre que el cielo esté despejado y oscuro. Para tu sitio exacto, pulsa "Mi ubicación".'],
+      ['¿Dónde se pueden ver auroras esta noche?', 'En "Dónde mirar esta noche" ordenamos los destinos por probabilidad real, combinando actividad solar, nubes, oscuridad y Luna. Los mejores suelen ser Tromsø, Alta y Lofoten en Noruega, Abisko y Kiruna en Suecia, Rovaniemi, Levi e Inari en Finlandia, Islandia y el norte de Canadá.'],
+      ['¿Cómo sé si habrá auroras hoy?', 'Mira la previsión del Kp de las próximas 48 horas, la nubosidad de tu destino hora a hora y la hora de máxima oscuridad. Si quieres olvidarte, activa el aviso: te llega una notificación cuando suba la probabilidad en tu sitio.'],
+    ],
+  },
+  en: {
+    title: 'Northern lights now & tonight: live aurora forecast and where to see them',
+    desc: 'Are the northern lights out right now? Live Kp index and your chance of seeing the aurora tonight in Lapland, Norway, Iceland, Canada or wherever you are, with clouds, darkness and a heat map.',
+    faq: [
+      ['Are the northern lights out right now?', 'The top of the page shows the live Kp index, updated every few minutes from NOAA data. If the bar is light green or higher (Kp 3+), the aurora is showing over Lapland, northern Norway and Iceland, as long as the sky is clear and dark. Tap "My location" for your exact spot.'],
+      ['Where can I see the northern lights tonight?', '"Where to look tonight" ranks destinations by real probability, combining solar activity, clouds, darkness and the Moon. The best are usually Tromsø, Alta and Lofoten in Norway, Abisko and Kiruna in Sweden, Rovaniemi, Levi and Inari in Finland, Iceland, Alaska and northern Canada.'],
+      ['How do I know if there will be an aurora tonight?', 'Check the Kp forecast for the next 48 hours, the hour-by-hour cloud cover at your destination and the darkest hours. Or turn on alerts and get a notification when the chance goes up where you are.'],
+    ],
+  },
+  fr: {
+    title: 'Aurores boréales maintenant et ce soir : prévisions en direct et où les voir',
+    desc: 'Y a-t-il des aurores boréales en ce moment ? Indice Kp en direct et probabilité de voir des aurores ce soir en Laponie, Norvège, Islande ou là où vous êtes, avec nuages, obscurité et carte de chaleur.',
+    faq: [
+      ['Y a-t-il des aurores boréales en ce moment ?', 'En haut de la page, l’indice Kp en direct est mis à jour toutes les quelques minutes avec les données de la NOAA. Si la barre est vert clair ou plus (Kp 3 et plus), il y a des aurores sur la Laponie, le nord de la Norvège et l’Islande, si le ciel est dégagé et sombre. Touchez « Ma position » pour votre lieu exact.'],
+      ['Où voir des aurores boréales ce soir ?', '« Où regarder ce soir » classe les destinations par probabilité réelle : activité solaire, nuages, obscurité et Lune. Les meilleures sont souvent Tromsø, Alta et les Lofoten en Norvège, Abisko et Kiruna en Suède, Rovaniemi, Levi et Inari en Finlande, l’Islande et le nord du Canada.'],
+      ['Comment savoir s’il y aura des aurores ce soir ?', 'Regardez la prévision du Kp sur 48 heures, la couverture nuageuse heure par heure de votre destination et les heures les plus sombres. Ou activez l’alerte : vous recevez une notification quand la probabilité augmente.'],
+    ],
+  },
+  it: {
+    title: 'Aurora boreale ora e stanotte: previsioni in tempo reale e dove vederla',
+    desc: 'C’è l’aurora boreale adesso? Indice Kp in tempo reale e probabilità di vedere l’aurora stanotte in Lapponia, Norvegia, Islanda o dove sei tu, con nuvole, buio e mappa di calore.',
+    faq: [
+      ['C’è l’aurora boreale adesso?', 'In cima alla pagina trovi l’indice Kp in tempo reale, aggiornato ogni pochi minuti con i dati NOAA. Se la barra è verde chiaro o oltre (Kp 3 o più) c’è aurora su Lapponia, Norvegia settentrionale e Islanda, con cielo sereno e buio. Tocca «La mia posizione» per il tuo punto esatto.'],
+      ['Dove vedere l’aurora boreale stanotte?', '«Dove guardare stanotte» ordina le mete per probabilità reale: attività solare, nuvole, buio e Luna. Le migliori di solito sono Tromsø, Alta e Lofoten in Norvegia, Abisko e Kiruna in Svezia, Rovaniemi, Levi e Inari in Finlandia, l’Islanda e il Canada settentrionale.'],
+      ['Come capire se ci sarà l’aurora stanotte?', 'Guarda la previsione del Kp delle prossime 48 ore, le nuvole ora per ora nella tua meta e le ore più buie. Oppure attiva l’avviso: ricevi una notifica quando la probabilità sale.'],
+    ],
+  },
+  de: {
+    title: 'Polarlichter jetzt und heute Nacht: Live-Vorhersage und wo du sie siehst',
+    desc: 'Gibt es gerade Polarlichter? Kp-Index live und deine Chance auf Nordlichter heute Nacht in Lappland, Norwegen, Island oder an deinem Ort, mit Wolken, Dunkelheit und Heatmap.',
+    faq: [
+      ['Gibt es gerade Polarlichter?', 'Oben auf der Seite siehst du den Kp-Index live, alle paar Minuten mit NOAA-Daten aktualisiert. Ist der Balken hellgrün oder höher (Kp 3+), zeigen sich Polarlichter über Lappland, Nordnorwegen und Island, wenn der Himmel klar und dunkel ist. Tippe auf „Mein Standort“ für deinen genauen Ort.'],
+      ['Wo kann man heute Nacht Polarlichter sehen?', '„Wo heute Nacht schauen“ sortiert die Ziele nach echter Wahrscheinlichkeit aus Sonnenaktivität, Wolken, Dunkelheit und Mond. Meist am besten: Tromsø, Alta und die Lofoten in Norwegen, Abisko und Kiruna in Schweden, Rovaniemi, Levi und Inari in Finnland, Island und Nordkanada.'],
+      ['Wie weiß ich, ob es heute Nacht Polarlichter gibt?', 'Sieh dir die Kp-Vorhersage für die nächsten 48 Stunden, die stündliche Bewölkung an deinem Ziel und die dunkelsten Stunden an. Oder aktiviere die Benachrichtigung, wenn die Chance steigt.'],
+    ],
+  },
+  zh: {
+    title: '现在和今晚的北极光：实时极光预报与最佳观赏地点',
+    desc: '现在有极光吗？实时 Kp 指数，以及今晚在拉普兰、挪威、冰岛或你所在地看到北极光的概率，结合云量、黑暗程度和热力图。',
+    faq: [
+      ['现在有极光吗？', '页面顶部显示实时 Kp 指数，每隔几分钟根据 NOAA 数据更新。如果进度条达到浅绿色或更高（Kp 3 以上），在天空晴朗且足够黑暗时，拉普兰、挪威北部和冰岛就能看到极光。点击“我的位置”查看你所在地点。'],
+      ['今晚在哪里可以看到北极光？', '“今晚去哪里看”根据太阳活动、云量、黑暗程度和月亮，按真实概率为目的地排序。最佳地点通常是挪威的特罗姆瑟、阿尔塔和罗弗敦，瑞典的阿比斯库和基律纳，芬兰的罗瓦涅米、列维和伊纳里，冰岛和加拿大北部。'],
+      ['怎么知道今晚会不会有极光？', '查看未来 48 小时的 Kp 预报、目的地逐小时云量和最黑暗的时段。也可以开启提醒，概率上升时会收到通知。'],
+    ],
+  },
+};

@@ -11,7 +11,7 @@ import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
 import { KP } from './kp.mjs';
 import { CTRY, CTRY_UI } from './countries.mjs';
-import { HOME_NEW } from './home-new.mjs';
+import { HOME_NEW, SEO_HOME } from './home-new.mjs';
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
 
@@ -334,7 +334,7 @@ const today = new Date().toISOString().slice(0, 10);
 const allAlts = f => Object.fromEntries(LANGS.map(x => [x, f(x)]));
 const pages = [];
 for (const l of LANGS) {
-  const H = HOME[l], t = UI[l];
+  const H = SEO_HOME[l] ? { ...HOME[l], title: SEO_HOME[l].title, desc: SEO_HOME[l].desc, faq: [...SEO_HOME[l].faq, ...HOME[l].faq] } : HOME[l], t = UI[l];
   // inicio
   const faq = `<div class="card prose" id="faq"><h2>${t.faqH}</h2>${H.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
   const G = GUIDE_INDEX[l];
