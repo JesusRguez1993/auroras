@@ -285,3 +285,5 @@ dialog.dlg h2{font-size:22px;margin:0 0 6px}
 .gal a{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:3/4;text-decoration:none}
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
 .gal span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+ul.dest li.ph{background:linear-gradient(180deg,rgba(5,11,22,.25),rgba(5,11,22,.85)),var(--ph) var(--php,center)/cover;border-color:transparent;min-height:118px}
+ul.dest li.ph a{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}ul.dest li.ph span{color:#dfe9f7}

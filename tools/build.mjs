@@ -12,7 +12,7 @@ import { ABOUT } from './about.mjs';
 import { KP } from './kp.mjs';
 import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
-import { PHOTOS, PH_TAG, ABOUT_PH } from './photos.mjs';
+import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH } from './photos.mjs';
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
 
@@ -161,7 +161,7 @@ function spotsMarkup(l, d) {
 <p class="mute">${t.spotsNote}</p><p><button type="button" class="alt" data-sug data-dest="${d.slug}">${esc(SUG[l].spots)}</button></p></div>`;
 }
 function destLinks(l, current) {
-  const li = list => `<ul class="dest">${list.filter(d => d !== current).map(d => `<li><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
+  const li = list => `<ul class="dest">${list.filter(d => d !== current).map(d => `<li${THUMBS[d.slug] ? ` class="ph" style="--ph:url(/img/fotos/${THUMBS[d.slug][0]}-600.jpg);--php:${THUMBS[d.slug][1]}"` : ''}><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
   return `<p class="ctry">${CTRY.map(c => `<a href="${cPath(l, c)}">${esc(c.t[l][0])}</a>`).join(' · ')}</p>` + li(DESTINATIONS.filter(d => !d.south)) + `<h3 class="dsouth">${esc(SOUTH_UI[l].homeH)}</h3><p class="mute">${esc(SOUTH_UI[l].homeP)}</p>` + li(DESTINATIONS.filter(d => d.south));
 }
 
@@ -295,7 +295,7 @@ ${scripts}
 // ---------- portada nueva (maqueta G) ----------
 function homeNew(l) {
   const T = HOME_NEW[l];
-  const dests = DESTINATIONS.filter(d => !d.south).map(d => ({ s: d.slug, n: dName(l, d), c: dCountry(l, d), u: url.dest(l, d), k: kpNeed(d.lat, d.lon).k, ...(PHOTOS[d.slug] ? { ph: `/img/fotos/${PHOTOS[d.slug].img}-600.jpg` } : {}) }));
+  const dests = DESTINATIONS.filter(d => !d.south).map(d => ({ s: d.slug, n: dName(l, d), c: dCountry(l, d), u: url.dest(l, d), k: kpNeed(d.lat, d.lon).k, ...(THUMBS[d.slug] ? { ph: `/img/fotos/${THUMBS[d.slug][0]}-600.jpg` } : {}) }));
   const top = `<section class="hx">
 <div class="hx-row"><span class="hx-live"><i></i>${esc(T.live)} · <span id="hxT">–</span></span><span class="hx-lv1" id="hxLv1"></span></div>
 <div class="hx-row hx-tt"><h1>${esc(T.h1)}</h1><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b></div></div>
