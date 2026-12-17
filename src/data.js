@@ -59,8 +59,8 @@ export async function getData(ctx, key, ttl, fn) {
   return d;
 }
 export async function cached(ctx, key, ttl, fn) { return json(await getData(ctx, key, ttl, fn), 200, ttl); }
-async function get(u, ttl, type = 'json') {
-  const r = await fetch(u, { headers: { 'User-Agent': UA, Accept: type === 'json' ? 'application/json' : '*/*' }, cf: { cacheTtl: ttl, cacheEverything: true } });
+async function get(u, ttl, type = 'json', ms = 0) {
+  const r = await fetch(u, { headers: { 'User-Agent': UA, Accept: type === 'json' ? 'application/json' : '*/*' }, cf: { cacheTtl: ttl, cacheEverything: true }, ...(ms ? { signal: AbortSignal.timeout(ms) } : {}) });
   if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = 502; e.http = r.status; throw e; }
   return type === 'json' ? r.json() : r.text();
 }
@@ -82,7 +82,8 @@ export async function space() {
     get(SW + 'json/rtsw/rtsw_mag_1m.json', 60),
     get(SW + 'json/rtsw/rtsw_wind_1m.json', 60),
     get(SW + 'json/planetary_k_index_1m.json', 60),
-    get('https://kp.gfz-potsdam.de/app/json/?start=' + iso(Date.now() - 6 * 36e5) + '&end=' + iso(Date.now()) + '&index=Hp30', 300),
+    // GFZ tarda 4-6 s: como mucho 2,5 s (el Hp30 es solo respaldo del Kp de NOAA)
+    get('https://kp.gfz-potsdam.de/app/json/?start=' + iso(Date.now() - 6 * 36e5) + '&end=' + iso(Date.now()) + '&index=Hp30', 300, 'json', 2500),
   ]);
   const s = { st: {}, ts: Date.now() };
   if (ov.status === 'fulfilled' && Array.isArray(ov.value.coordinates)) {
@@ -218,8 +219,11 @@ export async function spaceModel(ctx) {
   return S;
 }
 // % ahora y mejor hora de las próximas `hours` horas en un punto, con los datos de point()
-export function outlook(S, lat, lon, P, hours = 18) {
+// tonight=true: solo hasta las 10:00 (hora solar del lugar) de la mañana siguiente, como mínimo 3 h por delante,
+// para que "esta noche" no acabe siendo la tarde de mañana.
+export function outlook(S, lat, lon, P, hours = 18, tonight = false) {
   const tried = P.nordic ? 2 : 1, now = Date.now(), h0 = Math.floor(now / 36e5) * 36e5;
+  if (tonight) { const off = lon / 15 * 36e5, day = Math.floor((now + off) / 864e5) * 864e5; let end = day + 10 * 36e5 - off; while (end < now + 3 * 36e5) end += 864e5; hours = Math.min(hours, Math.floor((end - h0) / 36e5)); }
   const at = t => AM.prob(S, lat, lon, t, AM.cloudsAt(P.models, Math.round(t / 1000)), tried, null);
   const cur = at(now);
   let best = null;
@@ -234,6 +238,6 @@ export async function summary(ctx, part = 0) {
   const list = DESTINATIONS.slice(part * SUMMARY_PART, (part + 1) * SUMMARY_PART);
   const res = await settle(list.map(d => point(d.lat, d.lon, true)));
   const out = {};
-  list.forEach((d, n) => { out[d.slug] = res[n].status === 'fulfilled' ? outlook(S, d.lat, d.lon, res[n].value) : null; });
+  list.forEach((d, n) => { out[d.slug] = res[n].status === 'fulfilled' ? outlook(S, d.lat, d.lon, res[n].value, 18, true) : null; });
   return { ts: Date.now(), parts: summaryParts(), d: out };
 }
