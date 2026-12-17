@@ -66,6 +66,43 @@ export async function sightingRoute(req, env) {
   return r.ok ? json(r) : json(r, 429);
 }
 
+// ---------- fotos de la comunidad ----------
+// POST /api/photo (formulario): d, name, date (AAAA-MM-DD), lang, ok=1, web (trampa), img (JPEG ≤1600 px), thumb (JPEG ≤600 px).
+// El móvil reduce la foto antes de enviarla (y así se pierden el GPS y demás datos ocultos). Se publica solo tras aprobarla en el panel.
+const isJpeg = b => b.byteLength > 3 && new Uint8Array(b, 0, 3).every((v, i) => v === [0xff, 0xd8, 0xff][i]);
+export async function photoRoute(req, env, url) {
+  if (req.method === 'GET' && url.pathname === '/api/photos') {
+    const d = url.searchParams.get('d');
+    if (!SPOTS[d]) throw bad('destino no válido');
+    return json({ list: await inbox(env).photos(d) }, 200, 60);
+  }
+  if (req.method === 'GET' && url.pathname === '/api/photo') {
+    const id = Math.trunc(+url.searchParams.get('id')), full = url.searchParams.get('s') === 'f';
+    if (!(id > 0)) throw bad('foto no válida');
+    const b = await inbox(env).photoImg(id, full, false);
+    if (!b) return json({ error: 'no existe' }, 404);
+    return new Response(b, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff' } });
+  }
+  if (req.method !== 'POST' || url.pathname !== '/api/photo') return json({ error: 'método no permitido' }, 405);
+  if (+(req.headers.get('content-length') || 0) > 2500000) throw bad('foto demasiado grande');
+  let f;
+  try { f = await req.formData(); } catch (e) { throw bad('formulario no válido'); }
+  if (f.get('web')) return json({ ok: true });
+  const dest = DESTINATIONS.some(d => d.slug === f.get('d')) ? f.get('d') : null, name = clean(f.get('name'), 40);
+  let date = clean(f.get('date'), 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = null;
+  if (!dest || name.length < 2 || f.get('ok') !== '1') throw bad('faltan datos');
+  const img = f.get('img'), th = f.get('thumb');
+  if (!img || !th || typeof img === 'string' || typeof th === 'string' || img.size > 1600000 || th.size > 300000) throw bad('foto no válida');
+  const [ib, tb] = await Promise.all([img.arrayBuffer(), th.arrayBuffer()]);
+  if (!isJpeg(ib) || !isJpeg(tb)) throw bad('foto no válida');
+  const w = Math.min(4000, Math.trunc(+f.get('w')) || 0), h = Math.min(4000, Math.trunc(+f.get('h')) || 0);
+  const lang = LANGS.includes(f.get('lang')) ? f.get('lang') : null;
+  const r = await inbox(env).addPhoto({ dest, name, date, lang, w, h, img: ib, th: tb, who: await whoId(req) });
+  if (r.ok) try { await alerts(env).adminNotify({ title: '📷 Foto nueva · ' + dest, body: name + (date ? ' · ' + date : '') + '. Revísala en el Buzón.', url: '/admin/#buzon', tag: 'admin-photo' }); } catch (e) {}
+  return r.ok ? json(r) : json(r, 429);
+}
+
 // /api/admin/* : necesita la cabecera x-admin-key igual al secreto ADMIN_KEY
 export async function adminRoute(req, env, path) {
   if (!env.ADMIN_KEY) return json({ error: 'falta configurar ADMIN_KEY' }, 503);
@@ -77,6 +114,11 @@ export async function adminRoute(req, env, path) {
   if (path === '/api/admin/data' && req.method === 'GET') {
     const votes = await Promise.all(DESTINATIONS.map(d => Promise.resolve().then(() => env.VOTES.get(env.VOTES.idFromName(d.slug)).total()).catch(() => 0)));
     return json({ ...(await inbox(env).data()), stats: { ...(await alerts(env).stats()), votes: votes.reduce((x, y) => x + y, 0) } });
+  }
+  if (path === '/api/admin/photos' && req.method === 'GET') return json({ list: await inbox(env).photoList() });
+  if (path === '/api/admin/photo-img' && req.method === 'GET') {
+    const u = new URL(req.url), b = await inbox(env).photoImg(Math.trunc(+u.searchParams.get('id')), u.searchParams.get('s') === 'f', true);
+    return b ? new Response(b, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'no-store' } }) : json({ error: 'no existe' }, 404);
   }
   if (req.method !== 'POST') return json({ error: 'método no permitido' }, 405);
   if (path === '/api/admin/stats') {
@@ -95,6 +137,7 @@ export async function adminRoute(req, env, path) {
     if (url && !/^https:\/\//.test(url)) url = '';
     return json(await inbox(env).addSpot({ dest, name, text, url: url || null, lang: LANGS.includes(b.lang) ? b.lang : 'es', sugg: +b.sugg || null }));
   }
+  if (path === '/api/admin/photo') return json(await inbox(env).photoAct(Math.trunc(+b.id), String(b.act || '')));
   if (path === '/api/admin/spot-remove') return json(await inbox(env).removeSpot(+b.id));
   if (path === '/api/admin/done') return json(await inbox(env).setDone(+b.id, !!b.done));
   if (path === '/api/admin/remove') return json(await inbox(env).remove(+b.id));

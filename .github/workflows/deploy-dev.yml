@@ -21,3 +21,9 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.173.1"
           command: deploy --env dev
+      - name: Guardar la clave del panel privado (ADMIN_KEY) en la web de prueba
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: printf '%s' "$ADMIN_KEY" | npx --yes wrangler@4.173.1 secret put ADMIN_KEY --env dev

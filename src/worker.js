@@ -11,7 +11,7 @@
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
 import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
-import { suggestRoute, sightingRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError } from './admin.js';
+import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError } from './admin.js';
 export { Votes } from './votes.js';
 export { Alerts } from './alerts.js';
 export { Inbox } from './inbox.js';
@@ -35,13 +35,17 @@ export default {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req);
     // Web de prueba: el panel privado lee y escribe los datos reales de nowaurora.com (la clave la comprueba la web real).
-    if (env.DEV && url.pathname.startsWith('/api/admin/')) {
+    // (salvo las fotos, que se prueban con los datos propios de la web de prueba)
+    if (env.DEV && url.pathname.startsWith('/api/admin/') && !url.pathname.startsWith('/api/admin/photo')) {
       const h = { 'content-type': 'application/json', 'x-admin-key': req.headers.get('x-admin-key') || '' };
       const r = await fetch('https://nowaurora.com' + url.pathname + url.search, { method: req.method, headers: h, body: req.method === 'POST' ? await req.text() : undefined });
       return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
     }
     if (url.pathname === '/api/sighting' || url.pathname === '/api/sightings') {
       try { return await sightingRoute(req, env); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
+    }
+    if (url.pathname === '/api/photo' || url.pathname === '/api/photos') {
+      try { return await photoRoute(req, env, url); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
     if (url.pathname === '/api/vote' && req.method === 'POST') {
       try { return json(await vote(req, env)); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }

@@ -12,7 +12,7 @@ import { ABOUT } from './about.mjs';
 import { KP } from './kp.mjs';
 import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
-import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH } from './photos.mjs';
+import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO } from './photos.mjs';
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
 
@@ -159,6 +159,25 @@ function spotsMarkup(l, d) {
 <p class="mute">${t.spotsIntro}</p>
 <ol class="spots">${SPOTS[d.slug].map(s => `<li data-id="${s.id}"><div><b>${esc(sName(l, s))}</b><p>${esc(sDesc(l, s))}</p><a href="${s.url ? esc(s.url) : `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.q)}`}" target="_blank" rel="noopener">${t.maps}</a></div><div class="vote"><button type="button" data-v="1" aria-label="${t.up}">👍 <span>0</span></button><button type="button" data-v="-1" aria-label="${t.down}">👎 <span>0</span></button></div></li>`).join('')}</ol>
 <p class="mute">${t.spotsNote}</p><p><button type="button" class="alt" data-sug data-dest="${d.slug}">${esc(SUG[l].spots)}</button></p></div>`;
+}
+// fotos de la comunidad: propias fijas + las aprobadas en el panel (public/photos.js las añade y cambia la cabecera si hay "de portada")
+function photosMarkup(l, d) {
+  const P = PHC[l], n = dName(l, d);
+  const fig = img => `<figure><a href="/img/fotos/${img}-1200.jpg" target="_blank" rel="noopener"><img src="/img/fotos/${img}-600.jpg" alt="${esc(P.h(n))}" loading="lazy"></a><figcaption><b>📷 ${P.own}</b></figcaption></figure>`;
+  return `<div class="card prose" id="cphotos" data-d="${d.slug}"><h2>${esc(P.h(n))}</h2><p class="mute">${esc(P.p)}</p><div class="cg" id="cg">${(OWN[d.slug] || []).map(fig).join('')}</div>
+<button type="button" class="wide" data-ph>${esc(P.btn(n))}</button></div>
+<dialog id="phDlg" class="dlg" aria-labelledby="phT"><form method="dialog" id="phF">
+<h2 id="phT">${esc(P.t)}</h2><p class="mute">${esc(P.intro)}</p>
+<label class="phpick" id="phPick"><input type="file" accept="image/*" id="phFile" hidden><img id="phPrev" alt="" hidden><span>${esc(P.pick)}</span></label>
+<label class="fl">${esc(P.dest)}<select name="d">${DESTINATIONS.map(x => `<option value="${x.slug}"${x === d ? ' selected' : ''}>${esc(dName(l, x))}</option>`).join('')}</select></label>
+<label class="fl">${esc(P.name)}<input name="name" maxlength="40" autocomplete="name" required></label>
+<label class="fl">${esc(P.date)} <small>(${esc(P.dateAuto)})</small><input name="date" type="date"></label>
+<label class="phok"><input type="checkbox" name="ok" value="1" required><span>${esc(P.ok)}</span></label>
+<input name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+<p id="phMsg" role="status"></p>
+<div class="row"><button type="submit" value="send" id="phSend">${esc(P.send)}</button><button type="button" class="alt" id="phClose">${esc(P.close)}</button></div>
+</form><script type="application/json" id="phData">${JSON.stringify({ l, own: P.own, change: P.change, sending: P.sending, done: P.done, err: P.err, limit: P.limit, need: P.need, bad: P.bad, send: P.send }).replace(/</g, '\\u003c')}</script></dialog>
+<script defer src="/photos.js?v=${V}"></script>`;
 }
 function destLinks(l, current) {
   const li = list => `<ul class="dest">${list.filter(d => d !== current).map(d => `<li${THUMBS[d.slug] ? ` class="ph" style="--ph:url(/img/fotos/${THUMBS[d.slug][0]}-600.jpg);--php:${THUMBS[d.slug][1]}"` : ''}><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
@@ -360,6 +379,7 @@ for (const l of LANGS) {
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 ${DD.table}</div>
 ${spotsMarkup(l, d)}
+${photosMarkup(l, d)}
 ${faqHtml(l, DD.faq)}
 ${guidesMini(l)}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
@@ -472,7 +492,7 @@ ${faqHtml(l, K.faq)}
       ] }));
     pages.push([K.path, kAlts]); }
   // privacidad
-  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), ...(CONF.cfBeacon ? [PRIV_STATS[l]] : []), PRIV_PUSH[l], PRIV_SUG[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
+  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), ...(CONF.cfBeacon ? [PRIV_STATS[l]] : []), PRIV_PUSH[l], PRIV_SUG[l], PRIV_PHOTO[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
   // sobre nosotros + aviso legal
   { const A = ABOUT[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ABOUT[x].path]));
     const rows = [[A.owner, esc(CONF.owner)], [A.contact, `<a href="mailto:${esc(CONF.contact)}">${esc(CONF.contact)}</a>`], ...(CONF.nif ? [[A.nif, esc(CONF.nif)]] : [])];

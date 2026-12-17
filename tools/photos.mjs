@@ -27,3 +27,45 @@ export const THUMBS = {
   kiruna: ['kiruna-1-aurora-camp', 'center 40%'],
   siberia: ['yamal-1-chum-arco', 'center 70%'],
 };
+
+// Galería de cada destino: fotos propias (además de la de cabecera) y las que manda la gente (/api/photos).
+export const OWN = {
+  rovaniemi: ['rovaniemi-3-grupo', 'rovaniemi-2-brazos'],
+  abisko: ['abisko-2-bosque'],
+  kiruna: ['kiruna-1-aurora-camp'],
+  siberia: ['yamal-2-arco-horizontal', 'yamal-3-verde-rosa', 'yamal-4-brazos', 'yamal-5-reno'],
+};
+export const PHC = {
+  es: { h: n => `Fotos de la comunidad en ${n}`, p: 'Auroras vistas aquí por viajeros y por nosotros. Manda la tuya: la revisamos antes de publicarla y sale con tu nombre.', btn: n => `📷 Envía tu foto de ${n}`, own: 'NowAurora',
+    t: 'Envía tu foto de auroras', intro: 'Solo fotos hechas por ti. Elegimos las mejores para la web.', pick: 'Elegir foto', change: 'Cambiar', dest: 'Destino', name: 'Nombre para el crédito', date: 'Fecha', dateAuto: 'la leemos de la foto si se puede',
+    ok: 'La foto es mía y autorizo a NowAurora a publicarla en la web con mi nombre. Puedo pedir que la quiten en hola@nowaurora.com.', send: 'Enviar foto', close: 'Cerrar', sending: 'Enviando…',
+    done: '¡Gracias! La revisaremos pronto.', err: 'No se ha podido enviar. Prueba otra vez.', limit: 'Has enviado muchas fotos hoy. Prueba mañana.', need: 'Elige una foto, escribe tu nombre y marca la casilla.', bad: 'No podemos leer esa foto. Prueba con otra (JPG o PNG).' },
+  en: { h: n => `Community photos from ${n}`, p: 'Auroras seen here by travellers and by us. Send yours: we review it before publishing and credit you by name.', btn: n => `📷 Send your photo from ${n}`, own: 'NowAurora',
+    t: 'Send your aurora photo', intro: 'Only photos you took yourself. We pick the best ones for the site.', pick: 'Choose photo', change: 'Change', dest: 'Destination', name: 'Name for the credit', date: 'Date', dateAuto: 'we read it from the photo when possible',
+    ok: 'This photo is mine and I allow NowAurora to publish it on the website with my name. I can ask for removal at hola@nowaurora.com.', send: 'Send photo', close: 'Close', sending: 'Sending…',
+    done: 'Thank you! We will review it soon.', err: 'Could not send it. Please try again.', limit: 'You have sent a lot of photos today. Try again tomorrow.', need: 'Choose a photo, type your name and tick the box.', bad: 'We cannot read that photo. Try another one (JPG or PNG).' },
+  fr: { h: n => `Photos de la communauté à ${n}`, p: 'Des aurores vues ici par des voyageurs et par nous. Envoyez la vôtre : nous la vérifions avant de la publier, avec votre nom.', btn: n => `📷 Envoyez votre photo de ${n}`, own: 'NowAurora',
+    t: 'Envoyez votre photo d\'aurore', intro: 'Uniquement des photos prises par vous. Nous choisissons les meilleures pour le site.', pick: 'Choisir une photo', change: 'Changer', dest: 'Destination', name: 'Nom pour le crédit', date: 'Date', dateAuto: 'lue dans la photo si possible',
+    ok: 'Cette photo est à moi et j\'autorise NowAurora à la publier sur le site avec mon nom. Je peux demander son retrait à hola@nowaurora.com.', send: 'Envoyer la photo', close: 'Fermer', sending: 'Envoi…',
+    done: 'Merci ! Nous la vérifierons bientôt.', err: 'Envoi impossible. Réessayez.', limit: 'Vous avez envoyé beaucoup de photos aujourd\'hui. Réessayez demain.', need: 'Choisissez une photo, écrivez votre nom et cochez la case.', bad: 'Impossible de lire cette photo. Essayez-en une autre (JPG ou PNG).' },
+  it: { h: n => `Foto della community a ${n}`, p: 'Aurore viste qui da viaggiatori e da noi. Manda la tua: la controlliamo prima di pubblicarla, con il tuo nome.', btn: n => `📷 Invia la tua foto di ${n}`, own: 'NowAurora',
+    t: 'Invia la tua foto dell\'aurora', intro: 'Solo foto scattate da te. Scegliamo le migliori per il sito.', pick: 'Scegli foto', change: 'Cambia', dest: 'Destinazione', name: 'Nome per il credito', date: 'Data', dateAuto: 'la leggiamo dalla foto se possibile',
+    ok: 'La foto è mia e autorizzo NowAurora a pubblicarla sul sito con il mio nome. Posso chiederne la rimozione a hola@nowaurora.com.', send: 'Invia foto', close: 'Chiudi', sending: 'Invio…',
+    done: 'Grazie! La controlleremo presto.', err: 'Invio non riuscito. Riprova.', limit: 'Hai inviato molte foto oggi. Riprova domani.', need: 'Scegli una foto, scrivi il tuo nome e spunta la casella.', bad: 'Non riusciamo a leggere questa foto. Provane un\'altra (JPG o PNG).' },
+  de: { h: n => `Community-Fotos aus ${n}`, p: 'Polarlichter, die Reisende und wir hier gesehen haben. Schick deins: Wir prüfen es vor der Veröffentlichung und nennen deinen Namen.', btn: n => `📷 Dein Foto aus ${n} senden`, own: 'NowAurora',
+    t: 'Polarlicht-Foto senden', intro: 'Nur Fotos, die du selbst gemacht hast. Wir wählen die besten für die Website aus.', pick: 'Foto auswählen', change: 'Ändern', dest: 'Reiseziel', name: 'Name für den Bildnachweis', date: 'Datum', dateAuto: 'lesen wir wenn möglich aus dem Foto',
+    ok: 'Das Foto ist von mir und ich erlaube NowAurora, es mit meinem Namen auf der Website zu veröffentlichen. Entfernen lassen kann ich es über hola@nowaurora.com.', send: 'Foto senden', close: 'Schließen', sending: 'Wird gesendet…',
+    done: 'Danke! Wir prüfen es bald.', err: 'Senden fehlgeschlagen. Bitte erneut versuchen.', limit: 'Du hast heute viele Fotos gesendet. Versuch es morgen wieder.', need: 'Wähle ein Foto, gib deinen Namen ein und setze das Häkchen.', bad: 'Dieses Foto können wir nicht lesen. Versuch ein anderes (JPG oder PNG).' },
+  zh: { h: n => `${n}的社区照片`, p: '旅行者和我们在这里拍到的极光。发送你的照片：我们审核后发布，并署上你的名字。', btn: n => `📷 发送你在${n}拍的照片`, own: 'NowAurora',
+    t: '发送你的极光照片', intro: '仅限你本人拍摄的照片。我们会挑选最好的放到网站上。', pick: '选择照片', change: '更换', dest: '目的地', name: '署名', date: '日期', dateAuto: '尽量从照片中读取',
+    ok: '这张照片是我拍的，我同意 NowAurora 以我的名字在网站上发布。我可以通过 hola@nowaurora.com 要求删除。', send: '发送照片', close: '关闭', sending: '发送中…',
+    done: '谢谢！我们会尽快审核。', err: '发送失败，请重试。', limit: '你今天发送的照片太多了，请明天再试。', need: '请选择照片、填写名字并勾选同意。', bad: '无法读取这张照片，请换一张（JPG 或 PNG）。' },
+};
+export const PRIV_PHOTO = {
+  es: 'Si nos mandas una foto, guardamos la imagen reducida (sin GPS ni otros datos ocultos), el nombre y la fecha que escribas, y un código cifrado derivado de tu IP solo para limitar el spam (5 al día). Solo se publica si la aprobamos, y la quitamos cuando lo pidas.',
+  en: 'If you send us a photo, we store the resized image (without GPS or other hidden data), the name and date you enter, and an encrypted code derived from your IP only to limit spam (5 per day). It is only published if we approve it, and we remove it whenever you ask.',
+  fr: 'Si vous nous envoyez une photo, nous enregistrons l\'image réduite (sans GPS ni autres données cachées), le nom et la date saisis, et un code chiffré dérivé de votre IP uniquement pour limiter le spam (5 par jour). Elle n\'est publiée qu\'après validation, et nous la retirons sur simple demande.',
+  it: 'Se ci invii una foto, salviamo l\'immagine ridotta (senza GPS né altri dati nascosti), il nome e la data inseriti e un codice cifrato derivato dal tuo IP solo per limitare lo spam (5 al giorno). Viene pubblicata solo se la approviamo e la rimuoviamo quando vuoi.',
+  de: 'Wenn du uns ein Foto schickst, speichern wir das verkleinerte Bild (ohne GPS und andere versteckte Daten), den eingegebenen Namen und das Datum sowie einen verschlüsselten Code aus deiner IP nur zur Spam-Begrenzung (5 pro Tag). Es wird nur nach unserer Freigabe veröffentlicht und auf Wunsch entfernt.',
+  zh: '如果你给我们发送照片，我们会保存缩小后的图片（不含 GPS 等隐藏数据）、你填写的名字和日期，以及由你的 IP 生成的加密代码（仅用于限制垃圾信息，每天 5 张）。只有经我们审核后才会发布，你随时可以要求删除。',
+};

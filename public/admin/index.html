@@ -75,8 +75,8 @@ nav.bn a em{position:absolute;top:0;left:calc(50% + 6px);background:var(--pink);
 </section>
 
 <section class="tab" id="t-buzon" hidden>
-  <div class="chips" id="bF"><button type="button" data-f="pend" class="on">Pendientes</button><button type="button" data-f="done">Hechas</button><button type="button" data-f="pub">Spots publicados</button></div>
-  <div id="sugg"></div><div id="pspots" hidden></div>
+  <div class="chips" id="bF"><button type="button" data-f="pend" class="on">Pendientes</button><button type="button" data-f="fotos">Fotos</button><button type="button" data-f="done">Hechas</button><button type="button" data-f="pub">Spots publicados</button></div>
+  <div id="sugg"></div><div id="pspots" hidden></div><div id="pfotos" hidden></div>
   <p class="note" id="bNote">Al publicar un spot sale al momento en su destino, en todos los idiomas. Lo traduzco en la siguiente revisión.</p>
 </section>
 
@@ -201,7 +201,8 @@ function paintInbox() {
   const pend = J.sugg.filter(x => !x.done).length;
   $('badge').textContent = pend || ''; $('bF').querySelector('[data-f=pend]').textContent = 'Pendientes' + (pend ? ' · ' + pend : '');
   const list = J.sugg.filter(x => (BF === 'done' ? x.done : !x.done));
-  $('sugg').hidden = BF === 'pub'; $('pspots').hidden = BF !== 'pub';
+  $('sugg').hidden = BF === 'pub' || BF === 'fotos'; $('pspots').hidden = BF !== 'pub'; $('pfotos').hidden = BF !== 'fotos';
+  $('bNote').textContent = BF === 'fotos' ? 'Publicar: sale en "Fotos de la comunidad" del destino. De portada: además sustituye la foto de arriba del destino (una por destino).' : 'Al publicar un spot sale al momento en su destino, en todos los idiomas. Lo traduzco en la siguiente revisión.';
   $('sugg').innerHTML = list.map(x => `<div class="sg${x.done ? ' done' : ''}"><div class="meta"><span class="tag ${x.kind}">${KIND[x.kind] || esc(x.kind)}</span>${esc(x.dest || 'General')}${x.spot ? ' · ' + esc(x.spot) : ''} · ${ago(x.ts)} · ${esc(x.lang || '')}</div>
     ${x.place ? `<h3>${esc(x.place)}</h3>` : ''}<p><q>${esc(x.text)}</q>${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Abrir enlace ›</a>` : ''}</p>
     <div class="acts">${x.kind === 'spot' && !x.done ? `<button type="button" data-open="${x.id}">Publicar</button>` : ''}<button type="button" class="alt" data-done="${x.id}" data-v="${x.done ? 0 : 1}">${x.done ? 'Volver a pendiente' : x.kind === 'spot' ? 'Hecho' : 'Marcar leída'}</button><button type="button" class="alt x" data-del="${x.id}" aria-label="Borrar">✕</button></div>
@@ -224,6 +225,26 @@ $('sugg').addEventListener('click', async e => { const b = e.target.closest('but
   load(); });
 $('pspots').addEventListener('click', async e => { const b = e.target.closest('button[data-unpub]'); if (!b) return;
   if (confirm('¿Quitar este spot de la web?')) { await api('spot-remove', { id: +b.dataset.unpub }); load(); } });
+
+// ---------- fotos de la comunidad ----------
+let PH = [];
+const ST = ['Pendiente', 'Publicada', 'De portada'];
+const imgBlob = async (id, f) => { const r = await fetch(`/api/admin/photo-img?id=${id}&s=${f ? 'f' : 't'}`, { headers: { 'x-admin-key': KEY } }); if (!r.ok) throw new Error('HTTP ' + r.status); return URL.createObjectURL(await r.blob()); };
+async function loadPhotos() {
+  try { PH = (await api('photos')).list || []; } catch (e) { PH = []; }
+  const n = PH.filter(p => !p.st).length;
+  $('bF').querySelector('[data-f=fotos]').textContent = 'Fotos' + (n ? ' · ' + n : '');
+  $('pfotos').innerHTML = PH.length ? PH.map(p => `<div class="sg"><div class="meta"><span class="tag ${p.st ? 'pl' : 'spot'}">${ST[p.st] || ''}</span>${esc(p.dest)} · ${ago(p.ts)} · ${esc(p.lang || '')}</div>
+    <img data-img="${p.id}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin:10px 0;background:var(--panel2)">
+    <div class="meta">📷 ${esc(p.name)}${p.date ? ' · ' + esc(p.date) : ''}${p.w ? ' · ' + p.w + '×' + p.h : ''}</div>
+    <div class="acts" style="flex-wrap:wrap">${p.st !== 1 ? `<button type="button" data-pa="pub" data-id="${p.id}">${p.st ? 'Quitar de portada' : 'Publicar'}</button>` : ''}${p.st !== 2 ? `<button type="button" class="alt" data-pa="hero" data-id="${p.id}">Usar de portada</button>` : ''}${p.st ? `<button type="button" class="alt" data-pa="pend" data-id="${p.id}">Quitar de la web</button>` : ''}<button type="button" class="alt" data-orig="${p.id}">Ver original</button><button type="button" class="alt x" data-pa="del" data-id="${p.id}" aria-label="Descartar">✕</button></div></div>`).join('')
+    : '<p class="note">Aún no ha llegado ninguna foto.</p>';
+  $('pfotos').querySelectorAll('img[data-img]').forEach(im => imgBlob(im.dataset.img).then(u => { im.src = u; }).catch(() => {}));
+}
+$('pfotos').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.orig) { const w = window.open('', '_blank'); try { const u = await imgBlob(b.dataset.orig, true); if (w) w.location = u; else location.href = u; } catch (err) { if (w) w.close(); alert(err.message); } return; }
+  if (b.dataset.pa === 'del' && !confirm('¿Descartar y borrar esta foto?')) return;
+  b.disabled = true; try { await api('photo', { id: +b.dataset.id, act: b.dataset.pa }); } catch (err) { alert(err.message); } loadPhotos(); });
 
 // ---------- sistema ----------
 function paintSystem() {
@@ -251,6 +272,7 @@ async function load() {
   $('login').hidden = true; $('bn').hidden = false;
   $('upd').textContent = DASH ? 'act. ' + hm(DASH.ts) : '';
   paintDash(); paintSummary(); paintInbox(); paintSystem(); if (!document.querySelector('.tab:not([hidden])')) show();
+  loadPhotos();
 }
 $('lf').addEventListener('submit', async e => { e.preventDefault(); KEY = $('key').value.trim(); try { await load(); localStorage.setItem('aur-admin', KEY); } catch (err) { $('lm').textContent = err.message; } });
 if (KEY) load().catch(() => { $('lm').textContent = 'Vuelve a escribir la clave.'; });

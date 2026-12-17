@@ -15,7 +15,10 @@ export class Inbox extends DurableObject {
       CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, lvl INTEGER NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, place TEXT, who TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS seen_ts ON seen(ts);
-      CREATE TABLE IF NOT EXISTS spots (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, dest TEXT NOT NULL, name TEXT NOT NULL, text TEXT, url TEXT, lang TEXT);`);
+      CREATE TABLE IF NOT EXISTS spots (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, dest TEXT NOT NULL, name TEXT NOT NULL, text TEXT, url TEXT, lang TEXT);
+      CREATE TABLE IF NOT EXISTS photos (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, dest TEXT NOT NULL, name TEXT NOT NULL, date TEXT, lang TEXT,
+        who TEXT NOT NULL, st INTEGER NOT NULL DEFAULT 0, w INTEGER, h INTEGER, img BLOB NOT NULL, th BLOB NOT NULL);
+      CREATE INDEX IF NOT EXISTS photos_dest ON photos(dest, st);`);
   }
   // ---------- sugerencias ----------
   suggest(s) {
@@ -49,6 +52,32 @@ export class Inbox extends DurableObject {
   removeSpot(id) { this.sql.exec('DELETE FROM spots WHERE id = ?', id); return { ok: true }; }
   spots(dest) { return [...this.sql.exec('SELECT id, dest, name, text, url, lang FROM spots WHERE dest = ? ORDER BY id', dest)]; }
   hasSpot(dest, id) { return [...this.sql.exec('SELECT 1 FROM spots WHERE dest = ? AND id = ?', dest, id)].length > 0; }
+  // ---------- fotos de la comunidad (st: 0 pendiente, 1 publicada, 2 publicada y de portada) ----------
+  addPhoto(x) {
+    const n = [...this.sql.exec('SELECT COUNT(*) AS n FROM photos WHERE who = ? AND ts > ?', x.who, Date.now() - DAY)][0].n;
+    if (n >= 5) return { ok: false, error: 'limit' };
+    const pend = [...this.sql.exec('SELECT COUNT(*) AS n FROM photos WHERE st = 0')][0].n;
+    if (pend >= 200) return { ok: false, error: 'full' };
+    this.sql.exec('INSERT INTO photos (ts, dest, name, date, lang, who, w, h, img, th) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      Date.now(), x.dest, x.name, x.date, x.lang, x.who, x.w, x.h, x.img, x.th);
+    return { ok: true };
+  }
+  photos(dest) { return [...this.sql.exec('SELECT id, name, date, st FROM photos WHERE dest = ? AND st > 0 ORDER BY st DESC, id DESC LIMIT 12', dest)]; }
+  photoList() { return [...this.sql.exec('SELECT id, ts, dest, name, date, lang, st, w, h FROM photos ORDER BY st ASC, id DESC LIMIT 200')]; }
+  photoImg(id, full, any) {
+    const r = [...this.sql.exec(`SELECT ${full ? 'img' : 'th'} AS b, st FROM photos WHERE id = ?`, id)][0];
+    return r && (any || r.st > 0) ? r.b : null;
+  }
+  photoAct(id, act) {
+    const r = [...this.sql.exec('SELECT dest FROM photos WHERE id = ?', id)][0];
+    if (!r) return { ok: false, error: 'no existe' };
+    if (act === 'del') this.sql.exec('DELETE FROM photos WHERE id = ?', id);
+    else if (act === 'pend') this.sql.exec('UPDATE photos SET st = 0 WHERE id = ?', id);
+    else if (act === 'pub') this.sql.exec('UPDATE photos SET st = 1 WHERE id = ?', id);
+    else if (act === 'hero') { this.sql.exec('UPDATE photos SET st = 1 WHERE dest = ? AND st = 2', r.dest); this.sql.exec('UPDATE photos SET st = 2 WHERE id = ?', id); }
+    else return { ok: false, error: 'acción no válida' };
+    return { ok: true, dest: r.dest };
+  }
   // ---------- estado de las fuentes ----------
   // Guarda el resultado de una ronda de comprobaciones y devuelve las fuentes que llevan 2 rondas seguidas fallando
   // y de las que no se ha avisado en las últimas 6 horas.
