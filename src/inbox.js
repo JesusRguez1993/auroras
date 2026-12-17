@@ -108,6 +108,7 @@ export class Inbox extends DurableObject {
     return {
       dash: dash ? JSON.parse(dash.v) : null,
       spots: [...this.sql.exec('SELECT id, ts, dest, name, text, url, lang FROM spots ORDER BY id DESC')],
+      photos: this.photoList(),
       sugg: [...this.sql.exec('SELECT * FROM sugg ORDER BY done ASC, ts DESC LIMIT 300')].map(r => ({ ...r, who: undefined })),
       health: [...this.sql.exec('SELECT ts, src, ok, ms, err FROM health WHERE ts > ? ORDER BY ts DESC', Date.now() - 2 * DAY)],
       errs: [...this.sql.exec('SELECT ts, path, msg FROM errs ORDER BY ts DESC LIMIT 100')],
