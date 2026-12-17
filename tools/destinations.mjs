@@ -235,6 +235,7 @@ export const SPOTS = {
   reikiavik: [
     S('grotta', 'Faro de Grótta', 'Grótta lighthouse', 'Faro en la punta de Seltjarnarnes, a 10 minutos del centro.', 'Lighthouse on the Seltjarnarnes tip, 10 minutes from the centre.'),
     S('thingvellir', 'Þingvellir', 'Þingvellir National Park', 'Parque nacional a unos 45 minutos, sin luces.', 'National park about 45 minutes away, with no lights.'),
+    { ...S('landbrot', 'Landbrot Guesthouse', 'Landbrot Guesthouse, Iceland', 'Alojamiento en el sur de Islandia, lejos de Reikiavik, desde el que se pueden ver auroras sin moverte. Recomendado por un viajero que las vio a finales de septiembre.', 'Guesthouse in south Iceland, far from Reykjavík, where you can watch the aurora without driving. Recommended by a traveller who saw it in late September.'), url: 'https://maps.app.goo.gl/gf7mdkcUrwky1AvWA' },
     S('kleifarvatn', 'Lago Kleifarvatn', 'Kleifarvatn', 'Lago volcánico en la península de Reykjanes, oscuro y cerca de la ciudad.', 'Volcanic lake on the Reykjanes peninsula, dark and close to the city.'),
   ],
   akureyri: [
