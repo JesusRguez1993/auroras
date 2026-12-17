@@ -283,6 +283,12 @@ else go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'R
       bu.classList.toggle('on',m===1);bd.classList.toggle('on',m===-1);li.dataset.score=c.up-c.down;}
     [...ol.children].sort((a,b)=>b.dataset.score-a.dataset.score).forEach(li=>ol.append(li));
   };
+  // spots publicados desde el panel: se añaden con el mismo aspecto que los demás
+  try{const x=await getJ(API+'spots?d='+encodeURIComponent(d)),tp=ol.children[0];
+    for(const sp of (x.list||[])){if(!tp)break;const li=tp.cloneNode(true);li.dataset.id='u'+sp.id;
+      li.querySelector('b').textContent=sp.name;li.querySelector('p').textContent=sp.text||'';
+      const a=li.querySelector('a');a.href=sp.url||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(sp.name);
+      li.querySelectorAll('button span').forEach(z=>z.textContent='0');ol.append(li);}}catch(e){}
   try{paint(await getJ(API+'votes?d='+encodeURIComponent(d)));}catch(e){}
   ol.addEventListener('click',async e=>{
     const b=e.target.closest('button[data-v]');if(!b)return;

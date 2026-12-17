@@ -14,7 +14,8 @@ export class Inbox extends DurableObject {
       CREATE TABLE IF NOT EXISTS errs (ts INTEGER NOT NULL, path TEXT NOT NULL, msg TEXT);
       CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, lvl INTEGER NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, place TEXT, who TEXT NOT NULL);
-      CREATE INDEX IF NOT EXISTS seen_ts ON seen(ts);`);
+      CREATE INDEX IF NOT EXISTS seen_ts ON seen(ts);
+      CREATE TABLE IF NOT EXISTS spots (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, dest TEXT NOT NULL, name TEXT NOT NULL, text TEXT, url TEXT, lang TEXT);`);
   }
   // ---------- sugerencias ----------
   suggest(s) {
@@ -39,6 +40,15 @@ export class Inbox extends DurableObject {
   sightings() {
     return [...this.sql.exec('SELECT ts, lvl, lat, lon, place FROM seen WHERE ts > ? ORDER BY ts DESC LIMIT 40', Date.now() - DAY)];
   }
+  // ---------- spots publicados desde el panel (sin volver a generar la web) ----------
+  addSpot(x) {
+    this.sql.exec('INSERT INTO spots (ts, dest, name, text, url, lang) VALUES (?,?,?,?,?,?)', Date.now(), x.dest, x.name, x.text, x.url, x.lang);
+    if (x.sugg) this.sql.exec('UPDATE sugg SET done = 1 WHERE id = ?', x.sugg);
+    return { ok: true };
+  }
+  removeSpot(id) { this.sql.exec('DELETE FROM spots WHERE id = ?', id); return { ok: true }; }
+  spots(dest) { return [...this.sql.exec('SELECT id, dest, name, text, url, lang FROM spots WHERE dest = ? ORDER BY id', dest)]; }
+  hasSpot(dest, id) { return [...this.sql.exec('SELECT 1 FROM spots WHERE dest = ? AND id = ?', dest, id)].length > 0; }
   // ---------- estado de las fuentes ----------
   // Guarda el resultado de una ronda de comprobaciones y devuelve las fuentes que llevan 2 rondas seguidas fallando
   // y de las que no se ha avisado en las últimas 6 horas.
@@ -68,6 +78,7 @@ export class Inbox extends DurableObject {
     const dash = [...this.sql.exec("SELECT v FROM kv WHERE k = 'dash'")][0];
     return {
       dash: dash ? JSON.parse(dash.v) : null,
+      spots: [...this.sql.exec('SELECT id, ts, dest, name, text, url, lang FROM spots ORDER BY id DESC')],
       sugg: [...this.sql.exec('SELECT * FROM sugg ORDER BY done ASC, ts DESC LIMIT 300')].map(r => ({ ...r, who: undefined })),
       health: [...this.sql.exec('SELECT ts, src, ok, ms, err FROM health WHERE ts > ? ORDER BY ts DESC', Date.now() - 2 * DAY)],
       errs: [...this.sql.exec('SELECT ts, path, msg FROM errs ORDER BY ts DESC LIMIT 100')],

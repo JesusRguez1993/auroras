@@ -11,7 +11,7 @@
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
 import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
-import { suggestRoute, sightingRoute, adminRoute, healthCheck, logApiError } from './admin.js';
+import { suggestRoute, sightingRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError } from './admin.js';
 export { Votes } from './votes.js';
 export { Alerts } from './alerts.js';
 export { Inbox } from './inbox.js';
@@ -79,6 +79,8 @@ export default {
           const p = Math.min(summaryParts() - 1, Math.max(0, parseInt(q.get('p') || '0', 10) || 0));
           return await cached(ctx, '/api/summary?p=' + p, 900, () => summary(ctx, p));
         }
+        case '/api/spots':
+          return await spotsRoute(url, env);
         case '/api/votes': {
           const d = q.get('d');
           if (!SPOTS[d]) throw bad('destino no válido');
@@ -110,6 +112,7 @@ async function vote(req, env) {
   let b;
   try { b = await req.json(); } catch (e) { throw bad('cuerpo no válido'); }
   const list = SPOTS[b && b.d], v = b && +b.v;
-  if (!list || !list.some(s => s.id === b.spot) || ![1, -1, 0].includes(v)) throw bad('voto no válido');
+  const extra = list && /^u\d{1,6}$/.test(b.spot || '') && (await hasExtraSpot(env, b.d, +b.spot.slice(1)));
+  if (!list || !(extra || list.some(s => s.id === b.spot)) || ![1, -1, 0].includes(v)) throw bad('voto no válido');
   return env.VOTES.get(env.VOTES.idFromName(b.d)).vote(b.spot, await voterId(req, b.d), v);
 }

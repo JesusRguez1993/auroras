@@ -61,3 +61,15 @@
     } catch (err) { msg.textContent = D.err; btn.disabled = false; }
   });
 })();
+// acceso al panel privado: se ve en el menú solo en el dispositivo donde ya se entró con la clave,
+// y tocar 5 veces seguidas el logo abre el panel (útil en la app instalada, que no tiene barra de direcciones)
+(() => {
+  try { if (localStorage.getItem('aur-admin')) { const a = document.getElementById('admLink'); if (a) a.hidden = false; } } catch (e) {}
+  const brand = document.querySelector('header.site .brand'); if (!brand) return;
+  let n = 0, timer = 0;
+  brand.addEventListener('click', e => {
+    e.preventDefault(); n++; clearTimeout(timer);
+    if (n >= 5) { location.href = '/admin/'; return; }
+    timer = setTimeout(() => { if (n === 1) location.href = brand.href; n = 0; }, 450);
+  });
+})();

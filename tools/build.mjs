@@ -255,7 +255,7 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 <div class="mh">${esc(u.lang)}</div>
 <div class="langs">${LANGS.map(x => `<a href="${alts[x] || url.home(x)}" hreflang="${x}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${LANG_META[x].label}</a>`).join('')}</div>
 <div class="mh">${esc(u.go)}</div>
-<nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a><a href="${KP[l].path}">${esc(KP[l].nav)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a></nav>
+<nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a><a href="${KP[l].path}">${esc(KP[l].nav)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a><a href="/admin/" id="admLink" hidden>Panel privado</a></nav>
 <button type="button" class="alt wide" data-sug>${esc(SUG[l].btn)}</button>
 <button type="button" class="alt wide" id="install" hidden>${esc(u.install)}</button>
 </div></details></header>

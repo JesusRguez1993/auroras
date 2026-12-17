@@ -27,8 +27,20 @@ export async function suggestRoute(req, env) {
   let url = clean(b.url, 300);
   if (url && !/^https:\/\//.test(url)) url = '';
   const r = await inbox(env).suggest({ kind, dest, spot, place: clean(b.place, 120) || null, url: url || null, text, lang: LANGS.includes(b.lang) ? b.lang : null, who: await whoId(req) });
+  if (r.ok) {
+    const what = { spot: 'Nuevo spot', comment: 'Comentario', idea: 'Idea' }[kind];
+    try { await alerts(env).adminNotify({ title: '📬 ' + what + (dest ? ' · ' + dest : ''), body: (b.place ? clean(b.place, 60) + ': ' : '') + text.slice(0, 120), url: '/admin/#sugg', tag: 'admin-sugg' }); } catch (e) {}
+  }
   return r.ok ? json(r) : json(r, 429);
 }
+
+// GET /api/spots?d=destino: spots publicados desde el panel (se añaden a la lista de cada destino)
+export async function spotsRoute(url, env) {
+  const d = url.searchParams.get('d');
+  if (!SPOTS[d]) throw bad('destino no válido');
+  return json({ list: await inbox(env).spots(d) }, 200, 60);
+}
+export const hasExtraSpot = (env, d, id) => inbox(env).hasSpot(d, id);
 
 // GET /api/sightings · POST /api/sighting {lvl: 0..3, lat, lon, web (trampa)}: avistamientos de las últimas 24 h.
 // La posición se redondea a 0,05° (unos 5 km) y el nombre del sitio sale de Nominatim (a nivel de ciudad).
@@ -50,6 +62,7 @@ export async function sightingRoute(req, env) {
     place = clean([town, a.country].filter(Boolean).join(', '), 80) || null;
   } catch (e) {}
   const r = await inbox(env).addSighting({ lvl, lat: la, lon: lo, place, who: await whoId(req) });
+  if (r.ok) try { await alerts(env).adminNotify({ title: '🌌 Avistamiento: ' + ['nublado', 'tenue', 'clara', 'muy activa'][lvl], body: place || la + ', ' + lo, url: '/', tag: 'admin-seen' }); } catch (e) {}
   return r.ok ? json(r) : json(r, 429);
 }
 
@@ -75,6 +88,14 @@ export async function adminRoute(req, env, path) {
   }
   let b = {};
   try { b = await req.json(); } catch (e) {}
+  if (path === '/api/admin/spot') {
+    const dest = DESTINATIONS.some(d => d.slug === b.dest) ? b.dest : null, name = clean(b.name, 80), text = clean(b.text, 400);
+    let url = clean(b.url, 300);
+    if (!dest || name.length < 2) throw bad('falta el destino o el nombre');
+    if (url && !/^https:\/\//.test(url)) url = '';
+    return json(await inbox(env).addSpot({ dest, name, text, url: url || null, lang: LANGS.includes(b.lang) ? b.lang : 'es', sugg: +b.sugg || null }));
+  }
+  if (path === '/api/admin/spot-remove') return json(await inbox(env).removeSpot(+b.id));
   if (path === '/api/admin/done') return json(await inbox(env).setDone(+b.id, !!b.done));
   if (path === '/api/admin/remove') return json(await inbox(env).remove(+b.id));
   if (path === '/api/admin/notify-me') {

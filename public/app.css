@@ -269,3 +269,4 @@ dialog.dlg h2{font-size:22px;margin:0 0 6px}
 .hx .hx-bar{height:10px;margin:12px 0 8px}.hx .hx-bar i{top:-5px;height:20px;width:5px;margin-left:-2px}
 .hx .hx-lvl{margin:0 0 12px;font-size:12.5px;line-height:1.4}
 .hx .hx-act{margin-top:0;gap:8px}.hx .hx-act button{min-height:44px;font-size:14px}
+.go a[hidden]{display:none}
