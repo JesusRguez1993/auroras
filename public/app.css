@@ -302,3 +302,4 @@ ul.dest li.ph a{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}ul.dest li.ph sp
 #phMsg{min-height:1.3em;margin:8px 0;font-weight:600}
 dialog#phDlg .row{display:flex;gap:8px;flex-wrap:wrap}
 dialog#phDlg .fl input,dialog#phDlg .fl select{width:100%;max-width:none;box-sizing:border-box}
+#phF{display:block}#phF .fl,#phF .phpick,#phF .phok{width:100%;box-sizing:border-box}
