@@ -210,6 +210,7 @@ function destData(l, d) {
 }
 const faqHtml = (l, faq, id) => `<div class="card prose"${id ? ` id="${id}"` : ''}><h2>${UI[l].faqH}</h2>${faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
 const faqLD = faq => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+const TOC_H = { es: 'En esta guía', en: 'In this guide', fr: 'Dans ce guide', it: 'In questa guida', de: 'In diesem Ratgeber', zh: '本指南内容' };
 const guidesMini = (l, d) => GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].guidesH)}</h2><ul class="guides">${(d ? [...GUIDES.filter(g => (g.dests || []).includes(d.slug)), ...GUIDES.filter(g => !(g.dests || []).includes(d.slug))] : GUIDES).map(g => `<li${d && (g.dests || []).includes(d.slug) ? ' class="rel"' : ''}><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${COUNTRY[l] ? `<li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].short)}</a></li>` : ''}</ul></div>` : '';
 
 function sugDialog(l) {
@@ -228,7 +229,7 @@ function sugDialog(l) {
 </form><script type="application/json" id="sugData">${JSON.stringify({ d: data, ok: S.ok, err: S.err, limit: S.limit }).replace(/</g, '\\u003c')}</script></dialog>`;
 }
 
-function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '', hero = null }) {
+function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '', hero = null, side = '' }) {
   const t = UI[l], u = UI2[l];
   // la marca en el título: delante en la portada, detrás en el resto (para que salga al buscar "NowAurora" / "now aurora")
   title = p === url.home(l) ? `${t.brand} – ${title}` : title.includes(t.brand) ? title : `${title} | ${t.brand}`;
@@ -279,7 +280,7 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 <button type="button" class="alt wide" data-sug>${esc(SUG[l].btn)}</button>
 <button type="button" class="alt wide" id="install" hidden>${esc(u.install)}</button>
 </div></details></header>
-<main>
+<main${side ? ' class="wside"' : !app ? ' class="narrow"' : ''}>
 ${hero ? `<div class="phero"><img src="/img/fotos/${hero.img}-1200.jpg" srcset="/img/fotos/${hero.img}-600.jpg 600w, /img/fotos/${hero.img}-1200.jpg 1200w" sizes="(min-width:1120px) 1088px, 100vw" alt="${esc(hero.alt[l])}" style="object-position:${hero.pos}" fetchpriority="high">${hero.cap ? `<span class="phero-cr">📷 ${esc(PH_TAG[l])} · ${esc(hero.cap[l])}</span>` : ''}` : ''}
 ${crumbs ? `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map(([n, h]) => h ? `<a href="${h}">${esc(n)}</a>` : esc(n)).join(' › ')}</nav>` : ''}
 ${top || `<h1>${esc(h1)}</h1>
@@ -294,6 +295,7 @@ ${app ? '<p id="st"></p>' : ''}
 <p>${t.method}</p>
 <p><a href="${url.privacy(l)}">${t.privacy}</a></p>
 </details>
+${side ? `<aside class="side">${side}</aside>` : ''}
 </main>
 <footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
@@ -375,9 +377,9 @@ for (const l of LANGS) {
   // destinos
   for (const d of DESTINATIONS) {
     const t = UId(l, d), n = dName(l, d), c = dCountry(l, d), title = t.title(n), DD = destData(l, d);
-    const body = `<div class="card prose"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
+    const body = `<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-${DD.table}</div>
+<div class="tblk">${DD.table}</div></div>
 ${spotsMarkup(l, d)}
 ${photosMarkup(l, d)}
 ${faqHtml(l, DD.faq)}
@@ -411,13 +413,15 @@ ${guidesMini(l, d)}
     for (const g of GUIDES) {
       const x = g[l], gp = G.path_(g.slug[l]), ga = Object.fromEntries(GUIDE_LANGS.map(k => [k, GUIDE_INDEX[k].path_(g.slug[k])]));
       const others = GUIDES.filter(o => o !== g);
-      const body = `<article class="card prose">${x.sec.map(sc => `<h2>${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkify(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkify(li)}</li>`).join('')}</ul>` : ''}`).join('')}
+      const hid = (h, i) => 's' + (i + 1);
+      const body = `<article class="card prose">${x.sec.map((sc, i) => `<h2 id="${hid(sc.h, i)}">${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkify(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkify(li)}</li>`).join('')}</ul>` : ''}`).join('')}
 <p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
-<div class="card prose"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+<div class="card prose" id="faqg"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
 <div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
 <div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
       write(gp, page({
         l, path: gp, alts: ga, title: x.title, desc: x.desc, h1: x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'guide-' + g.id + '-' + l, body,
+        side: `<nav class="toc card"><b>${esc(TOC_H[l])}</b>${x.sec.map((sc, i) => `<a href="#${hid(sc.h, i)}">${esc(sc.h)}</a>`).join('')}<a href="#faqg">${t.faqH}</a><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></nav><div class="ad-side" hidden></div>`,
         crumbs: [[UI2[l].home, url.home(l)], [G.nav, G.path], [x.short]],
         jsonld: [
           { '@type': 'Article', headline: x.title, description: x.desc, inLanguage: l, url: SITE + gp, datePublished: '2026-12-15', dateModified: today, author: { '@type': 'Organization', name: t.brand, url: SITE + url.home(l) }, publisher: { '@type': 'Organization', name: t.brand, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, image: SITE + (fs.existsSync(path.join(OUT, 'og', 'guide-' + g.id + '-' + l + '.jpg')) ? '/og/guide-' + g.id + '-' + l + '.jpg' : '/icon-512.png') },

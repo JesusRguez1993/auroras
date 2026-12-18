@@ -4,14 +4,14 @@
 :root{
   --bg:#050b16;--panel:rgba(12,28,46,.78);--panel2:#081626;--line:#1b3550;--ink:#eaf4ff;--mute:#93adc6;
   --acc:#2bf5a0;--acc-ink:#03241a;--link:#8fd3ff;--pink:#ff5c8a;--track:#14304a;--shadow:0 10px 30px rgba(0,0,0,.35);
-  --head:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;--mono:'Space Grotesk',ui-monospace,monospace;
+  --head:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;--mono:'Space Grotesk',ui-monospace,monospace;--read:'Source Serif 4',Georgia,serif;
   --r:20px;--r2:12px;--hero:linear-gradient(160deg,rgba(43,245,160,.10),rgba(143,107,255,.10) 60%,rgba(12,28,46,.85));
   color-scheme:dark
 }
 html[data-theme=minimal]{
   --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--ink:#f2f2f2;--mute:#9a9a9a;
   --acc:#c9ff5c;--acc-ink:#111;--link:#c9ff5c;--pink:#ff6b9a;--track:#1e1e1e;--shadow:none;
-  --head:'Sora',system-ui,sans-serif;--body:'Sora',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --head:'Sora',system-ui,sans-serif;--body:'Sora',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--read:'Sora',system-ui,sans-serif;
   --r:14px;--r2:10px;--hero:#0b0b0b
 }
 html[data-theme=revista]{
@@ -304,3 +304,39 @@ ul.dest li.ph a{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}ul.dest li.ph sp
 dialog#phDlg .row{display:flex;gap:8px;flex-wrap:wrap}
 dialog#phDlg .fl input,dialog#phDlg .fl select{width:100%;max-width:none;box-sizing:border-box}
 #phF{display:block}#phF .fl,#phF .phpick,#phF .phok{width:100%;box-sizing:border-box}
+
+/* Lectura (dic 2026): letra de lectura en textos largos, títulos con jerarquía, listas sangradas,
+   índice lateral en guías (con hueco para anuncio) y texto de destino a dos columnas en PC. */
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.1}
+.lead{font:18px/1.6 var(--read);max-width:70ch}
+.prose p,.prose li,.prose details p{font-family:var(--read);font-size:17px;line-height:1.7}
+.prose .guides li,.prose .guides a,.prose table,.prose .spot,.prose .spot *,.prose .cta,.prose button{font-family:var(--body)}
+.prose ul,.prose ol{padding-left:1.25em;margin:0 0 14px}.prose li{margin:0 0 6px;padding-left:.15em}.prose li::marker{color:var(--acc)}
+.prose .guides li{margin:0;padding:14px}.prose ul.guides{padding-left:0}
+.prose h2{font-size:21px;line-height:1.25}
+article.prose h2{margin:26px 0 10px}article.prose h2:first-child{margin-top:2px}
+@media (min-width:760px){
+  .prose p,.prose li,.prose details p{font-size:18px}
+  .prose h2{font-size:24px}
+  .card.prose{padding:24px 28px}
+  .lead{font-size:20px}
+}
+main.narrow{max-width:900px}
+main.narrow .prose p,main.narrow .prose li,main.wside .prose p,main.wside .prose li{max-width:none}
+.side{display:none}
+@media (min-width:1000px){
+  main.wside{display:grid;grid-template-columns:minmax(0,1fr) 280px;column-gap:28px;align-items:start}
+  main.wside>*{grid-column:1}
+  main.wside>.side{display:block;grid-column:2;grid-row:1/span 30;position:sticky;top:16px}
+  .cols{column-count:2;column-gap:44px}.cols>*{break-inside:avoid}.cols>h2{column-span:all}
+  .cols p,.cols li{max-width:none}
+}
+.toc{padding:18px;font-size:15px}
+.toc b{display:block;font:600 12px var(--head);text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-bottom:8px}
+.toc a{display:block;color:var(--ink);text-decoration:none;padding:7px 0;border-bottom:1px solid var(--line);line-height:1.35}
+.toc a:hover{color:var(--acc)}
+.toc a.cta{display:flex;justify-content:center;margin-top:14px;text-align:center;background:var(--acc);color:var(--acc-ink);border-radius:999px;padding:10px;font-weight:600;border:0}
+.ad-side{min-height:250px;margin-top:14px}
+html{scroll-padding-top:16px}
+.tblk{break-inside:avoid}
+body:has(main.narrow) header.site{max-width:900px}
