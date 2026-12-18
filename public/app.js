@@ -119,6 +119,21 @@ function color(p){
 function verdict(p){return p>=.5?tx('Muy buenas opciones','Very good chances'):p>=.3?tx('Opciones razonables','Reasonable chances'):p>=.12?tx('Posible, con suerte','Possible, with luck'):p>=.03?tx('Poco probable','Unlikely'):tx('Prácticamente nula','Practically none');}
 const fmtT=t=>new Date(t).toLocaleString(LOC,{weekday:'short',hour:'2-digit',minute:'2-digit'});
 
+let dialI0=0,dialN=36;
+function drawDial(i0,N,r){const d=$('dial');if(!d)return;dialI0=i0;dialN=N;
+  const C=150,R=118,r0=86,P=[];let best=i0;for(let i=i0;i<i0+N;i++){const q=probAt(i);P.push(q);if(q.p>P[best-i0].p)best=i;}
+  const pt_=(a,rr)=>(C+rr*Math.sin(a)).toFixed(1)+','+(C-rr*Math.cos(a)).toFixed(1);let s='';
+  P.forEach((q,k)=>{const i=i0+k,sel=i===selH,R2=sel?R+9:R,a0=k/N*2*Math.PI+.02,a1=(k+1)/N*2*Math.PI-.02,c=q.dk===0?null:solid(q.p);
+    s+='<path d="M'+pt_(a0,R2)+' A'+R2+','+R2+' 0 0 1 '+pt_(a1,R2)+' L'+pt_(a1,r0)+' A'+r0+','+r0+' 0 0 0 '+pt_(a0,r0)+'Z" fill="'+(c||'var(--track)')+'"'+(sel?' stroke="var(--ink)" stroke-width="2.5"':'')+(q.dk===0?' opacity=".55"':'')+'/>';
+    const hr=new Date(q.t).getHours();if(hr%6===0&&k>1&&k<N-2){const am=(k+.5)/N*2*Math.PI,lb=hr===0?new Date(q.t).toLocaleDateString(LOC,{weekday:'short'}):String(hr).padStart(2,'0')+'h';s+='<text x="'+(C+(R+22)*Math.sin(am)).toFixed(1)+'" y="'+(C-(R+22)*Math.cos(am)+4).toFixed(1)+'" class="dl'+(hr===0?' dday':'')+'">'+esc(lb)+'</text>';}
+    if(i===best&&q.p>=.03){const am=(k+.5)/N*2*Math.PI;s+='<text x="'+(C+(r0-14)*Math.sin(am)).toFixed(1)+'" y="'+(C-(r0-14)*Math.cos(am)+5).toFixed(1)+'" class="dstar">★</text>';}});
+  s+='<circle cx="'+C+'" cy="'+(C-R-12)+'" r="4" fill="var(--ink)"/>';
+  const b=P[best-i0],dh=selH-i0,tm=new Date(r.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}),wd=new Date(r.t).toLocaleDateString(LOC,{weekday:'short'});
+  s+='<text x="'+C+'" y="'+(C-30)+'" class="dsm">'+esc(dh===0?tx('ahora','now'):wd+' · +'+dh+' h')+'</text>';
+  s+='<text x="'+C+'" y="'+(C+6)+'" class="dbig">'+esc(tm)+'</text>';
+  s+='<text x="'+C+'" y="'+(C+32)+'" class="dpct" fill="'+(solid(r.p)||'var(--mute)')+'">'+pct(r.p)+'</text>';
+  if(b.p>=.03)s+='<text x="'+C+'" y="'+(C+54)+'" class="dsm">★ '+esc(new Date(b.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+' · '+pct(b.p)+'</text>';
+  d.innerHTML=s;d.setAttribute('aria-valuetext',fmtT(r.t)+' · '+pct(r.p));}
 function render(){
   if(!wx||!pt)return;
   const i0=hourIdx(),N=Math.min(36,wx.hourly.time.length-i0);
@@ -131,13 +146,8 @@ function render(){
     (r.usedObs?tx(' · nubes observadas: ',' · observed clouds: ')+wx.obs.octas+tx('/8 octas en estación a ','/8 oktas at a station ')+Math.round(wx.obs.dist)+tx(' km',' km away'):'');
   const F=[[tx('Actividad auroral','Aurora activity'),r.a],[tx('Oscuridad','Darkness'),r.dk],[tx('Cielo despejado','Clear sky'),r.clear],[tx('Luna','Moon'),r.moon]];
   $('factors').innerHTML=F.map(([n,v])=>'<div class="f"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div><span>'+pct(v)+'</span></div>').join('');
-  // línea temporal
-  let h='';for(let i=i0;i<i0+N;i++){const q=probAt(i),hr=new Date(q.t).getHours();
-    h+='<button data-i="'+i+'" class="'+(i===selH?'sel ':'')+(q.dk===0?'dk':'')+'" title="'+esc(fmtT(q.t)+' · '+pct(q.p))+'"><i style="height:'+Math.max(3,q.p*100)+'%'+(solid(q.p)?';background:'+solid(q.p):'')+'"></i>'+(hr%3===0?hr:'')+'</button>';}
-  $('tl').innerHTML=h;
-  $('selLbl').textContent=tx('Seleccionada: ','Selected: ')+fmtT(r.t)+' · '+pct(r.p)+tx(' · nubes ',' · clouds ')+(r.cl==null?'?':Math.round(r.cl)+' %');
-  // solo desplaza la barra de horas, nunca la página
-  const sb=$('tl').querySelector('.sel'),tl=$('tl');if(sb&&(sb.offsetLeft<tl.scrollLeft||sb.offsetLeft+sb.offsetWidth>tl.scrollLeft+tl.clientWidth))tl.scrollLeft=sb.offsetLeft-tl.clientWidth/2;
+  // reloj de 36 horas: empieza arriba (ahora) y sigue como las agujas; tocar o girar elige la hora
+  drawDial(i0,N,r);
   const obsRow=wx.obs?'<tr><td><b>'+tx('Observado FMI','FMI observed')+'</b> ('+Math.round(wx.obs.dist)+' km, '+esc(new Date(wx.obs.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+tx('/8 octas','/8 oktas')+'</td></tr>':'';
   const errRows=Object.entries(wx.errs||{}).filter(([k,v])=>v).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td colspan="4" class="ko">✗ '+esc(v)+'</td></tr>').join('');
   $('mods').innerHTML=obsRow+r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')+errRows||'<tr><td colspan="5">'+tx('Sin datos','No data')+'</td></tr>';
@@ -234,7 +244,14 @@ $('geo').addEventListener('click',()=>{
   msg(tx('Pidiendo ubicación…','Getting your location…'));
   navigator.geolocation.getCurrentPosition(p=>go({lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)},tx('Tu ubicación','Your location')),()=>msg(tx('No se pudo obtener la ubicación.','Could not get your location.')));
 });
-$('tl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){selH=+b.dataset.i;render();}});
+(()=>{const d=$('dial');if(!d)return;let drag=false;
+  const pick=e=>{const b=d.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;if(Math.hypot(x,y)<b.width*.2)return;
+    let a=Math.atan2(x,-y);if(a<0)a+=2*Math.PI;const i=dialI0+Math.min(dialN-1,Math.floor(a/(2*Math.PI)*dialN));if(i!==selH){selH=i;render();}};
+  d.addEventListener('pointerdown',e=>{drag=true;d.setPointerCapture(e.pointerId);pick(e);});
+  d.addEventListener('pointermove',e=>{if(drag)pick(e);});
+  d.addEventListener('pointerup',()=>{drag=false;});d.addEventListener('pointercancel',()=>{drag=false;});
+  d.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!k)return;e.preventDefault();
+    const n=Math.max(dialI0,Math.min(dialI0+dialN-1,selH+k));if(n!==selH){selH=n;render();}});})();
 setInterval(()=>{space=null;if(pt)go(pt,ptLabel,true,true);},15*6e4);
 
 if(window.L){

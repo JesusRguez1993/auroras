@@ -340,3 +340,19 @@ main.narrow .prose p,main.narrow .prose li,main.wside .prose p,main.wside .prose
 html{scroll-padding-top:16px}
 .tblk{break-inside:avoid}
 body:has(main.narrow) header.site{max-width:900px}
+.prose ol.spots{padding-left:0}.prose ol.spots li{font:15px/1.5 var(--body);margin:0;padding:12px 14px}
+@media (min-width:1000px){ol.spots{grid-template-columns:1fr 1fr}ol.spots li{align-items:flex-start}}
+/* reloj de 36 horas dentro de la tarjeta principal */
+.dialw{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:center}
+#dial{width:100%;max-width:320px;aspect-ratio:1;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+#dial path{transition:fill .2s}
+#dial text{text-anchor:middle;font-family:var(--body);pointer-events:none}
+#dial .dl{font-size:12px;fill:var(--mute)}
+#dial .dl.dday{fill:var(--ink);font-weight:700;text-transform:capitalize}
+#dial:focus:not(:focus-visible){outline:none}
+#dial:focus-visible{outline:2px solid var(--acc,#2bf5a0);outline-offset:4px;border-radius:50%}
+#dial .dsm{font-size:13px;fill:var(--mute)}
+#dial .dbig{font:700 38px var(--head);fill:var(--ink)}
+#dial .dpct{font-size:18px;font-weight:700}
+#dial .dstar{font-size:13px;fill:var(--ink)}
+#dial:focus-visible{outline:2px solid var(--link);outline-offset:4px;border-radius:50%}

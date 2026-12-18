@@ -130,6 +130,7 @@ function appMarkup(l) {
 <div class="actions"><button type="button" id="share">${ICON.share}${esc(u.share)}</button><button type="button" class="alt" id="alert" aria-expanded="false">${ICON.bell}${esc(u.alert)}</button></div>
 <div id="alertBox" hidden></div>
 <div id="factors"></div>
+<div class="dialw"><svg id="dial" viewBox="0 0 300 300" tabindex="0" role="slider" aria-label="${esc(t.h36)}"></svg></div>
 </section>
 <div class="card">
 <div id="map"></div>
@@ -137,11 +138,6 @@ function appMarkup(l) {
 <div class="grad" id="grad"></div>
 <div class="legend"><span id="lg0">0 %</span><span id="heatSt">${t.heatLbl}</span><span id="lg1">60 %+</span></div>
 </div>
-</div>
-<div class="card">
-<h2>${t.h36}</h2>
-<div id="selLbl"></div>
-<div id="tl"></div>
 </div>
 <details class="card fold"><summary>${esc(u.tech)}</summary>
 <h2>${t.space}</h2>

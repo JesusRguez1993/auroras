@@ -35,7 +35,7 @@
 <meta name="google-adsense-account" content="ca-pub-3092550002577017">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=mxt0h17k">
+<link rel="stylesheet" href="/app.css?v=mxt167e3">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Aurora boreale in Svezia: dove e quando vederla, con previsione in diretta","url":"https://nowaurora.com/it/aurora-boreale/svezia/","inLanguage":"it","about":{"@type":"Country","name":"Svezia"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Dove si vede meglio l'aurora boreale in Svezia?","acceptedAnswer":{"@type":"Answer","text":"Più si va a nord, meno attività serve: Abisko (Kp 1), Kiruna (Kp 1), Luleå (Kp 1). Da ognuna basta allontanarsi qualche chilometro dalle luci con il cielo sereno."}},{"@type":"Question","name":"Qual è il periodo migliore per l'aurora in Svezia?","acceptedAnswer":{"@type":"Answer","text":"Da settembre a marzo, con notti buie. Dicembre e gennaio hanno più ore di buio; settembre, ottobre, febbraio e marzo spesso hanno più attività vicino agli equinozi."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NowAurora","item":"https://nowaurora.com/it/"},{"@type":"ListItem","position":2,"name":"Svezia","item":"https://nowaurora.com/it/aurora-boreale/svezia/"}]}</script>
@@ -81,6 +81,7 @@
 <div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Condividi</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Avvisami</button></div>
 <div id="alertBox" hidden></div>
 <div id="factors"></div>
+<div class="dialw"><svg id="dial" viewBox="0 0 300 300" tabindex="0" role="slider" aria-label="Prossime 36 ore · tocca un&#39;ora"></svg></div>
 </section>
 <div class="card">
 <div id="map"></div>
@@ -88,11 +89,6 @@
 <div class="grad" id="grad"></div>
 <div class="legend"><span id="lg0">0 %</span><span id="heatSt">mappa di calore per l'ora scelta</span><span id="lg1">60 %+</span></div>
 </div>
-</div>
-<div class="card">
-<h2>Prossime 36 ore · tocca un'ora</h2>
-<div id="selLbl"></div>
-<div id="tl"></div>
 </div>
 <details class="card fold"><summary>Dati tecnici: meteo spaziale e nuvole</summary>
 <h2>Meteo spaziale</h2>
@@ -127,15 +123,15 @@
 <p class="mute small">Non inserire dati personali.</p><p id="sugMsg" role="status"></p>
 <div class="row"><button type="submit" value="send" id="sugSend">Invia</button><button type="button" class="alt" id="sugClose">Chiudi</button></div>
 </form><script type="application/json" id="sugData">{"d":[{"s":"rovaniemi","n":"Rovaniemi","p":[["ounasvaara","Ounasvaara"],["norvajarvi","Lago Norvajärvi"],["olkkajarvi","Area di sosta di Olkkajärvi"],["vikakongas","Vikaköngäs"],["norvatie","Area di sosta su Norvatie"],["pellontie","Strada Pellontie (nord-ovest)"],["arctic-snowhotel","Arctic SnowHotel"],["multilahti","Spiaggia di Multilahti (Ranua)"],["kemijoki","Riva del Kemijoki"]]},{"s":"levi","n":"Levi","p":[["levitunturi","Cima del Levi"],["immeljarvi","Lago Immeljärvi"],["pallas","Parco nazionale Pallas-Yllästunturi"]]},{"s":"inari-saariselka","n":"Inari e Saariselkä","p":[["kaunispaa","Kaunispää"],["inarijarvi","Lago Inari"],["urho-kekkonen","Parco nazionale Urho Kekkonen"]]},{"s":"kilpisjarvi","n":"Kilpisjärvi","p":[["saana","Saana"],["kilpisjarvi-lago","Lago Kilpisjärvi"],["tres-paises","Cippo dei tre confini"]]},{"s":"abisko","n":"Abisko","p":[["sky-station","Aurora Sky Station"],["tornetrask","Riva del Torneträsk"],["parking-viajeros","Area di sosta di Vuoskojaure"],["canon-abisko","Canyon di Abisko"]]},{"s":"kiruna","n":"Kiruna","p":[["jukkasjarvi","Jukkasjärvi e il fiume Torne"],["kurravaara","Kurravaara"],["aurora-camp","Aurora Camp"],["irf","Istituto svedese di fisica spaziale (IRF)"],["luossavaara","Luossavaara"]]},{"s":"tromso","n":"Tromsø","p":[["telegrafbukta","Telegrafbukta"],["ersfjordbotn","Ersfjordbotn"],["skibotn","Skibotn"]]},{"s":"alta","n":"Alta","p":[["komsa","Monte Komsa"],["gargia","Gargia"]]},{"s":"lofoten","n":"Isole Lofoten","p":[["uttakleiv","Spiaggia di Uttakleiv"],["haukland","Spiaggia di Haukland"],["gimsoy","Gimsøy"]]},{"s":"cabo-norte","n":"Capo Nord","p":[["nordkapp","Altopiano di Capo Nord"],["skarsvag","Skarsvåg"]]},{"s":"reikiavik","n":"Reykjavík","p":[["grotta","Faro di Grótta"],["thingvellir","Þingvellir"],["landbrot","Landbrot Guesthouse"],["kleifarvatn","Lago Kleifarvatn"]]},{"s":"akureyri","n":"Akureyri","p":[["kjarnaskogur","Kjarnaskógur"],["godafoss","Goðafoss"],["myvatn","Lago Mývatn"]]},{"s":"fairbanks","n":"Fairbanks","p":[["cleary-summit","Cleary Summit"],["murphy-dome","Murphy Dome"],["chena-lakes","Chena Lakes"]]},{"s":"yellowknife","n":"Yellowknife","p":[["pilots-monument","Pilot's Monument"],["prelude-lake","Prelude Lake"],["aurora-village","Aurora Village"]]},{"s":"senja","n":"Senja","p":[["bergsbotn","Belvedere di Bergsbotn"],["tungeneset","Tungeneset"],["ersfjord","Spiaggia di Ersfjord"]]},{"s":"svalbard","n":"Svalbard","p":[["adventdalen","Valle di Adventdalen"],["kho","Osservatorio Kjell Henriksen"],["longyearbyen","Margini di Longyearbyen"]]},{"s":"lulea","n":"Luleå","p":[["mjolkudden","Mjölkuddsberget"],["gultzauudden","Gültzauudden"],["lulea-archipielago","Arcipelago di Luleå"]]},{"s":"escocia","n":"Scozia","p":[["chanonry","Chanonry Point"],["dores","Spiaggia di Dores (Loch Ness)"],["tomintoul","Parco del cielo buio di Tomintoul e Glenlivet"]]},{"s":"islas-feroe","n":"Isole Fær Øer","p":[["gasadalur","Gásadalur"],["saksun","Saksun"],["tjornuvik","Tjørnuvík"]]},{"s":"whitehorse","n":"Whitehorse","p":[["fish-lake","Strada di Fish Lake"],["miles-canyon","Miles Canyon"],["lake-laberge","Lago Laberge"]]},{"s":"groenlandia","n":"Groenlandia","p":[["sugarloaf","Monte Sugar Loaf"],["lake-ferguson","Lago Ferguson"],["russell-glacier","Ghiacciaio Russell"]]},{"s":"siberia","n":"Siberia (Yamal)","p":[["salejard","Dintorni di Salechard"],["labytnangi","Labytnangi"],["tundra-nenets","Accampamento nenets nella tundra"]]},{"s":"tasmania","n":"Tasmania","p":[["kunanyi","kunanyi / Monte Wellington"],["bruny-neck","The Neck (isola Bruny)"],["south-arm","Penisola di South Arm"]]},{"s":"nueva-zelanda","n":"Nuova Zelanda","p":[["mount-john","Osservatorio del monte John"],["tekapo-church","Chiesa del Buon Pastore (Tekapo)"],["observation-rock","Observation Rock (isola Stewart)"]]},{"s":"ushuaia","n":"Ushuaia","p":[["ensenada","Baia di Ensenada"],["playa-larga","Playa Larga"],["martial","Base del ghiacciaio Martial"]]}],"ok":"Grazie! Lo esamineremo presto.","err":"Invio non riuscito. Riprova più tardi.","limit":"Hai inviato diversi suggerimenti oggi. Torna domani."}</script></dialog>
-<script defer src="/theme.js?v=mxt0h17k"></script>
+<script defer src="/theme.js?v=mxt167e3"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8bde5e8ec6a54d0b845d0b23dfe1173f"}'></script>
 <script defer src="/vendor/leaflet.js"></script>
 <script defer src="/vendor/maplibre-gl.js"></script>
 <script defer src="/vendor/leaflet-maplibre-gl.js"></script>
-<script defer src="/model.js?v=mxt0h17k"></script>
-<script defer src="/i18n.js?v=mxt0h17k"></script>
+<script defer src="/model.js?v=mxt167e3"></script>
+<script defer src="/i18n.js?v=mxt167e3"></script>
 
-<script defer src="/app.js?v=mxt0h17k"></script>
+<script defer src="/app.js?v=mxt167e3"></script>
 
 </body>
 </html>
