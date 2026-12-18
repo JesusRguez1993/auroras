@@ -1,6 +1,7 @@
 import { GUIDE_SLUGS_X, GUIDE_INDEX_X, GUIDE_TEXT_X } from './guides-x.mjs';
 import { GUIDE_AUSTRAL } from './south.mjs';
 import { GUIDES_NEW } from './guides-new.mjs';
+import { GUIDES_CMP } from './guides-cmp.mjs';
 // Guías para Google: contenido que la gente busca meses antes de viajar.
 // Cada guía: slug por idioma, título, descripción, introducción, secciones y preguntas frecuentes.
 // Las secciones admiten párrafos (p) y listas (ul). {dest:slug} en el texto se convierte en enlace al destino.
@@ -122,10 +123,10 @@ export const GUIDES = [
 ];
 export const GUIDE_LANGS = ['es', 'en', 'fr', 'it', 'de', 'zh'];
 export const GUIDE_INDEX = {
-  es: { path: '/guias/', title: 'Guías para ver auroras boreales', desc: 'Guías prácticas para ver auroras: mejor época, índice Kp, fotos con el móvil, qué ropa llevar, excursiones y Laponia con niños.', h1: 'Guías para ver auroras', lead: 'Lo que necesitas saber antes de salir a buscarlas.', nav: 'Guías', path_: s => `/guias/${s}/` },
-  en: { path: '/en/guides/', title: 'Northern lights guides', desc: 'Practical guides to see the northern lights: best time, the Kp index, phone photography, what to wear, tours and Lapland with kids.', h1: 'Northern lights guides', lead: 'What you need to know before you head out.', nav: 'Guides', path_: s => `/en/guides/${s}/` },
+  es: { path: '/guias/', title: 'Guías para ver auroras boreales', desc: 'Guías prácticas para ver auroras: mejor época, índice Kp, fotos con el móvil, qué ropa llevar, excursiones, Laponia con niños y qué destino elegir.', h1: 'Guías para ver auroras', lead: 'Lo que necesitas saber antes de salir a buscarlas.', nav: 'Guías', path_: s => `/guias/${s}/` },
+  en: { path: '/en/guides/', title: 'Northern lights guides', desc: 'Practical guides to see the northern lights: best time, the Kp index, phone photography, what to wear, tours, Lapland with kids and which destination to choose.', h1: 'Northern lights guides', lead: 'What you need to know before you head out.', nav: 'Guides', path_: s => `/en/guides/${s}/` },
 };
 // resto de idiomas (tools/guides-x.mjs)
 for (const g of GUIDES) { Object.assign(g.slug, GUIDE_SLUGS_X[g.id]); Object.assign(g, GUIDE_TEXT_X[g.id]); }
 Object.assign(GUIDE_INDEX, GUIDE_INDEX_X);
-GUIDES.push(...GUIDES_NEW, GUIDE_AUSTRAL);
+GUIDES.push(...GUIDES_NEW, ...GUIDES_CMP, GUIDE_AUSTRAL);
