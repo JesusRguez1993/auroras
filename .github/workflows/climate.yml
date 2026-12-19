@@ -1,0 +1,26 @@
+name: climate
+on:
+  workflow_dispatch:
+    inputs:
+      points:
+        description: 'JSON [[slug,lat,lon],...]'
+        required: true
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: NASA POWER climatology
+        env: { PTS: '${{ inputs.points }}' }
+        run: |
+          cat > c.mjs <<'JS'
+          const pts = JSON.parse(process.env.PTS), out = {};
+          for (const [s, la, lo] of pts) {
+            const u = `https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=CLOUD_AMT,T2M_MIN,T2M&community=RE&longitude=${lo}&latitude=${la}&format=JSON`;
+            for (let i = 0; i < 3; i++) { try { const r = await fetch(u); if (r.ok) { const p = (await r.json()).properties.parameter; out[s] = Object.fromEntries(Object.entries(p).map(([k, v]) => [k, ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'].map(m => v[m])])); break; } } catch (e) {} await new Promise(r => setTimeout(r, 2000)); }
+            await new Promise(r => setTimeout(r, 700));
+          }
+          console.log('CLIMATE_JSON ' + JSON.stringify(out));
+          JS
+          node c.mjs
