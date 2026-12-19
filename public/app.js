@@ -220,6 +220,7 @@ function renderHeat(t){
 // ---------- flujo ----------
 async function go(p,label,keepView,noSave){
   pt=p;ptLabel=label;if(!keepView)selH=0;wx=null;
+  if(!label)nearName(p);
   if(!noSave)try{localStorage.setItem('aur-pt',JSON.stringify(p));}catch(e){}
   $('where').textContent=(label?label+' · ':'')+p.lat.toFixed(4)+', '+p.lon.toFixed(4);
   msg(tx('Consultando NOAA y modelos meteorológicos…','Checking NOAA and weather models…'));
@@ -230,6 +231,13 @@ async function go(p,label,keepView,noSave){
   if(!wx){msg(tx('No se pudo obtener la previsión meteorológica. Revisa la conexión.','Could not get the weather forecast. Check your connection.'));renderSpace({t:Date.now()});return;}
   msg(tx('Actualizado ','Updated ')+new Date().toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+tx('. Mueve el mapa para ver otras zonas; toca un sitio para ver su %.','. Move the map to see other areas; tap a spot to see its %.'));
   render();
+}
+// Sin nombre (GPS, toque en el mapa): busca el pueblo o ciudad más cercano y muestra "Cerca de X"
+async function nearName(p){
+  try{const r=await fetch('/api/revgeo?lat='+p.lat.toFixed(2)+'&lon='+p.lon.toFixed(2)+'&lang='+LANG);if(!r.ok)return;const j=await r.json();
+    if(!j.found||pt!==p||ptLabel)return;ptLabel=tx('Cerca de ','Near ')+j.name;
+    $('where').textContent=ptLabel+' · '+p.lat.toFixed(4)+', '+p.lon.toFixed(4);
+    const hp=$('hxPlace');if(hp)hp.textContent=ptLabel;if(wx)render();}catch(e){}
 }
 async function fromText(s){
   if(!s.trim())return;

@@ -5,11 +5,12 @@
 //   /api/point?lat&lon    nubes en un punto (MET Norway + FMI) · caché 20 min
 //   /api/tile?s&i&j       nubes de una rejilla de 5×5 puntos para el mapa de calor · caché 60 min
 //   /api/geocode?q        buscar un lugar (OpenStreetMap Nominatim) · caché 7 días
+//   /api/revgeo?lat&lon   pueblo/ciudad más cercano (Nominatim reverse) · caché 30 días
 //   /api/summary          % ahora y mejor hora de esta noche en cada destino · caché 15 min
 //   /api/votes?d          votos de los spots de un destino · POST /api/vote {d, spot, v: 1|-1|0}
 
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
-import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, summary, summaryParts } from './data.js';
+import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, revgeo, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
 import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError } from './admin.js';
 export { Votes } from './votes.js';
@@ -84,6 +85,10 @@ export default {
           const name = (q.get('q') || '').trim().slice(0, 120), lang = ['es', 'en', 'it', 'de', 'fr', 'zh'].includes(q.get('lang')) ? q.get('lang') : 'en';
           if (!name) throw bad('falta el nombre');
           return await cached(ctx, `/api/geocode?lang=${lang}&q=` + encodeURIComponent(name.toLowerCase()), 7 * 86400, () => geocode(name, lang));
+        }
+        case '/api/revgeo': {
+          const lat = num(q.get('lat'), -90, 90).toFixed(2), lon = num(q.get('lon'), -180, 180).toFixed(2), lang = ['es', 'en', 'it', 'de', 'fr', 'zh'].includes(q.get('lang')) ? q.get('lang') : 'en';
+          return await cached(ctx, `/api/revgeo?lang=${lang}&lat=${lat}&lon=${lon}`, 30 * 86400, () => revgeo(lat, lon, lang));
         }
         case '/api/summary': {
           const p = Math.min(summaryParts() - 1, Math.max(0, parseInt(q.get('p') || '0', 10) || 0));

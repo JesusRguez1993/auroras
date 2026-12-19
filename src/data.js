@@ -210,6 +210,14 @@ export async function geocode(name, lang) {
   return { found: true, lat: +(+g.lat).toFixed(4), lon: +(+g.lon).toFixed(4), name: String(g.display_name || name).split(',').slice(0, 3).join(',').trim() };
 }
 
+// Nombre del pueblo o ciudad más cercano a unas coordenadas (para "Cerca de X")
+export async function revgeo(lat, lon, lang) {
+  const j = await get('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=' + lang + '&lat=' + lat + '&lon=' + lon, 30 * 86400);
+  const a = (j && j.address) || {};
+  const name = a.city || a.town || a.village || a.hamlet || a.municipality || a.county || a.state_district || a.state || a.country;
+  return name ? { found: true, name: String(name).slice(0, 60), country: a.country_code ? String(a.country_code).toUpperCase() : null } : { found: false };
+}
+
 // ---------- resumen de destinos para la portada ----------
 // Usa el mismo modelo que la web (public/model.js). Sin observación FMI ni reintentos, para no pasar
 // del límite de 50 peticiones externas por llamada del plan gratuito.

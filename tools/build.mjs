@@ -14,7 +14,8 @@ import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
 import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO, GUIDE_PH, GUIDE_GROUPS } from './photos.mjs';
 // lista de guías agrupada y con miniatura (portada e índice de guías)
-const guideLi = (l, g, desc) => { const G = GUIDE_INDEX[l], ph = GUIDE_PH[g.id]; return `<li class="gph">${ph ? `<img src="/img/fotos/${ph[0]}-600.jpg" alt="" loading="lazy" style="object-position:${ph[1]}">` : '<i class="gph-n"></i>'}<div><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a>${desc ? `<span>${esc(desc(g))}</span>` : ''}</div></li>`; };
+// Sin fotos en la lista (Jesús, 19 dic): GUIDE_PH se queda en photos.mjs por si más adelante hay colección propia
+const guideLi = (l, g, desc) => { const G = GUIDE_INDEX[l]; return `<li><div><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a>${desc ? `<span>${esc(desc(g))}</span>` : ''}</div></li>`; };
 const guideGroups = (l, desc, H = 'h3') => GUIDE_GROUPS.map(gr => { const gs = gr.ids.map(id => GUIDES.find(g => g.id === id)).filter(Boolean); return gs.length ? `<${H} class="ggh">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; }).join('') + (() => { const rest = GUIDES.filter(g => !GUIDE_GROUPS.some(gr => gr.ids.includes(g.id))); return rest.length ? `<ul class="guides gl">${rest.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; })();
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
@@ -418,7 +419,7 @@ ${guidesMini(l, d)}
 <div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
 <div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
       write(gp, page({
-        l, path: gp, alts: ga, title: x.title, desc: x.desc, h1: x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'guide-' + g.id + '-' + l, body, hero: GUIDE_PH[g.id] ? { img: GUIDE_PH[g.id][0], pos: GUIDE_PH[g.id][1], alt: { [l]: x.short }, cap: null } : null,
+        l, path: gp, alts: ga, title: x.title, desc: x.desc, h1: x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'guide-' + g.id + '-' + l, body, hero: null,
         side: `<nav class="toc card"><b>${esc(TOC_H[l])}</b>${x.sec.map((sc, i) => `<a href="#${hid(sc.h, i)}">${esc(sc.h)}</a>`).join('')}<a href="#faqg">${t.faqH}</a><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></nav><div class="ad-side" hidden></div>`,
         crumbs: [[UI2[l].home, url.home(l)], [G.nav, G.path], [x.short]],
         jsonld: [
