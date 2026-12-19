@@ -17,7 +17,7 @@ jobs:
           cat > c.mjs <<'JS'
           const pts = JSON.parse(process.env.PTS), out = {};
           for (const [s, la, lo] of pts) {
-            const u = `https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=CLOUD_AMT,T2M_MIN,T2M&community=RE&longitude=${lo}&latitude=${la}&format=JSON`;
+            const u = `https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=CLOUD_AMT,T2M,T2M_RANGE&community=RE&longitude=${lo}&latitude=${la}&format=JSON`;
             for (let i = 0; i < 3; i++) { try { const r = await fetch(u); if (r.ok) { const p = (await r.json()).properties.parameter; out[s] = Object.fromEntries(Object.entries(p).map(([k, v]) => [k, ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'].map(m => v[m])])); break; } } catch (e) {} await new Promise(r => setTimeout(r, 2000)); }
             await new Promise(r => setTimeout(r, 700));
           }
