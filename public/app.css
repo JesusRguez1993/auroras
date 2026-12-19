@@ -399,3 +399,4 @@ article.prose h2{margin:38px 0 12px}
 .wg fieldset{border:0;padding:0;display:flex;gap:12px;align-items:center}.wg fieldset label{flex-direction:row;align-items:center}.wg legend{font-size:14px;margin-bottom:4px}
 .wg .wgp{margin:16px 0}.wg h3{font-size:15px;margin:14px 0 8px}.wg textarea{width:100%;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--line,#2a3a5a);background:var(--card2,transparent);color:inherit;resize:vertical}
 .fig{margin:18px 0 22px}.fig img,.fig svg{display:block;width:100%;height:auto;border-radius:18px}.fig figcaption{font-size:14px;line-height:1.5;color:var(--mute);margin-top:8px}
+.tours .via{display:inline-block;font-size:13px;margin-top:6px;color:var(--mute)}
