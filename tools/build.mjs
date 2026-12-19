@@ -14,6 +14,9 @@ import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
 import { TOURS, gygSearch, viatorSearch } from './affiliates.mjs';
 import { WIDGET } from './widget-page.mjs';
+import { PLANNER } from './planner-page.mjs';
+import { ROUTES } from './routes.mjs';
+const CLIMATE = JSON.parse(fs.readFileSync(new URL('./climate.json', import.meta.url), 'utf8'));
 import { FIGS } from './figures.mjs';
 import { PLAN, moons } from './plan.mjs';
 import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO, GUIDE_PH, GUIDE_GROUPS } from './photos.mjs';
@@ -54,7 +57,7 @@ function planMarkup(l, d) {
   const f = t => new Date(t).toLocaleDateString(loc, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const now = Date.now(), rows = moons(now - SYN_MS, 6).filter(x => x.fu > now && (darkM.has(new Date(x.nw).getUTCMonth()) || darkM.has(new Date(x.fu).getUTCMonth()))).slice(0, 5);
   const g = GUIDES.find(x => x.id === 'epoca'), gl = g && g[l] ? ` ${esc(P.more)} <a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>.` : '';
-  return `<div class="card prose plan"><h2>${esc(P.h(n))}</h2><p>${esc(P.nights)}</p><p>${esc(P.moon)}</p>${rows.length ? `<table class="dk"><thead><tr><th>${esc(P.th[0])}</th><th>${esc(P.th[1])}</th></tr></thead><tbody>${rows.map(x => `<tr><td>${x.nw < now ? '–' : f(x.nw)}</td><td>${f(x.fu)}</td></tr>`).join('')}</tbody></table><p class="mute">${esc(P.note)}${gl}</p>` : `<p class="mute">${gl}</p>`}</div>`;
+  return `<div class="card prose plan"><h2>${esc(P.h(n))}</h2><p>${esc(P.nights)}</p><p>${esc(P.moon)}</p>${rows.length ? `<table class="dk"><thead><tr><th>${esc(P.th[0])}</th><th>${esc(P.th[1])}</th></tr></thead><tbody>${rows.map(x => `<tr><td>${x.nw < now ? '–' : f(x.nw)}</td><td>${f(x.fu)}</td></tr>`).join('')}</tbody></table><p class="mute">${esc(P.note)}${gl}</p>` : `<p class="mute">${gl}</p>`}<p><a class="cta sm" href="${PLANNER[l].path}?d=${d.slug}">${esc(PLANNER[l].open)} →</a></p></div>`;
 }
 function toursMarkup(l, d) {
   if (!CONF.toursOn) return '';
@@ -329,7 +332,7 @@ ${app ? '<p id="st"></p>' : ''}
 </details>
 ${side ? `<aside class="side">${side}</aside>` : ''}
 </main>
-<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
+<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 ${CONF.cfBeacon ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(CONF.cfBeacon)}"}'></script>` : ''}
@@ -527,6 +530,21 @@ ${faqHtml(l, K.faq)}
         { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: K.short, item: SITE + K.path }] },
       ] }));
     pages.push([K.path, kAlts]); }
+  // planificador de viaje
+  { const PL = PLANNER[l], plAlts = Object.fromEntries(LANGS.map(x => [x, PLANNER[x].path])), U = PL.u, T = TOURS[l] || TOURS.en;
+    const gp = id => { const g = GUIDES.find(x => x.id === id); return g && g[l] ? GUIDE_INDEX[l].path_(g.slug[l]) : null; };
+    const D = [...DESTINATIONS].filter(d => CLIMATE[d.slug]).sort((a, b) => dName(l, a).localeCompare(dName(l, b))).map(d => { const en = d.name ? d.name.en : dName('en', d), cmp = 'nowaurora-plan-' + d.slug;
+      return { s: d.slug, n: dName(l, d), p: url.dest(l, d), la: d.lat, lo: d.lon, so: d.south ? 1 : 0, c: CLIMATE[d.slug].c, t: CLIMATE[d.slug].t, en,
+        g: gygSearch(l, en + ' ' + (d.south ? T.south : T.aurora), cmp), v: viatorSearch(en + ' ' + (d.south ? 'aurora australis' : 'northern lights'), cmp),
+        r: (ROUTES[d.slug] || []).filter(x => x.t[l] || x.t.en).map(x => [x.t[l] || x.t.en, x.url]), cg: GUIDES.filter(g => g.dests && g.dests.includes(d.slug) && g[l]).map(g => [g[l].short, GUIDE_INDEX[l].path_(g.slug[l])]) }; });
+    const data = { l, loc: LANG_META[l].loc.replace('_', '-'), D, U: Object.fromEntries(Object.entries(U).filter(([, v]) => typeof v !== 'function')), G: { ropa: gp('ropa'), foto: gp('foto'), exc: gp('excursion') }, ins: CONF.insurance || null };
+    const fn = Object.fromEntries(Object.entries(U).filter(([, v]) => typeof v === 'function').map(([k, v]) => [k, v.toString()]));
+    write(PL.path, page({ l, path: PL.path, alts: plAlts, title: PL.title, desc: PL.desc, h1: PL.h1, lead: PL.lead, app: false,
+      crumbs: [[UI2[l].home, url.home(l)], [PL.short]],
+      body: `<div id="planner" class="pl"><div class="card plf"><label>${esc(U.dest)}<select id="plD">${D.map(d => `<option value="${d.s}">${esc(d.n)}</option>`).join('')}</select></label><div><span class="lbl">${esc(U.when)}</span><div class="seg" id="plW"><button type="button" data-m="d" class="on">${esc(U.dates)}</button><button type="button" data-m="m">${esc(U.month)}</button><button type="button" data-m="u">${esc(U.unk)}</button></div></div><label id="plFL">${esc(U.from)}<input type="date" id="plF"></label><label id="plML" hidden>${esc(U.month)}<select id="plM"></select></label><label>${esc(U.nights)}<select id="plN">${[1, 2, 3, 4, 5, 6, 7, 10, 14].map(n => `<option${n === 4 ? ' selected' : ''}>${n}</option>`).join('')}</select></label><button type="button" class="cta" id="plGo">${esc(U.go)}</button><p class="mute s"><a href="#" id="plPick">${esc(U.pickMe)}</a></p></div><div id="plOut"></div><p class="mute s pl-m">${esc(U.method)}</p></div>`,
+      scripts: `<script type="application/json" id="plData">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n<script>window.PLFN={${Object.entries(fn).map(([k, v]) => `${k}:${v}`).join(',')}}</script>\n<script defer src="/model.js?v=${V}"></script>\n<script defer src="/planner.js?v=${V}"></script>`,
+      jsonld: [{ '@type': 'WebApplication', name: PL.h1, url: SITE + PL.path, inLanguage: l, applicationCategory: 'TravelApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } }] }));
+    pages.push([PL.path, plAlts]); }
   // widget para otras webs
   { const W = WIDGET[l], wAlts = Object.fromEntries(LANGS.map(x => [x, WIDGET[x].path])), F = W.f;
     const def = l === 'es' || l === 'en' ? 'rovaniemi' : 'tromso';

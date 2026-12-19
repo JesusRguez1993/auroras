@@ -402,3 +402,34 @@ article.prose h2{margin:38px 0 12px}
 .tours .via{display:inline-block;font-size:13px;margin-top:6px;color:var(--mute)}
 .fresh{font-size:12.5px;color:var(--mute);margin:4px 0 0}.fresh .ko{font-weight:600}.stale{filter:grayscale(1);opacity:.55}
 @media (min-width:1000px){.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin-bottom:14px}.pair>.card{margin:0}}
+/* planificador */
+.plf{display:grid;grid-template-columns:1.2fr 1.6fr 1fr .6fr auto;gap:12px;align-items:end}
+.plf label,.plf .lbl{display:block;font-size:12.5px;color:var(--mute);font-weight:600}
+.plf select,.plf input{display:block;width:100%;margin-top:6px;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);min-height:44px}
+.plf .seg{display:flex;margin-top:6px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.plf .seg button{flex:1;min-height:36px;padding:0 6px;background:transparent;color:var(--mute);border-radius:9px;font-size:14px}.plf .seg button.on{background:var(--track);color:var(--ink)}
+.plf [hidden]{display:none}.plf>p{grid-column:1/-1;margin:0}.pl .s,.pl .mute.s{font-size:13.5px}
+.plc{display:flex;align-items:flex-end;gap:3px;height:150px;margin:24px 0 6px}
+.plc .w{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(var(--acc),#1aa3c9);opacity:.4;position:relative}
+.plc .w.best{opacity:1}.plc .w.sel{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
+.plc .w i{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px}
+.plm{position:relative;height:20px;color:var(--mute);font-size:12.5px}.plm span{position:absolute;border-left:1px solid var(--line);padding-left:4px}
+.pl .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}.pl .legend b{color:var(--ink)}
+.pl .selk::before{content:'';display:inline-block;width:10px;height:10px;border:2px solid var(--ink);border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pl .big{display:flex;gap:16px;align-items:center;margin:12px 0 14px}.pl .big p{margin:4px 0 0}
+.pl .ring{width:104px;height:104px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--track) 0);display:grid;place-items:center;flex:none}
+.pl .ring div{width:80px;height:80px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font:700 26px var(--head,inherit)}
+.pl .lv{font-size:19px}
+.pl .nights{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.pl .n{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px}.pl .n b{display:block;font-size:14px;margin-bottom:4px;text-transform:capitalize}
+.pl .bar{height:6px;border-radius:9px;background:var(--track);margin-top:8px;overflow:hidden}.pl .bar span{display:block;height:100%;background:var(--acc)}
+.pl .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;font-size:14px}.pl .facts b{display:block;font-size:17px}
+.pl .tip{margin:14px 0 0}
+.plt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.plt td,.plt th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}.plt th{color:var(--mute);font-size:12.5px;font-weight:600}
+.plt .sb{height:7px;border-radius:9px;background:var(--track);width:80px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}.plt .sb span{display:block;height:100%;background:var(--acc)}
+.plt tr.me td,.plt tr.me a{color:var(--acc);font-weight:600}
+.pl .prep{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.pl .p{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px;display:flex;flex-direction:column;gap:4px}.pl .p b{font-size:15px}.pl .p a{font-weight:600;font-size:13.5px}
+.pl .pl-x{margin-top:14px}.pl .disc{font-size:12.5px;color:var(--mute)}.pl-m{margin-top:6px}
+@media(max-width:999px){.plf{grid-template-columns:1fr 1fr}.plf>label:first-child,.plf>div{grid-column:1/-1}.pl .prep{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.pl .prep{grid-template-columns:1fr}.plc{height:110px;gap:2px}.plc .w i{font-size:9px;top:-14px}.plt .hm{display:none}}
