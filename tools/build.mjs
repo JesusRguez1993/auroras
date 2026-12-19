@@ -435,7 +435,7 @@ ${guidesMini(l, d)}
       l, path: C.path, alts: ca, title: C.title, desc: C.desc, h1: C.h1, lead: C.lead, og: 'country-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [C.short]],
       data: { lat: C.lat, lon: C.lon, place: C.place },
-      body: `<div class="card prose">${C.sec.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(x => `<p>${esc(x)}</p>`).join('')}`).join('')}</div>${faqHtml(l, C.faq)}${guidesMini(l)}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`,
+      body: `<div class="card prose">${C.sec.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(x => `<p>${esc(x).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(y => y.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; })}</p>`).join('')}`).join('')}</div>${faqHtml(l, C.faq)}${guidesMini(l)}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`,
       jsonld: [
         { '@type': 'WebPage', name: C.title, url: SITE + C.path, inLanguage: l },
         faqLD(C.faq),
