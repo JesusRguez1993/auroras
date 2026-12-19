@@ -1,8 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.nowaurora.app",
-        "sha256_cert_fingerprints": ["FB:B4:26:09:31:DF:05:89:46:DE:15:E5:8B:F0:71:7E:BD:69:57:4A:32:16:59:25:CD:1E:30:6F:16:09:5C:57"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nowaurora.app",
+      "sha256_cert_fingerprints": [
+        "FB:B4:26:09:31:DF:05:89:46:DE:15:E5:8B:F0:71:7E:BD:69:57:4A:32:16:59:25:CD:1E:30:6F:16:09:5C:57",
+        "9D:0E:2D:BB:D2:86:5A:3D:CE:94:41:1E:13:F9:3A:93:B4:DD:5B:30:52:C3:F3:EB:F3:11:3A:D7:F6:8C:9E:CB"
+      ]
+    }
+  }
+]
