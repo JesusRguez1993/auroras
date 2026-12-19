@@ -13,6 +13,7 @@ import { KP } from './kp.mjs';
 import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
 import { TOURS, gygSearch } from './affiliates.mjs';
+import { WIDGET } from './widget-page.mjs';
 import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO, GUIDE_PH, GUIDE_GROUPS } from './photos.mjs';
 // lista de guías agrupada y con miniatura (portada e índice de guías)
 // Sin fotos en la lista (Jesús, 19 dic): GUIDE_PH se queda en photos.mjs por si más adelante hay colección propia
@@ -317,7 +318,7 @@ ${app ? '<p id="st"></p>' : ''}
 </details>
 ${side ? `<aside class="side">${side}</aside>` : ''}
 </main>
-<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
+<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 ${CONF.cfBeacon ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(CONF.cfBeacon)}"}'></script>` : ''}
@@ -515,6 +516,16 @@ ${faqHtml(l, K.faq)}
         { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: K.short, item: SITE + K.path }] },
       ] }));
     pages.push([K.path, kAlts]); }
+  // widget para otras webs
+  { const W = WIDGET[l], wAlts = Object.fromEntries(LANGS.map(x => [x, WIDGET[x].path])), F = W.f;
+    const def = l === 'es' || l === 'en' ? 'rovaniemi' : 'tromso';
+    const opts = [...DESTINATIONS].sort((a, b) => dName(l, a).localeCompare(dName(l, b))).map(d => `<option value="${d.slug}"${d.slug === def ? ' selected' : ''}>${esc(dName(l, d))}</option>`).join('');
+    write(W.path, page({ l, path: W.path, alts: wAlts, title: W.title, desc: W.desc, h1: W.h1, lead: W.lead, app: false,
+      crumbs: [[UI2[l].home, url.home(l)], [W.short]],
+      body: `<div class="card wg"><div class="wgf"><label>${esc(F.dest)}<select id="wgD">${opts}</select></label><label>${esc(F.lang)}<select id="wgL">${LANGS.map(x => `<option value="${x}"${x === l ? ' selected' : ''}>${esc(LANG_META[x].label)}</option>`).join('')}</select></label><fieldset><legend>${esc(F.theme)}</legend><label><input type="radio" name="wgT" value="dark" checked> ${esc(F.dark)}</label><label><input type="radio" name="wgT" value="light"> ${esc(F.light)}</label></fieldset></div><div class="wgp"><h3>${esc(F.prev)}</h3><iframe id="wgPrev" title="NowAurora" width="340" height="175" style="border:0;max-width:100%"></iframe></div><h3>${esc(F.code)}</h3><textarea id="wgCode" rows="3" readonly></textarea><p><button type="button" class="cta sm" id="wgCopy">${esc(F.copy)}</button></p></div><div class="card prose">${W.sec.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(x => `<p>${esc(x)}</p>`).join('')}`).join('')}</div>`,
+      scripts: `<script type="application/json" id="wgT">${JSON.stringify({ copy: F.copy, copied: F.copied })}</script>\n<script defer src="/widget-gen.js?v=${V}"></script>`,
+      jsonld: [{ '@type': 'WebPage', name: W.title, url: SITE + W.path, inLanguage: l }] }));
+    pages.push([W.path, wAlts]); }
   // privacidad
   write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), ...(CONF.cfBeacon ? [PRIV_STATS[l]] : []), PRIV_PUSH[l], PRIV_SUG[l], PRIV_PHOTO[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
   // sobre nosotros + aviso legal
@@ -525,6 +536,9 @@ ${faqHtml(l, K.faq)}
       jsonld: [{ '@type': 'AboutPage', name: A.title, url: SITE + A.path, inLanguage: l, mainEntity: { '@type': 'Person', name: CONF.owner, email: CONF.contact } }] }));
     pages.push([A.path, aAlts]); }
 }
+
+// datos de los destinos para el widget del Worker (src/widget.js)
+fs.writeFileSync(path.join(path.dirname(OUT), 'src', 'widget-dests.js'), '// Generado por tools/build.mjs: nombre y ruta de cada destino por idioma, para el widget.\nexport const WD = ' + JSON.stringify(Object.fromEntries(DESTINATIONS.map(d => [d.slug, Object.fromEntries(LANGS.map(l => [l, [dName(l, d), url.dest(l, d)]]))]))) + ';\n');
 
 // sitemap y robots
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>

@@ -13,6 +13,7 @@ import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
 import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, revgeo, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
 import { tonightRewriter } from './tonight.js';
+import { widgetRoute } from './widget.js';
 import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError } from './admin.js';
 export { Votes } from './votes.js';
 export { Alerts } from './alerts.js';
@@ -35,6 +36,8 @@ async function devAsset(req, env, url) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    // Widget para otras webs (iframe)
+    if (url.pathname.startsWith('/w/')) return widgetRoute(req, env, ctx, url);
     if (!url.pathname.startsWith('/api/')) {
       const r = await (env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req));
       // Páginas de destino: la primera frase lleva las cifras de esta noche
