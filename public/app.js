@@ -341,7 +341,7 @@ else go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'R
     const b=e.target.closest('button[data-v]');if(!b)return;
     const li=b.closest('li'),v=b.classList.contains('on')?0:+b.dataset.v;
     li.querySelectorAll('button').forEach(x=>x.disabled=true);
-    try{const r=await fetch(API+'vote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({d,spot:li.dataset.id,v})});
+    window.nowEv&&nowEv('vote');try{const r=await fetch(API+'vote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({d,spot:li.dataset.id,v})});
       if(!r.ok)throw new Error();paint(await r.json());}
     catch(err){msg(tx('No se ha podido guardar el voto. Inténtalo de nuevo.','Could not save your vote. Please try again.'));}
     li.querySelectorAll('button').forEach(x=>x.disabled=false);
@@ -427,7 +427,7 @@ async function paintAlert(){
       const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
       if(!sub){const{key}=await getJ(API+'push/key');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(key)});}
       let tz='UTC';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';}catch(e){}
-      await postJ('push/sub',{sub:sub.toJSON(),lat:pt.lat,lon:pt.lon,name:placeName(),lang:LANG,thr:+$('thr').value,url:shareUrl(true),tz});
+      window.nowEv&&nowEv('alert_on');await postJ('push/sub',{sub:sub.toJSON(),lat:pt.lat,lon:pt.lon,name:placeName(),lang:LANG,thr:+$('thr').value,url:shareUrl(true),tz});
       toast(tx('Avisos activados','Alerts on'));await paintAlert();
     }catch(e){toast(e.message||tx('No se han podido activar','Could not turn them on'));b.disabled=false;}};
   if($('aOff'))$('aOff').onclick=async()=>{try{const s2=await getSub();if(s2)await postJ('push/unsub',{endpoint:s2.endpoint,lat:pt.lat,lon:pt.lon});toast(tx('Aviso quitado','Alert removed'));}catch(e){}await paintAlert();};

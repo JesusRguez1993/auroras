@@ -7,6 +7,6 @@
   const upd = () => { const c = code(); $('wgPrev').src = c.src.replace('https://nowaurora.com', location.origin); $('wgCode').value = c.html; };
   ['wgD', 'wgL'].forEach(id => $(id).addEventListener('change', upd));
   document.querySelectorAll('input[name=wgT]').forEach(r => r.addEventListener('change', upd));
-  $('wgCopy').onclick = async () => { try { await navigator.clipboard.writeText($('wgCode').value); } catch (e) { $('wgCode').select(); document.execCommand('copy'); } $('wgCopy').textContent = T.copied; setTimeout(() => { $('wgCopy').textContent = T.copy; }, 2000); };
+  $('wgCopy').onclick = async () => { window.nowEv && nowEv('wg_copy'); try { await navigator.clipboard.writeText($('wgCode').value); } catch (e) { $('wgCode').select(); document.execCommand('copy'); } $('wgCopy').textContent = T.copied; setTimeout(() => { $('wgCopy').textContent = T.copy; }, 2000); };
   upd();
 })();

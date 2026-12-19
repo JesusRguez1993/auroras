@@ -4,6 +4,7 @@
 import { DESTINATIONS } from '../tools/destinations.mjs';
 import { getData, summary, SUMMARY_PART } from './data.js';
 import { WD } from './widget-dests.js';
+import { countEvent } from './admin.js';
 
 const TX = {
   es: { h: 'Auroras esta noche', now: 'ahora', best: 'lo mejor de la noche', inH: h => `en ~${h} h`, cl: 'nubes', more: 'Ver previsión hora a hora', lv: ['Casi nulas', 'Bajas', 'Posibles', 'Buenas', 'Muy buenas'], err: 'Previsión no disponible ahora mismo' },
@@ -22,6 +23,7 @@ export async function widgetRoute(req, env, ctx, url) {
   const l = TX[url.searchParams.get('l')] ? url.searchParams.get('l') : 'en', light = url.searchParams.get('t') === 'light';
   const i = DESTINATIONS.findIndex(d => d.slug === slug), w = WD[slug];
   if (i < 0 || !w) return new Response('Not found', { status: 404 });
+  if (!/nowaurora\.com|workers\.dev|localhost/.test(req.headers.get('referer') || '')) countEvent(env, ctx, 'wg_view');
   const [name, path] = w[l] || w.en, T = TX[l];
   let o = null;
   try {

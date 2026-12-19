@@ -18,7 +18,8 @@ export class Inbox extends DurableObject {
       CREATE TABLE IF NOT EXISTS spots (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, dest TEXT NOT NULL, name TEXT NOT NULL, text TEXT, url TEXT, lang TEXT);
       CREATE TABLE IF NOT EXISTS photos (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, dest TEXT NOT NULL, name TEXT NOT NULL, date TEXT, lang TEXT,
         who TEXT NOT NULL, st INTEGER NOT NULL DEFAULT 0, w INTEGER, h INTEGER, img BLOB NOT NULL, th BLOB NOT NULL);
-      CREATE INDEX IF NOT EXISTS photos_dest ON photos(dest, st);`);
+      CREATE INDEX IF NOT EXISTS photos_dest ON photos(dest, st);
+      CREATE TABLE IF NOT EXISTS ev (day TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, name));`);
   }
   // ---------- sugerencias ----------
   suggest(s) {
@@ -102,11 +103,20 @@ export class Inbox extends DurableObject {
   }
   // ---------- estadísticas de tráfico (las manda GitHub dos veces al día) ----------
   setDash(txt) { this.sql.exec('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', 'dash', txt); return { ok: true }; }
+  // ---------- contador de uso (sin cookies ni datos personales: solo nombre del evento y día) ----------
+  hit(names) {
+    const day = new Date().toISOString().slice(0, 10);
+    for (const n of names) this.sql.exec('INSERT INTO ev (day, name, n) VALUES (?, ?, 1) ON CONFLICT(day, name) DO UPDATE SET n = n + 1', day, n);
+    if (Math.random() < .01) this.sql.exec('DELETE FROM ev WHERE day < ?', new Date(Date.now() - 120 * DAY).toISOString().slice(0, 10));
+    return { ok: true };
+  }
+  events(days = 30) { return [...this.sql.exec('SELECT day, name, n FROM ev WHERE day >= ? ORDER BY day DESC', new Date(Date.now() - days * DAY).toISOString().slice(0, 10))]; }
   // ---------- panel ----------
   data() {
     const dash = [...this.sql.exec("SELECT v FROM kv WHERE k = 'dash'")][0];
     return {
       dash: dash ? JSON.parse(dash.v) : null,
+      ev: this.events(30),
       spots: [...this.sql.exec('SELECT id, ts, dest, name, text, url, lang FROM spots ORDER BY id DESC')],
       photos: this.photoList(),
       sugg: [...this.sql.exec('SELECT * FROM sugg ORDER BY done ASC, ts DESC LIMIT 300')].map(r => ({ ...r, who: undefined })),

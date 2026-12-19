@@ -63,7 +63,9 @@
   if (q.get('m') === 'u') setMode('u');
 
   // ---------- resultado ----------
+  let counted = false;
   function run(push) {
+    if (push && !counted && window.nowEv) { counted = true; nowEv('plan'); }
     const d = byS[selD.value], N = +selN.value; let t0;
     const [sa, sb] = season(d, mode === 'm' ? +selM.value : today < season(d, today)[1] ? today : today + 120 * DAY);
     const a0 = Math.max(sa, today);
@@ -107,8 +109,8 @@
     $('plOut').innerHTML = `<div class="card"><h2>${esc(U.weeksH(d.n))}</h2><p class="mute s">${esc(U.weeksP)}</p>${chart}<div class="legend"><span>🌑 ${esc(U.newM)}</span><span>🌕 ${esc(U.fullM)}</span><span><b>${esc(U.taller)}</b></span><span class="selk">${esc(U.yours)}</span></div></div>
 <div class="pair">${tripCard}${cmpHtml}</div>
 <div class="card"><h2>${esc(U.prepH)}</h2><div class="prep">${prep}</div><p class="mute s pl-x"><a href="#" id="plCal">📅 ${esc(U.calA)}</a> · <a href="#" id="plShare">🔗 ${esc(U.shareA)}</a> · ${esc(U.liveP(d.n))} <a href="${esc(d.p)}">${esc(d.n)} →</a></p><p class="disc">${esc(U.aff)}</p></div>`;
-    $('plCal').onclick = e => { e.preventDefault(); ics(d, t0, end); };
-    $('plShare').onclick = async e => { e.preventDefault(); const u = location.href; try { if (navigator.share) await navigator.share({ title: U.calT(d.n), url: u }); else { await navigator.clipboard.writeText(u); e.target.textContent = '✓ ' + U.copied; } } catch (_) {} };
+    $('plCal').onclick = e => { e.preventDefault(); window.nowEv && nowEv('plan_cal'); ics(d, t0, end); };
+    $('plShare').onclick = async e => { e.preventDefault(); window.nowEv && nowEv('plan_share'); const u = location.href; try { if (navigator.share) await navigator.share({ title: U.calT(d.n), url: u }); else { await navigator.clipboard.writeText(u); e.target.textContent = '✓ ' + U.copied; } } catch (_) {} };
   }
   const PLTH = { es: ['Destino', 'Opciones', 'Despejado', 'Noche'], en: ['Destination', 'Chance', 'Clear', 'Night'], fr: ['Destination', 'Chances', 'Dégagé', 'Nuit'], it: ['Destinazione', 'Possibilità', 'Sereno', 'Notte'], de: ['Reiseziel', 'Chance', 'Klar', 'Nacht'], zh: ['目的地', '机会', '晴夜', '夜间'] };
   function ics(d, a, b) {
@@ -120,7 +122,7 @@
   [selD, selN, inF, selM].forEach(el => el.addEventListener('change', () => run(true)));
   document.querySelectorAll('#plW button').forEach(b => b.addEventListener('click', () => run(true)));
   $('plPick').addEventListener('click', e => {
-    e.preventDefault(); const N = +selN.value, t0 = mode === 'd' ? dayUTC(Date.parse(inF.value) || today) : today + 14 * DAY;
+    e.preventDefault(); window.nowEv && nowEv('plan_pick'); const N = +selN.value, t0 = mode === 'd' ? dayUTC(Date.parse(inF.value) || today) : today + 14 * DAY;
     const best = DATA.D.filter(x => x.so === 0).map(x => ({ x, P: trip(x, t0, N).P })).sort((a, b) => b.P - a.P)[0];
     if (best) { selD.value = best.x.s; run(true); }
   });

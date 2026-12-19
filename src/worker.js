@@ -14,7 +14,7 @@ import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode
 import { pushRoute } from './alerts.js';
 import { tonightRewriter } from './tonight.js';
 import { widgetRoute } from './widget.js';
-import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError } from './admin.js';
+import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError, evRoute } from './admin.js';
 export { Votes } from './votes.js';
 export { Alerts } from './alerts.js';
 export { Inbox } from './inbox.js';
@@ -51,6 +51,7 @@ export default {
       const r = await fetch('https://nowaurora.com' + url.pathname + url.search, { method: req.method, headers: h, body: req.method === 'POST' ? await req.text() : undefined });
       return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
     }
+    if (url.pathname === '/api/ev') { try { return await evRoute(req, env); } catch (e) { return new Response(null, { status: 204 }); } }
     if (url.pathname === '/api/sighting' || url.pathname === '/api/sightings') {
       try { return await sightingRoute(req, env); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }

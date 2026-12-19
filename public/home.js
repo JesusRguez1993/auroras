@@ -90,7 +90,7 @@
     if (!pos) { $('seenMsg').textContent = T.needLoc; $('seenLoc').click(); return; }
     const f = $('seenF'), b = $('seenSend'); b.disabled = true;
     try {
-      const r = await fetch('/api/sighting', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lvl: +f.lvl.value, lat: pos.lat, lon: pos.lon, lang: loc, web: f.web.value }) });
+      window.nowEv && nowEv('sighting'); const r = await fetch('/api/sighting', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lvl: +f.lvl.value, lat: pos.lat, lon: pos.lon, lang: loc, web: f.web.value }) });
       const j = await r.json();
       if (r.status === 429) $('seenMsg').textContent = T.limitMsg;
       else if (!r.ok) throw 0;

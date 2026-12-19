@@ -76,7 +76,7 @@
       for (const k of ['d', 'name', 'date', 'web']) fd.append(k, f.elements[k].value);
       fd.append('ok', '1'); fd.append('lang', S.l); fd.append('w', big.w); fd.append('h', big.h);
       fd.append('img', big.b, 'photo.jpg'); fd.append('thumb', th.b, 'thumb.jpg');
-      const r = await fetch('/api/photo', { method: 'POST', body: fd });
+      window.nowEv && nowEv('photo_send'); const r = await fetch('/api/photo', { method: 'POST', body: fd });
       if (r.status === 429) throw new Error(S.limit);
       if (!r.ok) throw new Error(S.err);
       msg.textContent = S.done; send.textContent = '✓';
