@@ -392,3 +392,6 @@ article.prose h2{margin:38px 0 12px}
 .prose h3.ggh,.prose h2.ggh{margin:18px 0 10px}.prose .ggh:first-child{margin-top:0}
 @media (max-width:759px){.guides li.gph{flex-direction:row;align-items:stretch}.guides li.gph img,.guides li.gph .gph-n{width:92px;height:auto;min-height:84px;flex:0 0 92px}.guides li.gph a{padding:12px 12px 0}.guides li.gph>div{flex:1}}
 .guides li.gph>div{display:flex;flex-direction:column}.guides li.gph span{padding:4px 14px 14px}@media (max-width:759px){.guides li.gph span{padding:4px 12px 12px;font-size:13px}}
+
+/* excursiones (afiliados) */
+.tours .guides{margin-top:10px}.tours .disc{font-size:13px;color:var(--mute);margin-top:12px}

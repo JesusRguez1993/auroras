@@ -12,6 +12,7 @@ import { ABOUT } from './about.mjs';
 import { KP } from './kp.mjs';
 import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
+import { TOURS, gygSearch } from './affiliates.mjs';
 import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO, GUIDE_PH, GUIDE_GROUPS } from './photos.mjs';
 // lista de guías agrupada y con miniatura (portada e índice de guías)
 // Sin fotos en la lista (Jesús, 19 dic): GUIDE_PH se queda en photos.mjs por si más adelante hay colección propia
@@ -42,6 +43,14 @@ const TONIGHT_FB = {
   de: n => `Polarlichter heute Nacht in ${n}? Hier ist deine Chance jetzt und Stunde für Stunde, aus Wolken, Sonnenaktivität, Dunkelheit und Mond.`,
   zh: n => `今晚在${n}能看到极光吗？这里是现在和逐小时的概率，综合云量、太阳活动、天色和月亮。`,
 };
+// Bloque de excursiones (afiliado GetYourGuide) en cada destino
+function toursMarkup(l, d) {
+  const T = TOURS[l] || TOURS.en, n = dName(l, d), en = d.name ? d.name.en : n, cmp = 'nowaurora-' + d.slug;
+  const g = GUIDES.find(x => x.id === 'excursion'), gl = g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : '';
+  const card = ([h, s], q) => `<li><div><a href="${gygSearch(l, q, cmp)}" rel="sponsored noopener" target="_blank">${esc(h)} ↗</a><span>${esc(s)}</span></div></li>`;
+  return `<div class="card prose tours"><h2>${esc(T.h(n))}</h2><p>${esc(T.p)}</p><ul class="guides">${card(T.a, en + ' ' + (d.south ? T.south : T.aurora))}${card(T.b, en)}</ul>
+<p class="disc">${esc(T.disc)}${gl ? ` ${esc(T.worth)} ${gl}` : ''}</p></div>`;
+}
 const dName = (l, d) => d.t ? d.t[l][0] : (DEST_X[l] && DEST_X[l][d.slug][0]) || d.name[l] || d.name.en;
 const dCountry = (l, d) => d.t ? d.t[l][1] : (DEST_X[l] ? DEST_X[l][d.slug][1] : d.country[l]);
 const dText = (l, d) => d.t ? d.t[l][2] : (DEST_X[l] ? DEST_X[l][d.slug][2] : d.text[l]);
@@ -390,6 +399,7 @@ for (const l of LANGS) {
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <div class="tblk">${DD.table}</div></div>
 ${spotsMarkup(l, d)}
+${toursMarkup(l, d)}
 ${photosMarkup(l, d)}
 ${faqHtml(l, DD.faq)}
 ${guidesMini(l, d)}
