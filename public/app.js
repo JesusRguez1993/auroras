@@ -228,8 +228,8 @@ function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?m
 function renderFresh(){
   let el=$('fresh');if(!el){const w=$('when');if(!w)return;el=document.createElement('p');el.id='fresh';el.className='fresh';w.after(el);}
   const s=space||{},ov=s.ovTime?tt(s.ovTime):null,up=wx&&wx.upd;
-  const oldSun=!ov||Date.now()-ov>90*6e4,oldCl=up?Date.now()-up>9*36e5:false,stale=!!offline||oldSun||oldCl;
-  const parts=[];if(ov)parts.push(tx('actividad solar de hace ','solar activity ')+ago(ov)+tx('',' ago'));if(up)parts.push(tx('nubes actualizadas hace ','clouds updated ')+ago(up)+tx('',' ago'));
+  const oldSun=!ov||Date.now()-ov>60*6e4||(s.ts&&Date.now()-s.ts>30*6e4),oldCl=up?Date.now()-up>9*36e5:false,stale=!!offline||oldSun||oldCl;
+  const parts=[];if(s.ts)parts.push(tx('actividad solar de hace ','solar activity ')+ago(s.ts)+tx('',' ago'));if(up)parts.push(tx('nubes actualizadas hace ','clouds updated ')+ago(up)+tx('',' ago'));
   el.innerHTML=(parts.length?esc(tx('Datos: ','Data: ')+parts.join(' · ')):'')+(offline?'<b class="ko"> · '+esc(tx('sin conexión, previsión guardada a las ','offline, forecast saved at ')+new Date(offline).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+'</b>':stale?'<b class="ko"> · ⚠ '+esc(tx('algún dato lleva rato sin actualizarse: toma el % con cautela','some data has not updated for a while: take the % with caution'))+'</b>':'');
   ['big','gauge','verdict'].forEach(id=>{const x=$(id);if(x)x.classList.toggle('stale',stale);});
 }
