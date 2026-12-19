@@ -121,7 +121,7 @@ async function met(lat, lon, ttl) {
   const j = await get(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`, ttl);
   const ts = j.properties.timeseries.filter(x => Date.parse(x.time) < Date.now() + 72 * 36e5), d = x => x.data.instant.details;
   return {
-    n: 'MET Norway (yr.no)', src: 'MET',
+    n: 'MET Norway (yr.no)', src: 'MET', upd: Date.parse(j.properties.meta && j.properties.meta.updated_at) || null,
     time: ts.map(x => Date.parse(x.time) / 1000),
     t: ts.map(x => rnd(d(x).cloud_area_fraction)), l: ts.map(x => rnd(d(x).cloud_area_fraction_low)),
     m: ts.map(x => rnd(d(x).cloud_area_fraction_medium)), h: ts.map(x => rnd(d(x).cloud_area_fraction_high)),

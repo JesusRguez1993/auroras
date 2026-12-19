@@ -15,6 +15,7 @@ import { HOME_NEW, SEO_HOME } from './home-new.mjs';
 import { TOURS, gygSearch, viatorSearch } from './affiliates.mjs';
 import { WIDGET } from './widget-page.mjs';
 import { FIGS } from './figures.mjs';
+import { PLAN, moons } from './plan.mjs';
 import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO, GUIDE_PH, GUIDE_GROUPS } from './photos.mjs';
 // lista de guías agrupada y con miniatura (portada e índice de guías)
 // Sin fotos en la lista (Jesús, 19 dic): GUIDE_PH se queda en photos.mjs por si más adelante hay colección propia
@@ -46,6 +47,15 @@ const TONIGHT_FB = {
   zh: n => `今晚在${n}能看到极光吗？这里是现在和逐小时的概率，综合云量、太阳活动、天色和月亮。`,
 };
 // Bloque de excursiones (afiliado GetYourGuide) en cada destino
+const SYN_MS = 29.530588853 * 864e5;
+function planMarkup(l, d) {
+  const P = PLAN[l] || PLAN.en, n = dName(l, d), loc = LANG_META[l].loc.replace('_', '-');
+  const MONTHS = d.south ? SOUTH_MONTHS : MONTHS_N, darkM = new Set(MONTHS.filter(m => darkHours(d.lat, d.lon, m).h >= 2));
+  const f = t => new Date(t).toLocaleDateString(loc, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const now = Date.now(), rows = moons(now - SYN_MS, 6).filter(x => x.fu > now && (darkM.has(new Date(x.nw).getUTCMonth()) || darkM.has(new Date(x.fu).getUTCMonth()))).slice(0, 5);
+  const g = GUIDES.find(x => x.id === 'epoca'), gl = g && g[l] ? ` ${esc(P.more)} <a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>.` : '';
+  return `<div class="card prose plan"><h2>${esc(P.h(n))}</h2><p>${esc(P.nights)}</p><p>${esc(P.moon)}</p>${rows.length ? `<table class="dk"><thead><tr><th>${esc(P.th[0])}</th><th>${esc(P.th[1])}</th></tr></thead><tbody>${rows.map(x => `<tr><td>${x.nw < now ? '–' : f(x.nw)}</td><td>${f(x.fu)}</td></tr>`).join('')}</tbody></table><p class="mute">${esc(P.note)}${gl}</p>` : `<p class="mute">${gl}</p>`}</div>`;
+}
 function toursMarkup(l, d) {
   if (!CONF.toursOn) return '';
   const T = TOURS[l] || TOURS.en, n = dName(l, d), en = d.name ? d.name.en : n, cmp = 'nowaurora-' + d.slug;
@@ -402,6 +412,7 @@ for (const l of LANGS) {
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <div class="tblk">${DD.table}</div></div>
 ${spotsMarkup(l, d)}
+${planMarkup(l, d)}
 ${toursMarkup(l, d)}
 ${photosMarkup(l, d)}
 ${faqHtml(l, DD.faq)}

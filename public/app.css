@@ -400,3 +400,4 @@ article.prose h2{margin:38px 0 12px}
 .wg .wgp{margin:16px 0}.wg h3{font-size:15px;margin:14px 0 8px}.wg textarea{width:100%;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--line,#2a3a5a);background:var(--card2,transparent);color:inherit;resize:vertical}
 .fig{margin:18px 0 22px}.fig img,.fig svg{display:block;width:100%;height:auto;border-radius:18px}.fig figcaption{font-size:14px;line-height:1.5;color:var(--mute);margin-top:8px}
 .tours .via{display:inline-block;font-size:13px;margin-top:6px;color:var(--mute)}
+.fresh{font-size:12.5px;color:var(--mute);margin:4px 0 0}.fresh .ko{font-weight:600}.stale{filter:grayscale(1);opacity:.55}

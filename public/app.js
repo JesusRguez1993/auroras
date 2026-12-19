@@ -34,6 +34,7 @@ async function getJ(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok){let w
 async function loadSpace(){
   // el servidor junta NOAA y GFZ y lo guarda unos minutos para todo el mundo
   const j=await getJ(API+'space');
+  spaceRaw={...j,ov:(j.ov||[]).filter(x=>x[2]>0)};
   if(j.ov)j.ov=M.ovGrid(j.ov);
   return j;
 }
@@ -52,7 +53,7 @@ async function loadWx(p){
   const t0=Math.floor(Date.now()/36e5)*3600-3*3600,time=master.time.filter(x=>x>=t0);
   const models=ok.map(m=>{const ix=new Map(m.time.map((x,i)=>[x,i]));const pick=a=>time.map(x=>{const i=ix.get(x);return a&&i!=null?a[i]:null;});
     return{n:m.n,t:pick(m.t),l:pick(m.l),m:pick(m.m),h:pick(m.h)};});
-  return{hourly:{time},models,tried:j.nordic?2:1,errs:j.errs,obs:j.obs};
+  return{hourly:{time},models,tried:j.nordic?2:1,errs:j.errs,obs:j.obs,upd:master.upd||null,got:Date.now()};
 }
 // ---------- rejilla del mapa de calor ----------
 // El mundo se divide en teselas fijas de 5×5 puntos. Quien mire la misma zona usa la misma tesela,
@@ -151,7 +152,7 @@ function render(){
   const obsRow=wx.obs?'<tr><td><b>'+tx('Observado FMI','FMI observed')+'</b> ('+Math.round(wx.obs.dist)+' km, '+esc(new Date(wx.obs.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+tx('/8 octas','/8 oktas')+'</td></tr>':'';
   const errRows=Object.entries(wx.errs||{}).filter(([k,v])=>v).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td colspan="4" class="ko">✗ '+esc(v)+'</td></tr>').join('');
   $('mods').innerHTML=obsRow+r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')+errRows||'<tr><td colspan="5">'+tx('Sin datos','No data')+'</td></tr>';
-  renderSpace(r);renderHeat(r.t);
+  renderSpace(r);renderHeat(r.t);renderFresh();
 }
 function renderSpace(r){
   const s=space||{},kpNow=kpAt(Date.now());
@@ -217,6 +218,22 @@ function renderHeat(t){
   $('heatSt').textContent=fmtT(t)+tx(' · máx. ',' · max. ')+(isFinite(mx)?pct(mx):'–')+(g.noClouds?tx(' · SIN NUBES (',' · NO CLOUD DATA (')+g.err+')':g.partial?tx(' · faltan nubes en parte del mapa',' · cloud data missing for part of the map'):'');
 }
 
+// ---------- sin cobertura: última previsión guardada (hasta 24 h, mismo sitio ±30 km) ----------
+let spaceRaw=null,offline=null;
+function lastSet(p,sr,w){try{localStorage.setItem('aur-last',JSON.stringify({p,ts:Date.now(),s:sr,w}));}catch(e){try{localStorage.removeItem('aur-last');}catch(e2){}}}
+function lastGet(p){try{const o=JSON.parse(localStorage.getItem('aur-last'));if(!o||Date.now()-o.ts>24*36e5)return null;
+  const d=Math.hypot(o.p.lat-p.lat,(o.p.lon-p.lon)*Math.cos(p.lat*R))*111;return d<30?o:null;}catch(e){return null;}}
+// ---------- hora de los datos: cuánto hace de cada fuente y aviso si alguna está vieja ----------
+function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?m+' min':Math.round(m/60)+' h';}
+function renderFresh(){
+  let el=$('fresh');if(!el){const w=$('when');if(!w)return;el=document.createElement('p');el.id='fresh';el.className='fresh';w.after(el);}
+  const s=space||{},ov=s.ovTime?tt(s.ovTime):null,up=wx&&wx.upd;
+  const oldSun=!ov||Date.now()-ov>90*6e4,oldCl=up?Date.now()-up>9*36e5:false,stale=!!offline||oldSun||oldCl;
+  const parts=[];if(ov)parts.push(tx('actividad solar de hace ','solar activity ')+ago(ov)+tx('',' ago'));if(up)parts.push(tx('nubes actualizadas hace ','clouds updated ')+ago(up)+tx('',' ago'));
+  el.innerHTML=(parts.length?esc(tx('Datos: ','Data: ')+parts.join(' · ')):'')+(offline?'<b class="ko"> · '+esc(tx('sin conexión, previsión guardada a las ','offline, forecast saved at ')+new Date(offline).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+'</b>':stale?'<b class="ko"> · ⚠ '+esc(tx('algún dato lleva rato sin actualizarse: toma el % con cautela','some data has not updated for a while: take the % with caution'))+'</b>':'');
+  ['big','gauge','verdict'].forEach(id=>{const x=$(id);if(x)x.classList.toggle('stale',stale);});
+}
+
 // ---------- flujo ----------
 async function go(p,label,keepView,noSave){
   pt=p;ptLabel=label;if(!keepView)selH=0;wx=null;
@@ -228,7 +245,12 @@ async function go(p,label,keepView,noSave){
   const [s,w]=await Promise.allSettled([space?Promise.resolve(space):loadSpace(),loadWx(p)]);
   if(s.status==='fulfilled')space=s.value;
   if(w.status==='fulfilled')wx=w.value;
-  if(!wx){msg(tx('No se pudo obtener la previsión meteorológica. Revisa la conexión.','Could not get the weather forecast. Check your connection.'));renderSpace({t:Date.now()});return;}
+  offline=null;
+  if(!wx){const L0=lastGet(p);
+    if(L0){space={...L0.s};if(L0.s.ov)space.ov=M.ovGrid(L0.s.ov);wx=L0.w;offline=L0.ts;
+      msg(tx('Sin conexión: te enseño la previsión guardada a las ','No connection: showing the forecast saved at ')+new Date(L0.ts).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+'.');render();return;}
+    msg(tx('No se pudo obtener la previsión meteorológica. Revisa la conexión.','Could not get the weather forecast. Check your connection.'));renderSpace({t:Date.now()});return;}
+  if(spaceRaw)lastSet(p,spaceRaw,wx);
   msg(tx('Actualizado ','Updated ')+new Date().toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+tx('. Mueve el mapa para ver otras zonas; toca un sitio para ver su %.','. Move the map to see other areas; tap a spot to see its %.'));
   render();
 }
