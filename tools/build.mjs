@@ -45,6 +45,7 @@ const TONIGHT_FB = {
 };
 // Bloque de excursiones (afiliado GetYourGuide) en cada destino
 function toursMarkup(l, d) {
+  if (!CONF.toursOn) return '';
   const T = TOURS[l] || TOURS.en, n = dName(l, d), en = d.name ? d.name.en : n, cmp = 'nowaurora-' + d.slug;
   const g = GUIDES.find(x => x.id === 'excursion'), gl = g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : '';
   const card = ([h, s], q) => `<li><div><a href="${gygSearch(l, q, cmp)}" rel="sponsored noopener" target="_blank">${esc(h)} ↗</a><span>${esc(s)}</span></div></li>`;
