@@ -412,8 +412,7 @@ for (const l of LANGS) {
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <div class="tblk">${DD.table}</div></div>
 ${spotsMarkup(l, d)}
-${planMarkup(l, d)}
-${toursMarkup(l, d)}
+${(t2 => t2 ? `<div class="pair">${planMarkup(l, d)}${t2}</div>` : planMarkup(l, d))(toursMarkup(l, d))}
 ${photosMarkup(l, d)}
 ${faqHtml(l, DD.faq)}
 ${guidesMini(l, d)}
