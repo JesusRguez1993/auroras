@@ -308,18 +308,18 @@ dialog#phDlg .fl input,dialog#phDlg .fl select{width:100%;max-width:none;box-siz
 /* Lectura (dic 2026): letra de lectura en textos largos, títulos con jerarquía, listas sangradas,
    índice lateral en guías (con hueco para anuncio) y texto de destino a dos columnas en PC. */
 h1{font-size:clamp(30px,4.2vw,44px);line-height:1.1}
-.lead{font:18px/1.6 var(--read);max-width:70ch}
-.prose p,.prose li,.prose details p{font-family:var(--read);font-size:17px;line-height:1.7}
+.lead{font:17px/1.6 var(--body);max-width:68ch}
+.prose p,.prose li,.prose details p{font-family:var(--body);font-size:16px;line-height:1.6}
+.prose p,.prose li{max-width:68ch}
 .prose .guides li,.prose .guides a,.prose table,.prose .spot,.prose .spot *,.prose .cta,.prose button{font-family:var(--body)}
 .prose ul,.prose ol{padding-left:1.25em;margin:0 0 14px}.prose li{margin:0 0 6px;padding-left:.15em}.prose li::marker{color:var(--acc)}
 .prose .guides li{margin:0;padding:14px}.prose ul.guides{padding-left:0}
 .prose h2{font-size:21px;line-height:1.25}
 article.prose h2{margin:26px 0 10px}article.prose h2:first-child{margin-top:2px}
 @media (min-width:760px){
-  .prose p,.prose li,.prose details p{font-size:18px}
   .prose h2{font-size:24px}
   .card.prose{padding:24px 28px}
-  .lead{font-size:20px}
+  .lead{font-size:18px}
 }
 main.narrow{max-width:900px}
 main.narrow .prose p,main.narrow .prose li,main.wside .prose p,main.wside .prose li{max-width:none}
