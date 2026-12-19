@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.nowaurora.app",
+        "sha256_cert_fingerprints": ["FB:B4:26:09:31:DF:05:89:46:DE:15:E5:8B:F0:71:7E:BD:69:57:4A:32:16:59:25:CD:1E:30:6F:16:09:5C:57"]
+      }
+    }]
