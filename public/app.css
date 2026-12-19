@@ -356,3 +356,39 @@ body:has(main.narrow) header.site{max-width:900px}
 #dial .dpct{font-size:18px;font-weight:700}
 #dial .dstar{font-size:13px;fill:var(--ink)}
 #dial:focus-visible{outline:2px solid var(--link);outline-offset:4px;border-radius:50%}
+/* 19 dic: jerarquía de lectura más clara: texto más ligero y suave, títulos más marcados */
+.prose p,.prose li,.prose details p{color:color-mix(in srgb,var(--ink) 50%,var(--mute))}.lead{color:var(--mute)}
+html[data-theme=revista] .prose p,html[data-theme=revista] .prose li,html[data-theme=revista] .prose details p{font-weight:400;color:color-mix(in srgb,var(--ink) 82%,var(--mute))}
+.prose b,.prose strong{color:var(--ink);font-weight:600}
+.prose h2{font-weight:700;color:var(--ink);letter-spacing:-.01em}
+article.prose h2{margin:38px 0 12px}
+.prose h2+p,.prose h2+ul{margin-top:0}
+@media (min-width:760px){.prose h2{font-size:27px}}
+.phero .lead{color:#fff}
+/* gráfico Kp: hora bajo cada barra, día a medianoche, barra actual marcada, toque = detalle */
+.kpchart{height:200px;padding-bottom:2px}
+.kpchart .kb{all:unset;box-sizing:border-box;flex:1 0 26px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;border-radius:6px;padding:0 1px}
+.kpchart .kb i{display:block;width:100%;border-radius:4px 4px 0 0}
+.kpchart .kb span{font-size:10px;color:var(--mute);margin:0 0 2px}
+.kpchart .kb em{font:normal 10px var(--body);color:var(--mute);margin-top:4px;white-space:nowrap}
+.kpchart .kb.day em{color:var(--ink);font-weight:700;text-transform:capitalize}
+.kpchart .kb.day{border-left:1px solid var(--line)}
+.kpchart .kb.now em{color:var(--acc,#2bf5a0);font-weight:700}
+.kpchart .kb.sel{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.kpchart .kb.sel span{color:var(--ink);font-weight:700}
+.kpchart .kb:focus-visible{outline:2px solid var(--acc,#2bf5a0)}
+#kpDays b{color:var(--ink)}
+.kpchart .kb{min-width:26px;width:26px}.kpchart .kb em{width:100%;text-align:center;overflow:visible}.kpchart .kb.day em{text-align:left;padding-left:3px}
+.kpchart{padding-top:18px}.kpchart .kb{position:relative}.kpchart .kb small{position:absolute;top:-16px;left:4px;font:700 11px var(--body);color:var(--ink);white-space:nowrap;text-transform:capitalize}
+.kpchart .kb.day em{text-align:center;padding-left:0;color:var(--mute);font-weight:400}.kpchart .kb.now em{color:var(--acc,#2bf5a0);font-weight:700}
+/* portada: Kp y país en la misma fila; guías con miniatura y agrupadas */
+.duo{display:grid;gap:14px}@media (min-width:760px){.duo{grid-template-columns:1fr 1fr}.duo>.card{margin:0}}
+.duo .card h2{font-size:19px}.duo .card p{font-size:15px}.cta.sm{padding:8px 14px;font-size:14px}
+.duo{margin-bottom:14px}
+.guides li.gph{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.guides li.gph img,.guides li.gph .gph-n{display:block;width:100%;height:110px;object-fit:cover;background:linear-gradient(135deg,#0f3b46,#3a1f5c)}
+.guides li.gph a{padding:12px 14px 0}.guides li.gph span{padding:0 14px 14px}.guides li.gph a:only-of-type:last-child{padding-bottom:14px}
+.prose .guides li.gph{padding:0}
+.prose h3.ggh,.prose h2.ggh{margin:18px 0 10px}.prose .ggh:first-child{margin-top:0}
+@media (max-width:759px){.guides li.gph{flex-direction:row;align-items:stretch}.guides li.gph img,.guides li.gph .gph-n{width:92px;height:auto;min-height:84px;flex:0 0 92px}.guides li.gph a{padding:12px 12px 0}.guides li.gph>div{flex:1}}
+.guides li.gph>div{display:flex;flex-direction:column}.guides li.gph span{padding:4px 14px 14px}@media (max-width:759px){.guides li.gph span{padding:4px 12px 12px;font-size:13px}}

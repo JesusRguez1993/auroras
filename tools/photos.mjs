@@ -13,7 +13,7 @@ export const PHOTOS = {
     cap: { es: 'campamento nenets, Yamal', en: 'Nenets camp, Yamal', fr: 'campement nénètse, Yamal', it: 'accampamento nenets, Yamal', de: 'Nenzen-Lager, Jamal', zh: '亚马尔 · 涅涅茨营地' } },
 };
 export const ABOUT_PH = {
-  hero: { img: 'yamal-4-brazos', pos: 'center 72%',
+  hero: { img: 'yamal-4-brazos', pos: 'center 38%',
     alt: { es: 'Jesús con los brazos abiertos bajo la aurora en un campamento de Siberia', en: 'Jesús with open arms under the aurora at a camp in Siberia', fr: 'Jesús les bras ouverts sous l\'aurore dans un campement en Sibérie', it: 'Jesús a braccia aperte sotto l\'aurora in un accampamento in Siberia', de: 'Jesús mit ausgebreiteten Armen unter Polarlichtern in einem Lager in Sibirien', zh: 'Jesús 在西伯利亚营地的极光下张开双臂' } },
   tag: { es: 'Tour leader y líder de expedición por todo el mundo, también en Laponia, Noruega y Siberia.', en: 'Tour leader and expedition leader around the world, including Lapland, Norway and Siberia.', fr: 'Accompagnateur et chef d\'expédition dans le monde entier, notamment en Laponie, en Norvège et en Sibérie.', it: 'Tour leader e capo spedizione in tutto il mondo, anche in Lapponia, Norvegia e Siberia.', de: 'Reiseleiter und Expeditionsleiter weltweit, auch in Lappland, Norwegen und Sibirien.', zh: '在世界各地担任领队和探险队长，包括拉普兰、挪威和西伯利亚。' },
   gallery: [['yamal-1-chum-arco', 'siberia'], ['abisko-1-dos-personas', 'abisko'], ['rovaniemi-3-grupo', 'rovaniemi']],
@@ -69,3 +69,22 @@ export const PRIV_PHOTO = {
   de: 'Wenn du uns ein Foto schickst, speichern wir das verkleinerte Bild (ohne GPS und andere versteckte Daten), den eingegebenen Namen und das Datum sowie einen verschlüsselten Code aus deiner IP nur zur Spam-Begrenzung (5 pro Tag). Es wird nur nach unserer Freigabe veröffentlicht und auf Wunsch entfernt.',
   zh: '如果你给我们发送照片，我们会保存缩小后的图片（不含 GPS 等隐藏数据）、你填写的名字和日期，以及由你的 IP 生成的加密代码（仅用于限制垃圾信息，每天 5 张）。只有经我们审核后才会发布，你随时可以要求删除。',
 };
+
+// Foto de cada guía (cabecera de la guía y miniatura en las listas de guías): [imagen, encuadre]
+export const GUIDE_PH = {
+  epoca: ['yamal-3-verde-rosa', 'center 55%'],
+  kp: ['yamal-2-arco-horizontal', 'center 55%'],
+  foto: ['abisko-2-bosque', 'center 55%'],
+  ropa: ['rovaniemi-2-brazos', 'center 60%'],
+  excursion: ['rovaniemi-3-grupo', 'center 60%'],
+  ninos: ['yamal-5-reno', 'center 60%'],
+  'tromso-rovaniemi': ['rovaniemi-1-lago', 'center 60%'],
+  'tromso-abisko': ['abisko-1-dos-personas', 'center 70%'],
+  'islandia-laponia': ['kiruna-1-aurora-camp', 'center 45%'],
+};
+// Grupos de guías (índice de guías y portada)
+export const GUIDE_GROUPS = [
+  { ids: ['epoca', 'kp', 'foto', 'austral'], h: { es: 'Entender las auroras', en: 'Understanding the aurora', fr: 'Comprendre les aurores', it: 'Capire l\'aurora', de: 'Polarlichter verstehen', zh: '了解极光' } },
+  { ids: ['ropa', 'excursion', 'ninos'], h: { es: 'Preparar el viaje', en: 'Planning your trip', fr: 'Préparer le voyage', it: 'Preparare il viaggio', de: 'Die Reise planen', zh: '准备旅行' } },
+  { ids: ['tromso-rovaniemi', 'tromso-abisko', 'islandia-laponia'], h: { es: 'Elegir destino', en: 'Choosing where to go', fr: 'Choisir sa destination', it: 'Scegliere la meta', de: 'Das Ziel wählen', zh: '选择目的地' } },
+];

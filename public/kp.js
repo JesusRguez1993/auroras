@@ -15,9 +15,13 @@
       const cells = [[f1(s.hp30), L.hp30], [next.length ? f1(Math.max(...next)) : '–', L.max24], [f1(s.bz), L.bz + (s.bz == null ? '' : ' · ' + (s.bz < 0 ? L.bzNeg : L.bzPos))], [s.speed == null ? '–' : Math.round(s.speed), L.speed], [f1(s.dens), L.dens]];
       $('kpGrid').innerHTML = cells.map(([v, t]) => `<div><b>${v}</b><small>${t}</small></div>`).join('');
       const max = 9, fmt = new Intl.DateTimeFormat(loc, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
-      $('kpChart').innerHTML = kp.map(x => { const fut = x.t > now; return `<div class="kb${fut ? ' fut' : ''}" title="${fmt.format(x.t)} · Kp ${f1(x.kp)} (${fut ? L.fut : L.past})"><i style="height:${Math.max(4, x.kp / max * 100)}%;background:${col(x.kp)}"></i><span>${f1(x.kp)}</span></div>`; }).join('');
-      const days = [...new Set(kp.map(x => new Date(x.t).toLocaleDateString(loc, { weekday: 'short', day: 'numeric' })))];
-      $('kpDays').textContent = days.join(' · ');
+      const hm = t => new Date(t).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }), wdd = t => new Date(t).toLocaleDateString(loc, { weekday: 'short', day: 'numeric' });
+      const curI = kp.findIndex(x => x.t <= now && now < x.t + 3 * 36e5);
+      $('kpChart').innerHTML = kp.map((x, i) => { const fut = x.t > now, h = new Date(x.t).getHours(), day = h < 3; return `<button type="button" class="kb${fut ? ' fut' : ''}${i === curI ? ' now' : ''}${day ? ' day' : ''}" data-i="${i}" aria-label="${wdd(x.t)} ${hm(x.t)}–${hm(x.t + 3 * 36e5)} · Kp ${f1(x.kp)}"><span>${f1(x.kp)}</span><i style="height:${Math.max(4, x.kp / max * 100)}%;background:${col(x.kp)}"></i>${day ? `<small>${wdd(x.t)}</small>` : ''}<em>${String(h).padStart(2, '0')}h</em></button>`; }).join('');
+      const sel = i => { const x = kp[i]; if (!x) return; $('kpChart').querySelectorAll('.kb').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); $('kpDays').innerHTML = `<b>${wdd(x.t)}, ${hm(x.t)}–${hm(x.t + 3 * 36e5)}</b> · Kp ${f1(x.kp)} · ${i === curI ? L.nowL : x.t > now ? L.fut : L.past}`; };
+      $('kpChart').onclick = e => { const b = e.target.closest('.kb'); if (b) sel(+b.dataset.i); };
+      sel(curI >= 0 ? curI : 0);
+      if (!load.done) { load.done = 1; const c = $('kpChart').querySelector('.now'); if (c) $('kpChart').scrollLeft = c.offsetLeft - $('kpChart').clientWidth / 2; }
       $('kpUpd').textContent = L.updated + ': ' + new Date().toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
     } catch (e) { $('kpUpd').textContent = L.err; }
   }

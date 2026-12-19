@@ -29,8 +29,12 @@
       const list = (s.kp || []).filter(x => x.t > now - 12 * 36e5 && x.t < now + 48 * 36e5), next = list.filter(x => x.t >= now - 3 * 36e5 && x.t < now + 24 * 36e5).map(x => x.kp);
       $('hxMax').textContent = next.length ? f1(Math.max(...next)) : '–';
       const fmt = new Intl.DateTimeFormat(loc, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
-      $('hxKpc').innerHTML = list.map(x => { const fut = x.t > now; return `<div class="kb${fut ? ' fut' : ''}" title="${fmt.format(x.t)} · Kp ${f1(x.kp)}"><i style="height:${Math.max(4, x.kp / 9 * 100)}%;background:${col(x.kp)}"></i><span>${f1(x.kp)}</span></div>`; }).join('');
-      $('hxKpd').textContent = [...new Set(list.map(x => new Date(x.t).toLocaleDateString(loc, { weekday: 'short', day: 'numeric' })))].join(' · ');
+      const hk = t => new Date(t).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }), wdd = t => new Date(t).toLocaleDateString(loc, { weekday: 'short', day: 'numeric' });
+      const curI = list.findIndex(x => x.t <= now && now < x.t + 3 * 36e5);
+      $('hxKpc').innerHTML = list.map((x, i) => { const fut = x.t > now, h = new Date(x.t).getHours(), day = h < 3; return `<button type="button" class="kb${fut ? ' fut' : ''}${i === curI ? ' now' : ''}${day ? ' day' : ''}" data-i="${i}" aria-label="${wdd(x.t)} ${hk(x.t)}–${hk(x.t + 3 * 36e5)} · Kp ${f1(x.kp)}"><span>${f1(x.kp)}</span><i style="height:${Math.max(4, x.kp / 9 * 100)}%;background:${col(x.kp)}"></i>${day ? `<small>${wdd(x.t)}</small>` : ''}<em>${String(h).padStart(2, '0')}h</em></button>`; }).join('');
+      const sel = i => { const x = list[i]; if (!x) return; $('hxKpc').querySelectorAll('.kb').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); $('hxKpd').innerHTML = `<b>${wdd(x.t)}, ${hk(x.t)}–${hk(x.t + 3 * 36e5)}</b> · Kp ${f1(x.kp)} · ${i === curI ? T.kpNow : x.t > now ? T.kpLeg[1] : T.kpLeg[0]}`; };
+      $('hxKpc').onclick = e => { const b = e.target.closest('.kb'); if (b) sel(+b.dataset.i); };
+      sel(curI >= 0 ? curI : 0);
     } catch (e) {}
   }
 
@@ -56,7 +60,7 @@
   if (map && mapEl) {
     mapEl.parentElement.insertBefore(tabs, mapEl);
     const mh = document.createElement('h2'); mh.textContent = T.mapH; tabs.before(mh);
-    const h2 = document.createElement('h2'); h2.className = 'hx-you'; h2.textContent = T.yourH;
+    const h2 = document.createElement('h2'); h2.className = 'hx-you'; h2.innerHTML = `${esc(T.yourH)} <b id="hxPlace"></b>`;
     document.querySelector('.card.search').before(h2);
   } else tabs.hidden = true;
   tabs.addEventListener('click', e => {

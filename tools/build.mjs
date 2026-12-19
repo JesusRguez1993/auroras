@@ -12,7 +12,10 @@ import { ABOUT } from './about.mjs';
 import { KP } from './kp.mjs';
 import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
-import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO } from './photos.mjs';
+import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO, GUIDE_PH, GUIDE_GROUPS } from './photos.mjs';
+// lista de guías agrupada y con miniatura (portada e índice de guías)
+const guideLi = (l, g, desc) => { const G = GUIDE_INDEX[l], ph = GUIDE_PH[g.id]; return `<li class="gph">${ph ? `<img src="/img/fotos/${ph[0]}-600.jpg" alt="" loading="lazy" style="object-position:${ph[1]}">` : '<i class="gph-n"></i>'}<div><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a>${desc ? `<span>${esc(desc(g))}</span>` : ''}</div></li>`; };
+const guideGroups = (l, desc, H = 'h3') => GUIDE_GROUPS.map(gr => { const gs = gr.ids.map(id => GUIDES.find(g => g.id === id)).filter(Boolean); return gs.length ? `<${H} class="ggh">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; }).join('') + (() => { const rest = GUIDES.filter(g => !GUIDE_GROUPS.some(gr => gr.ids.includes(g.id))); return rest.length ? `<ul class="guides gl">${rest.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; })();
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
 
@@ -326,7 +329,6 @@ function homeNew(l) {
   const after = `<div class="card"><h2>${esc(T.kpH)}</h2><div class="kpchart" id="hxKpc"></div><div class="kpleg"><span id="hxKpd"></span><span>▮ ${esc(T.kpLeg[0])} · ▯ ${esc(T.kpLeg[1])}</span></div></div>
 <div class="card" id="hxSeenC"><h2>${esc(T.seenH)}</h2><ul class="hx-seen" id="hxSeen"><li class="mute">…</li></ul>
 <button type="button" class="wide hx-seenb" id="hxSeenB">${esc(T.seenBtn)}</button></div>
-<div class="card"><h2>${esc(T.planH)}</h2><ol class="hx-plan">${T.plan.map(([h, p]) => `<li><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join('')}</ol></div>
 <dialog id="seenDlg" class="dlg"><form method="dialog" id="seenF">
 <h2>${esc(T.dlgH)}</h2><p class="mute">${esc(T.dlgP)}</p>
 <fieldset class="hx-lv"><legend>${esc(T.intensity)}</legend>${T.lv.map(([h, p, c], i) => `<label><input type="radio" name="lvl" value="${i}"${i === 1 ? ' checked' : ''}><i style="background:${c}"></i><span><b>${esc(h)}</b><small>${esc(p)}</small></span></label>`).join('')}</fieldset>
@@ -358,10 +360,10 @@ for (const l of LANGS) {
   // inicio
   const faq = `<div class="card prose" id="faq"><h2>${t.faqH}</h2>${H.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
   const G = GUIDE_INDEX[l];
-  const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${GUIDES.map(g => `<li><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a><span>${esc(g[l].desc.split('.')[0])}.</span></li>`).join('')}</ul></div>` : '';
+  const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2>${guideGroups(l, g => g[l].desc.split('.')[0] + '.')}</div>` : '';
   write(url.home(l), page({
     l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l, ...(HOME_NEW[l] ? homeNew(l) : {}),
-    body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div><div class="card prose"><h2>${esc(KP[l].h1)}</h2><p>${esc(KP[l].desc)}</p><p><a class="cta" href="${KP[l].path}">${esc(KP[l].nav)}</a></p></div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li></ul></div>` : ''}${guidesCard}${faq}`,
+    body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div><div class="duo"><div class="card prose kpmini"><h2>${esc(KP[l].h1)}</h2><p>${esc(KP[l].desc)}</p><p><a class="cta sm" href="${KP[l].path}">${esc(KP[l].nav)}</a></p></div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li></ul></div>` : ''}</div>${guidesCard}${faq}`,
     jsonld: [
       { '@type': 'WebSite', name: t.brand, alternateName: ['Now Aurora', 'nowaurora.com'], url: SITE + url.home(l), inLanguage: l, publisher: { '@id': SITE + '/#org' } },
       { '@type': 'Organization', '@id': SITE + '/#org', name: t.brand, alternateName: 'Now Aurora', url: SITE + '/', logo: SITE + '/icon-512.png', email: CONF.contact, founder: { '@type': 'Person', name: CONF.owner } },
@@ -402,7 +404,7 @@ ${guidesMini(l, d)}
     write(G.path, page({
       l, path: G.path, alts: gAlts, title: G.title, desc: G.desc, h1: G.h1, lead: G.lead, app: false, og: 'guides-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [G.nav]],
-      body: `<div class="card prose"><ul class="guides">${GUIDES.map(g => `<li><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a><span>${esc(g[l].desc)}</span></li>`).join('')}</ul></div>`,
+      body: `<div class="card prose">${guideGroups(l, g => g[l].desc, 'h2')}</div>`,
       jsonld: [{ '@type': 'CollectionPage', name: G.title, url: SITE + G.path, inLanguage: l }],
     }));
     pages.push([G.path, gAlts]);
@@ -416,7 +418,7 @@ ${guidesMini(l, d)}
 <div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
 <div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
       write(gp, page({
-        l, path: gp, alts: ga, title: x.title, desc: x.desc, h1: x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'guide-' + g.id + '-' + l, body,
+        l, path: gp, alts: ga, title: x.title, desc: x.desc, h1: x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'guide-' + g.id + '-' + l, body, hero: GUIDE_PH[g.id] ? { img: GUIDE_PH[g.id][0], pos: GUIDE_PH[g.id][1], alt: { [l]: x.short }, cap: null } : null,
         side: `<nav class="toc card"><b>${esc(TOC_H[l])}</b>${x.sec.map((sc, i) => `<a href="#${hid(sc.h, i)}">${esc(sc.h)}</a>`).join('')}<a href="#faqg">${t.faqH}</a><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></nav><div class="ad-side" hidden></div>`,
         crumbs: [[UI2[l].home, url.home(l)], [G.nav, G.path], [x.short]],
         jsonld: [
