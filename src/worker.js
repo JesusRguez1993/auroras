@@ -12,6 +12,7 @@
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
 import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, revgeo, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
+import { tonightRewriter } from './tonight.js';
 import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError } from './admin.js';
 export { Votes } from './votes.js';
 export { Alerts } from './alerts.js';
@@ -34,7 +35,12 @@ async function devAsset(req, env, url) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (!url.pathname.startsWith('/api/')) return env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req);
+    if (!url.pathname.startsWith('/api/')) {
+      const r = await (env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req));
+      // Páginas de destino: la primera frase lleva las cifras de esta noche
+      if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('text/html')) return r;
+      return new HTMLRewriter().on('p.tonight[data-d]', tonightRewriter(ctx)).transform(r);
+    }
     // Web de prueba: el panel privado lee y escribe los datos reales de nowaurora.com (la clave la comprueba la web real).
     // (salvo las fotos, que se prueban con los datos propios de la web de prueba)
     if (env.DEV && url.pathname.startsWith('/api/admin/') && !url.pathname.startsWith('/api/admin/photo')) {

@@ -32,6 +32,16 @@ const url = { home: l => LANG_META[l].home, dest: (l, d) => LANG_META[l].dest(d)
 const cPath = (l, c) => LANG_META[l].dest({ slug: c.slug[l], en: c.slug[l] });
 const cOf = d => CTRY.find(c => c.dests.includes(d.slug));
 // textos de un destino / spot en cualquier idioma
+// Primera frase de cada destino: responde «¿auroras esta noche?». El Worker la cambia en cada visita por las cifras
+// del momento (src/tonight.js); esto es lo que se ve si no hay datos.
+const TONIGHT_FB = {
+  es: n => `¿Habrá auroras esta noche en ${n}? Aquí tienes la probabilidad de verlas ahora y hora a hora, con nubes, actividad solar, oscuridad y Luna.`,
+  en: n => `Will you see the northern lights in ${n} tonight? Here is your chance right now and hour by hour, from clouds, solar activity, darkness and the Moon.`,
+  fr: n => `Des aurores ce soir à ${n} ? Voici la probabilité de les voir maintenant et heure par heure, selon les nuages, l'activité solaire, l'obscurité et la Lune.`,
+  it: n => `Aurora stanotte a ${n}? Ecco la probabilità di vederla adesso e ora per ora, con nuvole, attività solare, buio e Luna.`,
+  de: n => `Polarlichter heute Nacht in ${n}? Hier ist deine Chance jetzt und Stunde für Stunde, aus Wolken, Sonnenaktivität, Dunkelheit und Mond.`,
+  zh: n => `今晚在${n}能看到极光吗？这里是现在和逐小时的概率，综合云量、太阳活动、天色和月亮。`,
+};
 const dName = (l, d) => d.t ? d.t[l][0] : (DEST_X[l] && DEST_X[l][d.slug][0]) || d.name[l] || d.name.en;
 const dCountry = (l, d) => d.t ? d.t[l][1] : (DEST_X[l] ? DEST_X[l][d.slug][1] : d.country[l]);
 const dText = (l, d) => d.t ? d.t[l][2] : (DEST_X[l] ? DEST_X[l][d.slug][2] : d.text[l]);
@@ -229,7 +239,7 @@ function sugDialog(l) {
 </form><script type="application/json" id="sugData">${JSON.stringify({ d: data, ok: S.ok, err: S.err, limit: S.limit }).replace(/</g, '\\u003c')}</script></dialog>`;
 }
 
-function page({ l, path: p, alts, title, desc, h1, lead, body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '', hero = null, side = '' }) {
+function page({ l, path: p, alts, title, desc, h1, lead, leadHtml = '', body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '', hero = null, side = '' }) {
   const t = UI[l], u = UI2[l];
   // la marca en el título: delante en la portada, detrás en el resto (para que salga al buscar "NowAurora" / "now aurora")
   title = p === url.home(l) ? `${t.brand} – ${title}` : title.includes(t.brand) ? title : `${title} | ${t.brand}`;
@@ -284,7 +294,7 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 ${hero ? `<div class="phero"><img src="/img/fotos/${hero.img}-1200.jpg" srcset="/img/fotos/${hero.img}-600.jpg 600w, /img/fotos/${hero.img}-1200.jpg 1200w" sizes="(min-width:1120px) 1088px, 100vw" alt="${esc(hero.alt[l])}" style="object-position:${hero.pos}" fetchpriority="high">${hero.cap ? `<span class="phero-cr">📷 ${esc(PH_TAG[l])} · ${esc(hero.cap[l])}</span>` : ''}` : ''}
 ${crumbs ? `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map(([n, h]) => h ? `<a href="${h}">${esc(n)}</a>` : esc(n)).join(' › ')}</nav>` : ''}
 ${top || `<h1>${esc(h1)}</h1>
-${lead ? `<p class="lead">${esc(lead)}</p>` : ''}`}
+${leadHtml || (lead ? `<p class="lead">${esc(lead)}</p>` : '')}`}
 ${hero ? '</div>' : ''}
 ${app ? appMarkup(l) : ''}
 ${after}
@@ -386,7 +396,7 @@ ${guidesMini(l, d)}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
     const alts = allAlts(x => url.dest(x, d));
     write(url.dest(l, d), page({
-      l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', body, og: d.slug + '-' + l, hero: PHOTOS[d.slug] || null,
+      l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', leadHtml: `<p class="lead tonight" data-d="${d.slug}" data-n="${esc(n)}" data-l="${l}">${esc(TONIGHT_FB[l](n))}</p>`, body, og: d.slug + '-' + l, hero: PHOTOS[d.slug] || null,
       crumbs: [[UI2[l].home, url.home(l)], ...(cOf(d) ? [[cOf(d).t[l][0], cPath(l, cOf(d))]] : []), [n]],
       data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug },
       jsonld: [
