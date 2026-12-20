@@ -4,7 +4,7 @@
 :root{
   --bg:#050b16;--panel:rgba(12,28,46,.78);--panel2:#081626;--line:#1b3550;--ink:#eaf4ff;--mute:#93adc6;
   --acc:#2bf5a0;--acc-ink:#03241a;--link:#8fd3ff;--pink:#ff5c8a;--track:#14304a;--shadow:0 10px 30px rgba(0,0,0,.35);
-  --head:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;--mono:'Space Grotesk',ui-monospace,monospace;--read:'Source Serif 4',Georgia,serif;
+  --head:'Fraunces',Georgia,serif;--body:'Inter',system-ui,sans-serif;--mono:'Space Grotesk',ui-monospace,monospace;--read:'Source Serif 4',Georgia,serif;
   --r:20px;--r2:12px;--hero:linear-gradient(160deg,rgba(43,245,160,.10),rgba(143,107,255,.10) 60%,rgba(12,28,46,.85));
   color-scheme:dark
 }
