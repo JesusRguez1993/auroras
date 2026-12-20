@@ -44,12 +44,15 @@
       const g = p => fetch('/api/summary?p=' + p).then(r => r.json());
       const j = await g(0);
       if (j.parts > 1) (await Promise.all(Array.from({ length: j.parts - 1 }, (_, i) => g(i + 1).catch(() => ({ d: {} }))))).forEach(x => Object.assign(j.d, x.d));
-      const rows = D.dests.map(d => ({ ...d, r: j.d[d.s] })).filter(d => d.r).map(d => ({ ...d, v: Math.max(d.r.now, d.r.best || 0) })).sort((a, b) => b.v - a.v).slice(0, 8);
+      let F = []; try { F = JSON.parse(localStorage.getItem('aur-fav') || '[]'); } catch (e) {}
+      const all = D.dests.map(d => ({ ...d, r: j.d[d.s] })).filter(d => d.r).map(d => ({ ...d, v: Math.max(d.r.now, d.r.best || 0), f: F.includes(d.s) })).sort((a, b) => b.v - a.v);
+      // tus destinos guardados primero, luego los mejores de esta noche
+      const rows = [...all.filter(d => d.f), ...all.filter(d => !d.f)].slice(0, Math.max(8, F.length));
       if (!rows.length) return;
       $('hxCards').innerHTML = rows.map(d => {
         const c = d.v >= 40 ? '#2bf5a0' : d.v >= 20 ? '#c8ff3c' : d.v >= 8 ? '#ffe628' : '#5d7a96';
         const when = d.r.best != null && d.r.best > d.r.now ? `${T.tonight} ${hm(d.r.bestT)}` : T.nowL;
-        return `<a class="hx-c${d.ph ? ' ph' : ''}" href="${d.u}" style="--cc:${c}${d.ph ? `;--ph:url(${d.ph})` : ''}"><span class="hx-p on">${d.v} %</span><em class="hx-w">${esc(when)}</em><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`;
+        return `<a class="hx-c${d.ph ? ' ph' : ''}" href="${d.u}" style="--cc:${c}${d.ph ? `;--ph:url(${d.ph})` : ''}"><span class="hx-p on">${d.v} %</span>${d.f ? '<i class="hx-fav" aria-hidden="true">★</i>' : ''}<em class="hx-w">${esc(when)}</em><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`;
       }).join('');
     } catch (e) { document.querySelectorAll('#hxCards .hx-p').forEach(x => (x.textContent = T.none)); }
   }

@@ -16,6 +16,7 @@ import { TOURS, gygSearch, viatorSearch } from './affiliates.mjs';
 import { WIDGET } from './widget-page.mjs';
 import { PLANNER } from './planner-page.mjs';
 import { ROUTES } from './routes.mjs';
+import { TIPS, TIP_H, TIP_R } from './tips.mjs';
 const CLIMATE = JSON.parse(fs.readFileSync(new URL('./climate.json', import.meta.url), 'utf8'));
 import { FIGS } from './figures.mjs';
 import { PLAN, moons } from './plan.mjs';
@@ -264,7 +265,7 @@ function sugDialog(l) {
 </form><script type="application/json" id="sugData">${JSON.stringify({ d: data, ok: S.ok, err: S.err, limit: S.limit }).replace(/</g, '\\u003c')}</script></dialog>`;
 }
 
-function page({ l, path: p, alts, title, desc, h1, lead, leadHtml = '', body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '', hero = null, side = '' }) {
+function page({ l, path: p, alts, title, desc, h1, lead, leadHtml = '', body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '', hero = null, side = '', titleD = '' }) {
   const t = UI[l], u = UI2[l];
   // la marca en el título: delante en la portada, detrás en el resto (para que salga al buscar "NowAurora" / "now aurora")
   title = p === url.home(l) ? `${t.brand} – ${title}` : title.includes(t.brand) ? title : `${title} | ${t.brand}`;
@@ -277,7 +278,7 @@ function page({ l, path: p, alts, title, desc, h1, lead, leadHtml = '', body, da
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title>
+<title${titleD}>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="${SITE}${p}">
@@ -335,7 +336,7 @@ ${side ? `<aside class="side">${side}</aside>` : ''}
 <footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
-<script defer src="/ev.js?v=${V}"></script>
+<script defer src="/ev.js?v=${V}"></script><script defer src="/fav.js?v=${V}"></script>
 ${CONF.cfBeacon ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(CONF.cfBeacon)}"}'></script>` : ''}
 ${app ? `<script defer src="/vendor/leaflet.js"></script>
 <script defer src="/vendor/maplibre-gl.js"></script>
@@ -413,7 +414,8 @@ for (const l of LANGS) {
   // destinos
   for (const d of DESTINATIONS) {
     const t = UId(l, d), n = dName(l, d), c = dCountry(l, d), title = t.title(n), DD = destData(l, d);
-    const body = `<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
+    const tip = TIPS[d.slug] && TIPS[d.slug][l] ? (() => { const g = GUIDES.find(x => x.id === TIPS[d.slug].route); return `<aside class="card prose tip"><b>💬 ${esc(TIP_H[l])}</b><p>${esc(TIPS[d.slug][l])}</p>${g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(TIP_R[l])} →</a>` : ''}</aside>`; })() : '';
+    const body = `${tip}<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <div class="tblk">${DD.table}</div></div>
 ${spotsMarkup(l, d)}
@@ -424,7 +426,7 @@ ${guidesMini(l, d)}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
     const alts = allAlts(x => url.dest(x, d));
     write(url.dest(l, d), page({
-      l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', leadHtml: `<p class="lead tonight" data-d="${d.slug}" data-n="${esc(n)}" data-l="${l}">${esc(TONIGHT_FB[l](n))}</p>`, body, og: d.slug + '-' + l, hero: PHOTOS[d.slug] || null,
+      l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', leadHtml: `<p class="lead tonight" data-d="${d.slug}" data-n="${esc(n)}" data-l="${l}">${esc(TONIGHT_FB[l](n))}</p>`, body, titleD: ` data-d="${d.slug}" data-n="${esc(n)}" data-l="${l}"`, og: d.slug + '-' + l, hero: PHOTOS[d.slug] || null,
       crumbs: [[UI2[l].home, url.home(l)], ...(cOf(d) ? [[cOf(d).t[l][0], cPath(l, cOf(d))]] : []), [n]],
       data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug },
       jsonld: [
@@ -439,7 +441,7 @@ ${guidesMini(l, d)}
   // guías
   if (GUIDE_LANGS.includes(l)) {
     const G = GUIDE_INDEX[l], gAlts = Object.fromEntries(GUIDE_LANGS.map(x => [x, GUIDE_INDEX[x].path]));
-    const linkify = txt => esc(txt).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; }).replace(/\{guide:([\w-]+)\}/g, (m, id) => { const g = GUIDES.find(x => x.id === id); return g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : id; });
+    const linkify = txt => esc(txt).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; }).replace(/\{planner\}/g, () => `<a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a>`).replace(/\{guide:([\w-]+)\}/g, (m, id) => { const g = GUIDES.find(x => x.id === id); return g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : id; });
     write(G.path, page({
       l, path: G.path, alts: gAlts, title: G.title, desc: G.desc, h1: G.h1, lead: G.lead, app: false, og: 'guides-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [G.nav]],

@@ -333,7 +333,7 @@ main.narrow .prose p,main.narrow .prose li,main.wside .prose p,main.wside .prose
 }
 .toc{padding:18px;font-size:15px}
 .toc b{display:block;font:600 12px var(--head);text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-bottom:8px}
-.toc a{display:block;color:var(--ink);text-decoration:none;padding:7px 0;border-bottom:1px solid var(--line);line-height:1.35}
+.toc a{display:block;color:var(--ink);text-decoration:none;padding:6px 0;line-height:1.35}
 .toc a:hover{color:var(--acc)}
 .toc a.cta{display:flex;justify-content:center;margin-top:14px;text-align:center;background:var(--acc);color:var(--acc-ink);border-radius:999px;padding:10px;font-weight:600;border:0}
 .ad-side{min-height:250px;margin-top:14px}
@@ -436,3 +436,9 @@ article.prose h2{margin:38px 0 12px}
 .hx-free{margin:10px 0 0;font-size:13px;color:var(--mute);text-align:center}
 /* rutas: firma del autor */
 .prose p.by{font-size:.9rem;color:var(--mute);border-left:3px solid var(--acc);padding-left:.6rem;margin:0 0 1rem}
+/* destinos favoritos */
+button.fav{margin:-4px 0 14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+button.fav[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.hx-c{position:relative}.hx-fav{position:absolute;top:10px;right:12px;font-style:normal;color:#ffe628;font-size:15px}
+/* consejo de Jesús en destinos */
+.tip{border-left:3px solid var(--acc)}.tip b{display:block;margin-bottom:4px}.tip p{margin:0 0 6px}

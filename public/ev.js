@@ -6,13 +6,23 @@
   // primera visita del día en este dispositivo y si vuelve (la fecha se queda solo en el propio navegador)
   try {
     const d = new Date(), today = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), last = localStorage.getItem('aur-v');
+    const fromAlert = /[?&]src=alert\b/.test(location.search);
+    if (fromAlert) ev('from_alert');
     if (last !== today) {
       ev('day1');
-      if (last) { const [y, m, dd] = last.split('-').map(Number), diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(y, m - 1, dd)) / 864e5); ev(diff === 1 ? 'ret1' : 'ret'); }
+      if (last) {
+        const [y, m, dd] = last.split('-').map(Number), diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(y, m - 1, dd)) / 864e5);
+        ev(diff === 1 ? 'ret1' : 'ret');
+        // ¿vuelve tras una noche buena o mala (lo que vio ayer), y vuelve sola o por un aviso?
+        if (diff === 1) { const s = +(localStorage.getItem('aur-seen') || -1); if (s >= 0) ev(s >= 20 ? 'ret1_hi' : 'ret1_lo'); ev(fromAlert ? 'ret1_alert' : 'ret1_self'); }
+      }
+      localStorage.removeItem('aur-seen');
       if (matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://')) ev('app');
       localStorage.setItem('aur-v', today);
     }
   } catch (e) {}
+  // lo mejor que ha visto hoy en un destino (cifra que escribe el Worker en la primera frase)
+  addEventListener('DOMContentLoaded', () => { try { const t = document.querySelector('p.tonight[data-p]'); if (t) localStorage.setItem('aur-seen', Math.max(+t.dataset.p, +(localStorage.getItem('aur-seen') || -1))); } catch (e) {} });
   // clics en enlaces de afiliado y botones marcados con data-ev
   document.addEventListener('click', e => {
     const a = e.target.closest('a,button'); if (!a) return;

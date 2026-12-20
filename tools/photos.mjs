@@ -85,7 +85,7 @@ export const GUIDE_PH = {
 // Grupos de guías (índice de guías y portada)
 export const GUIDE_GROUPS = [
   { ids: ['epoca', 'kp', 'foto', 'austral'], h: { es: 'Entender las auroras', en: 'Understanding the aurora', fr: 'Comprendre les aurores', it: 'Capire l\'aurora', de: 'Polarlichter verstehen', zh: '了解极光' } },
-  { ids: ['ropa', 'excursion', 'ninos'], h: { es: 'Preparar el viaje', en: 'Planning your trip', fr: 'Préparer le voyage', it: 'Preparare il viaggio', de: 'Die Reise planen', zh: '准备旅行' } },
+  { ids: ['noches', 'ropa', 'excursion', 'ninos'], h: { es: 'Preparar el viaje', en: 'Planning your trip', fr: 'Préparer le voyage', it: 'Preparare il viaggio', de: 'Die Reise planen', zh: '准备旅行' } },
   { ids: ['tromso-rovaniemi', 'tromso-abisko', 'islandia-laponia'], h: { es: 'Elegir destino', en: 'Choosing where to go', fr: 'Choisir sa destination', it: 'Scegliere la meta', de: 'Das Ziel wählen', zh: '选择目的地' } },
   { ids: ['ruta-rovaniemi', 'ruta-abisko', 'ruta-islandia'], h: { es: 'Rutas día a día', en: 'Day-by-day itineraries', fr: 'Itinéraires jour par jour', it: 'Itinerari giorno per giorno', de: 'Reiserouten Tag für Tag', zh: '每日行程' } },
 ];

@@ -184,7 +184,7 @@ export function logApiError(env, ctx, path, msg) {
 }
 
 // ---------- contador de uso: POST /api/ev con «nombre,nombre» (solo nombres de esta lista) ----------
-export const EVENTS = new Set(['day1', 'ret1', 'ret', 'app', 'plan', 'plan_pick', 'plan_cal', 'plan_share', 'gyg', 'viator', 'booking', 'ins', 'wg_copy', 'wg_view', 'share', 'alert_on', 'photo_send', 'sighting', 'vote', 'planner_btn']);
+export const EVENTS = new Set(['day1', 'ret1', 'ret', 'app', 'plan', 'plan_pick', 'plan_cal', 'plan_share', 'gyg', 'viator', 'booking', 'ins', 'wg_copy', 'wg_view', 'share', 'alert_on', 'photo_send', 'sighting', 'vote', 'planner_btn', 'ret1_hi', 'ret1_lo', 'ret1_alert', 'ret1_self', 'from_alert', 'fav']);
 export async function evRoute(req, env) {
   if (req.method !== 'POST') return json({ error: 'método no permitido' }, 405);
   const txt = (await req.text()).slice(0, 200), names = [...new Set(txt.split(',').map(x => x.trim()))].filter(x => EVENTS.has(x)).slice(0, 6);

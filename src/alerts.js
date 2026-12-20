@@ -131,7 +131,7 @@ export class Alerts extends DurableObject {
     const t = T[s.lang] || T.en, nowGood = h.now >= s.thr || !(h.best > h.now);
     const hh = h.bestT ? new Date(h.bestT).toLocaleTimeString(LOCALE[s.lang] || 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: s.tz }) : '';
     const p = nowGood ? h.now : h.best;
-    const payload = { title: `🌌 ${p} % · ${s.name}`, body: nowGood ? t.now(h.now, s.name) : t.soon(h.best, s.name, hh), url: s.url, tag: 'aurora-' + s.lat.toFixed(1) + ',' + s.lon.toFixed(1) };
+    const payload = { title: `🌌 ${p} % · ${s.name}`, body: nowGood ? t.now(h.now, s.name) : t.soon(h.best, s.name, hh), url: s.url + (s.url.includes('?') ? '&' : '?') + 'src=alert', tag: 'aurora-' + s.lat.toFixed(1) + ',' + s.lon.toFixed(1) };
     let st = 0;
     try { st = await sendPush({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, await this.keys(), SUBJECT); } catch (e) { st = 0; }
     if (st === 404 || st === 410) this.sql.exec('DELETE FROM subs WHERE endpoint = ?', s.endpoint);

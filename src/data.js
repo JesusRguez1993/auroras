@@ -234,9 +234,15 @@ export function outlook(S, lat, lon, P, hours = 18, tonight = false) {
   if (tonight) { const off = lon / 15 * 36e5, day = Math.floor((now + off) / 864e5) * 864e5; let end = day + 10 * 36e5 - off; while (end < now + 3 * 36e5) end += 864e5; hours = Math.min(hours, Math.floor((end - h0) / 36e5)); }
   const at = t => AM.prob(S, lat, lon, t, AM.cloudsAt(P.models, Math.round(t / 1000)), tried, null);
   const cur = at(now);
-  let best = null;
-  for (let h = 1; h <= hours; h++) { const r = at(h0 + h * 36e5); if (!best || r.p > best.p) best = r; }
-  return { now: Math.round(cur.p * 100), cl: cur.cl == null ? null : Math.round(cur.cl), best: best ? Math.round(best.p * 100) : null, bestT: best ? best.t : null };
+  let best = null, sky = 0, dkMax = 0; const hs = [];
+  for (let h = 1; h <= hours; h++) { const r = at(h0 + h * 36e5); hs.push(r); if (!best || r.p > best.p) best = r; sky = Math.max(sky, r.a * r.dk * r.moon); dkMax = Math.max(dkMax, r.dk); }
+  // ventana: horas seguidas alrededor del mejor momento con al menos el 60 % de su probabilidad
+  let w0 = null, w1 = null;
+  if (best && best.p >= .1) { const bi = hs.indexOf(best), th = best.p * .6; let a = bi, b = bi; while (a > 0 && hs[a - 1].p >= th) a--; while (b < hs.length - 1 && hs[b + 1].p >= th) b++; w0 = hs[a].t; w1 = hs[b].t + 36e5; }
+  // por qué es baja: nubes (sin nubes sería buena), no oscurece, o poca actividad
+  const why = !best || best.p >= .1 ? null : dkMax < .2 ? 'light' : sky >= .2 ? 'cloud' : 'act';
+  return { now: Math.round(cur.p * 100), cl: cur.cl == null ? null : Math.round(cur.cl), best: best ? Math.round(best.p * 100) : null, bestT: best ? best.t : null,
+    bcl: best && best.cl != null ? Math.round(best.cl) : null, w0, w1, why };
 }
 // En partes de 12 destinos: cada parte es una petición distinta y así no pasa de 50 subpeticiones (plan gratis).
 export const SUMMARY_PART = 12;
