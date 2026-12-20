@@ -47,9 +47,10 @@ if (process.env.GSC_KEY) try {
   if (!tk.access_token) throw new Error('token: ' + (tk.error || 'sin token'));
   const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
   let site = null;
-  const q = async (body, s = site) => { const r = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(s)}/searchAnalytics/query`, { method: 'POST', headers: { authorization: 'Bearer ' + tk.access_token, 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).rows || []; };
-  for (const s of ['sc-domain:nowaurora.com', 'https://nowaurora.com/']) { try { await q({ startDate: day(3), endDate: day(1), rowLimit: 1 }, s); site = s; break; } catch (e) {} }
-  if (!site) throw new Error('sin acceso a la propiedad (¿falta añadir la cuenta de servicio en Search Console?)');
+  const q = async (body, s = site) => { const r = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(s)}/searchAnalytics/query`, { method: 'POST', headers: { authorization: 'Bearer ' + tk.access_token, 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + ((await r.text()).match(/"message": *"([^"]{0,200})/) || [])[1]); return (await r.json()).rows || []; };
+  const errs = [];
+  for (const s of ['sc-domain:nowaurora.com', 'https://nowaurora.com/']) { try { await q({ startDate: day(3), endDate: day(1), rowLimit: 1 }, s); site = s; break; } catch (e) { errs.push(s + ': ' + e.message); } }
+  if (!site) throw new Error('sin acceso a la propiedad: ' + errs.join(' | '));
   const r = x => x.map(o => ({ k: o.keys, c: o.clicks, i: o.impressions, ctr: Math.round(o.ctr * 1000) / 10, pos: Math.round(o.position * 10) / 10 }));
   out.gsc = { site,
     dias: r(await q({ startDate: day(30), endDate: day(1), dimensions: ['date'], rowLimit: 40 })),
