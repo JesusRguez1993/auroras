@@ -359,9 +359,10 @@ function homeNew(l) {
 <div class="hx-bar" role="img" aria-labelledby="hxKpL"><i id="hxNd"></i></div>
 <p class="hx-lvl"><span id="hxBz">–</span> <span id="hxBzT"></span> · <span id="hxV">–</span> km/s · ${esc(T.max24)} <span id="hxMax">–</span> · <span id="hxLvl"></span></p>
 <div class="hx-act"><button type="button" id="hxGeo">${ICON.pin}${esc(T.geo)}</button><button type="button" class="alt" id="hxAlert">${ICON.bell}${esc(T.alert)}</button></div>
+<p class="hx-free">${esc(T.free)}</p>
 </section>
 <section class="hx-look"><div class="hx-hd"><h2>${esc(T.lookH)}</h2><a href="#destinos">${esc(T.all)}</a></div>
-<div class="hx-cards" id="hxCards">${dests.slice(0, 6).map(d => `<a class="hx-c" href="${d.u}"><span class="hx-p">${esc(T.loading)}</span><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`).join('')}</div></section>
+<div class="hx-cards" id="hxCards">${dests.slice(0, 6).map(d => `<a class="hx-c" href="${d.u}"><span class="hx-p" data-s="${d.s}">${esc(T.loading)}</span><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`).join('')}</div></section>
 <div class="hx-tabs" id="hxTabs" role="group" aria-label="${esc(T.mapH)}">${T.tabs.map((x, i) => `<button type="button" data-i="${i}"${i ? '' : ' class="on"'}>${esc(x[0])}</button>`).join('')}</div>`;
   const after = `<div class="card"><h2>${esc(T.kpH)}</h2><div class="kpchart" id="hxKpc"></div><div class="kpleg"><span id="hxKpd"></span><span>▮ ${esc(T.kpLeg[0])} · ▯ ${esc(T.kpLeg[1])}</span></div></div>
 <div class="card" id="hxSeenC"><h2>${esc(T.seenH)}</h2><ul class="hx-seen" id="hxSeen"><li class="mute">…</li></ul>

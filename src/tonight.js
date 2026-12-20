@@ -1,7 +1,7 @@
 // Primera frase de las páginas de destino con las cifras de esta noche, escrita en el HTML (la lee Google y
 // se ve antes de que cargue la app). Usa /api/summary (caché 15 min), el mismo dato que la portada.
 import { DESTINATIONS } from '../tools/destinations.mjs';
-import { getData, summary, SUMMARY_PART } from './data.js';
+import { getData, summary, space, SUMMARY_PART } from './data.js';
 
 const LVL = {
   es: ['casi nulas', 'bajas', 'posibles', 'buenas', 'muy buenas'],
@@ -35,6 +35,33 @@ export function tonightRewriter(ctx) {
         const best = o.best ?? o.now, h = o.bestT ? Math.max(1, Math.round((o.bestT - Date.now()) / 36e5)) : 0;
         e.setInnerContent(T[l](n, o.now, best, h, LVL[l][lvl(Math.max(o.now, best))]));
       } catch (err) { /* si falla, se queda la frase genérica */ }
+    },
+  };
+}
+
+// Portada: el % de cada tarjeta de «Dónde mirar esta noche» y el Kp de ahora, escritos en el HTML
+// (los ven los buscadores y la gente antes de que cargue la app; home.js luego reordena con los mejores).
+export function homeCardRewriter(ctx) {
+  return {
+    async element(e) {
+      try {
+        const slug = e.getAttribute('data-s'), i = DESTINATIONS.findIndex(d => d.slug === slug);
+        if (i < 0) return;
+        const part = Math.floor(i / SUMMARY_PART), S = await getData(ctx, '/api/summary?p=' + part, 900, () => summary(ctx, part));
+        const o = S && S.d && S.d[slug];
+        if (!o || o.now == null) return;
+        e.setInnerContent(Math.max(o.now, o.best ?? 0) + ' %');
+      } catch (err) { /* se queda «Calculando…» */ }
+    },
+  };
+}
+export function homeKpRewriter(ctx) {
+  return {
+    async element(e) {
+      try {
+        const S = await getData(ctx, '/api/space', 180, space), k = globalThis.AuroraModel.kpAt(S, Date.now());
+        if (k != null && isFinite(k)) e.setInnerContent((Math.round(k * 10) / 10).toFixed(1));
+      } catch (err) { /* se queda «–» */ }
     },
   };
 }
