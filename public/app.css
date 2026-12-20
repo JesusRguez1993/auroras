@@ -434,3 +434,5 @@ article.prose h2{margin:38px 0 12px}
 @media(max-width:999px){.plf{grid-template-columns:1fr 1fr}.plf>label:first-child,.plf>div{grid-column:1/-1}.pl .prep{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.pl .prep{grid-template-columns:1fr}.plc{height:110px;gap:2px}.plc .w i{font-size:9px;top:-14px}.plt .hm{display:none}}
 .hx-free{margin:10px 0 0;font-size:13px;color:var(--mute);text-align:center}
+/* rutas: firma del autor */
+.prose p.by{font-size:.9rem;color:var(--mute);border-left:3px solid var(--acc);padding-left:.6rem;margin:0 0 1rem}

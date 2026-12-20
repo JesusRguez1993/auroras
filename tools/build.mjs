@@ -439,7 +439,7 @@ ${guidesMini(l, d)}
   // guías
   if (GUIDE_LANGS.includes(l)) {
     const G = GUIDE_INDEX[l], gAlts = Object.fromEntries(GUIDE_LANGS.map(x => [x, GUIDE_INDEX[x].path]));
-    const linkify = txt => esc(txt).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; });
+    const linkify = txt => esc(txt).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; }).replace(/\{guide:([\w-]+)\}/g, (m, id) => { const g = GUIDES.find(x => x.id === id); return g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : id; });
     write(G.path, page({
       l, path: G.path, alts: gAlts, title: G.title, desc: G.desc, h1: G.h1, lead: G.lead, app: false, og: 'guides-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [G.nav]],
@@ -451,7 +451,7 @@ ${guidesMini(l, d)}
       const x = g[l], gp = G.path_(g.slug[l]), ga = Object.fromEntries(GUIDE_LANGS.map(k => [k, GUIDE_INDEX[k].path_(g.slug[k])]));
       const others = GUIDES.filter(o => o !== g);
       const hid = (h, i) => 's' + (i + 1);
-      const body = `<article class="card prose">${x.sec.map((sc, si) => `<h2 id="${hid(sc.h, si)}">${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkify(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkify(li)}</li>`).join('')}</ul>` : ''}${(FIGS[g.id] || []).filter(([i]) => i === si).map(([, fn]) => fn(l)).join('')}`).join('')}
+      const body = `<article class="card prose">${x.by ? `<p class="by">${esc(x.by)}</p>` : ''}${x.sec.map((sc, si) => `<h2 id="${hid(sc.h, si)}">${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkify(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkify(li)}</li>`).join('')}</ul>` : ''}${(FIGS[g.id] || []).filter(([i]) => i === si).map(([, fn]) => fn(l)).join('')}`).join('')}
 <p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
 <div class="card prose" id="faqg"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
 <div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
@@ -461,7 +461,7 @@ ${guidesMini(l, d)}
         side: `<nav class="toc card"><b>${esc(TOC_H[l])}</b>${x.sec.map((sc, i) => `<a href="#${hid(sc.h, i)}">${esc(sc.h)}</a>`).join('')}<a href="#faqg">${t.faqH}</a><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></nav><div class="ad-side" hidden></div>`,
         crumbs: [[UI2[l].home, url.home(l)], [G.nav, G.path], [x.short]],
         jsonld: [
-          { '@type': 'Article', headline: x.title, description: x.desc, inLanguage: l, url: SITE + gp, datePublished: '2026-12-15', dateModified: today, author: { '@type': 'Organization', name: t.brand, url: SITE + url.home(l) }, publisher: { '@type': 'Organization', name: t.brand, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, image: SITE + (fs.existsSync(path.join(OUT, 'og', 'guide-' + g.id + '-' + l + '.jpg')) ? '/og/guide-' + g.id + '-' + l + '.jpg' : '/icon-512.png') },
+          { '@type': 'Article', headline: x.title, description: x.desc, inLanguage: l, url: SITE + gp, datePublished: '2026-12-15', dateModified: today, author: g.route ? { '@type': 'Person', name: 'Jesús' } : { '@type': 'Organization', name: t.brand, url: SITE + url.home(l) }, publisher: { '@type': 'Organization', name: t.brand, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, image: SITE + (fs.existsSync(path.join(OUT, 'og', 'guide-' + g.id + '-' + l + '.jpg')) ? '/og/guide-' + g.id + '-' + l + '.jpg' : '/icon-512.png') },
           { '@type': 'FAQPage', mainEntity: x.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
           { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: G.nav, item: SITE + G.path }, { '@type': 'ListItem', position: 3, name: x.short, item: SITE + gp }] },
         ],
@@ -538,7 +538,7 @@ ${faqHtml(l, K.faq)}
     const D = [...DESTINATIONS].filter(d => CLIMATE[d.slug]).sort((a, b) => dName(l, a).localeCompare(dName(l, b))).map(d => { const en = d.name ? d.name.en : dName('en', d), cmp = 'nowaurora-plan-' + d.slug;
       return { s: d.slug, n: dName(l, d), p: url.dest(l, d), la: d.lat, lo: d.lon, so: d.south ? 1 : 0, c: CLIMATE[d.slug].c, t: CLIMATE[d.slug].t, en,
         g: gygSearch(l, en + ' ' + (d.south ? T.south : T.aurora), cmp), v: viatorSearch(en + ' ' + (d.south ? 'aurora australis' : 'northern lights'), cmp),
-        r: (ROUTES[d.slug] || []).filter(x => x.t[l] || x.t.en).map(x => [x.t[l] || x.t.en, x.url]), cg: GUIDES.filter(g => g.dests && g.dests.includes(d.slug) && g[l]).map(g => [g[l].short, GUIDE_INDEX[l].path_(g.slug[l])]) }; });
+        r: [...GUIDES.filter(g => g.route && g.dests.includes(d.slug) && g[l]).map(g => [g[l].short, GUIDE_INDEX[l].path_(g.slug[l])]), ...(ROUTES[d.slug] || []).filter(x => x.t[l] || x.t.en).map(x => [x.t[l] || x.t.en, x.url])], cg: GUIDES.filter(g => !g.route && g.dests && g.dests.includes(d.slug) && g[l]).map(g => [g[l].short, GUIDE_INDEX[l].path_(g.slug[l])]) }; });
     const data = { l, loc: LANG_META[l].loc.replace('_', '-'), D, U: Object.fromEntries(Object.entries(U).filter(([, v]) => typeof v !== 'function')), G: { ropa: gp('ropa'), foto: gp('foto'), exc: gp('excursion') }, ins: CONF.insurance || null };
     const fn = Object.fromEntries(Object.entries(U).filter(([, v]) => typeof v === 'function').map(([k, v]) => [k, v.toString()]));
     write(PL.path, page({ l, path: PL.path, alts: plAlts, title: PL.title, desc: PL.desc, h1: PL.h1, lead: PL.lead, app: false,
