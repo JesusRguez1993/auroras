@@ -437,8 +437,9 @@ article.prose h2{margin:38px 0 12px}
 /* rutas: firma del autor */
 .prose p.by{font-size:.9rem;color:var(--mute);border-left:3px solid var(--acc);padding-left:.6rem;margin:0 0 1rem}
 /* destinos favoritos */
-button.fav{margin:-4px 0 14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+button.fav{align-self:flex-start;width:auto;max-width:max-content;margin:-4px 0 14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 button.fav[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
 .hx-c{position:relative}.hx-fav{position:absolute;top:10px;right:12px;font-style:normal;color:#ffe628;font-size:15px}
 /* consejo de Jesús en destinos */
 .tip{border-left:3px solid var(--acc)}.tip b{display:block;margin-bottom:4px}.tip p{margin:0 0 6px}
+.phero button.fav{margin:10px 0 0}
