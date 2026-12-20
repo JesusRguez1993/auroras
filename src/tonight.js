@@ -60,6 +60,7 @@ async function destData(ctx, e) {
 }
 export function verdictText(l, n, slug, o) {
   const X = V[l] || V.en, best = Math.max(o.now, o.best ?? 0), lv = vl(best);
+  if (lv > 0 && !o.w0 && o.bestT) o = { ...o, w0: o.bestT, w1: o.bestT + 36e5 }; // datos de caché antiguos sin ventana
   if (lv > 0 && o.w0 && o.w1) return X.yes(n, X.v[lv], hhmm(o.w0, TZ[slug]), hhmm(o.w1, TZ[slug]), best, X.sky[sk(o.bcl)]);
   // solo nubes: no mandamos a dormir, puede abrirse un claro
   if (o.why === 'cloud') return X.no(n, X.cv[0], X.cv[1], o.now);
