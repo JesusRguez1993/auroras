@@ -21,5 +21,8 @@ jobs:
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
           GSC_KEY: ${{ secrets.GSC_KEY }}
+          GSC_CLIENT_ID: ${{ secrets.GSC_CLIENT_ID }}
+          GSC_CLIENT_SECRET: ${{ secrets.GSC_CLIENT_SECRET }}
+          GSC_REFRESH_TOKEN: ${{ secrets.GSC_REFRESH_TOKEN }}
           HOURS: ${{ inputs.hours }}
         run: node tools/stats.mjs "$HOURS"

@@ -38,12 +38,19 @@ try {
   out.admin = r.ok ? await r.json() : { error: 'HTTP ' + r.status };
 } catch (e) { out.admin = { error: String(e) }; }
 // cifrado: AES-256-GCM con clave aleatoria, y la clave cifrada con RSA-OAEP
-// Search Console (si hay GSC_KEY: JSON de una cuenta de servicio con permiso de lectura en la propiedad)
-if (process.env.GSC_KEY) try {
-  const k = JSON.parse(process.env.GSC_KEY), b64 = x => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url'), now = Math.floor(Date.now() / 1000);
-  const un = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({ iss: k.client_email, scope: 'https://www.googleapis.com/auth/webmasters.readonly', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
-  const jwt = un + '.' + crypto.sign('RSA-SHA256', Buffer.from(un), k.private_key).toString('base64url');
-  const tk = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + jwt })).json();
+// Search Console: con la cuenta de Jesús (GSC_CLIENT_ID + GSC_CLIENT_SECRET + GSC_REFRESH_TOKEN, OAuth) o,
+// si no, con una cuenta de servicio (GSC_KEY: JSON con permiso de lectura en la propiedad)
+const GO = process.env.GSC_REFRESH_TOKEN && process.env.GSC_CLIENT_ID && process.env.GSC_CLIENT_SECRET;
+if (GO || process.env.GSC_KEY) try {
+  let tk;
+  if (GO) {
+    tk = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: process.env.GSC_REFRESH_TOKEN, client_id: process.env.GSC_CLIENT_ID, client_secret: process.env.GSC_CLIENT_SECRET }) })).json();
+  } else {
+    const k = JSON.parse(process.env.GSC_KEY), b64 = x => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url'), now = Math.floor(Date.now() / 1000);
+    const un = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({ iss: k.client_email, scope: 'https://www.googleapis.com/auth/webmasters.readonly', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+    const jwt = un + '.' + crypto.sign('RSA-SHA256', Buffer.from(un), k.private_key).toString('base64url');
+    tk = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + jwt })).json();
+  }
   if (!tk.access_token) throw new Error('token: ' + (tk.error || 'sin token'));
   const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
   let site = null;
