@@ -79,5 +79,12 @@
     const a = pAurora(S, lat, lon, t, ahead), dk = dark(sunEl(t, lat, lon)), clear = clearOf(cl), moon = 1 - .25 * moonIllum(t);
     return { t, a, dk, clear, moon, p: a * dk * clear * moon, cl, sd, usedObs };
   }
-  G.AuroraModel = { sunEl, dark, moonIllum, magLat, ovGrid, kpAt, ovEff, pAurora, effCloud, clearOf, consensus, cloudsAt, prob, clamp };
+  // fuentes esperadas a esa hora: un modelo que llegó pero aún no empieza (MEPS arranca a la hora siguiente)
+  // o ya terminó no cuenta como "falta", así no penaliza la hora actual
+  function triedAt(models, ts, tried) {
+    let n = tried;
+    for (const M of models) { const T = M.time || []; if (T.length && (ts < T[0] - 1800 || ts > T[T.length - 1] + 1800)) n--; }
+    return Math.max(1, n);
+  }
+  G.AuroraModel = { sunEl, dark, moonIllum, magLat, ovGrid, kpAt, ovEff, pAurora, effCloud, clearOf, consensus, cloudsAt, triedAt, prob, clamp };
 })(typeof self !== 'undefined' ? self : globalThis);

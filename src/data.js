@@ -233,7 +233,7 @@ export async function spaceModel(ctx) {
 export function outlook(S, lat, lon, P, hours = 18, tonight = false) {
   const tried = P.nordic ? 2 : 1, now = Date.now(), h0 = Math.floor(now / 36e5) * 36e5;
   if (tonight) { const off = lon / 15 * 36e5, day = Math.floor((now + off) / 864e5) * 864e5; let end = day + 10 * 36e5 - off; while (end < now + 3 * 36e5) end += 864e5; hours = Math.min(hours, Math.floor((end - h0) / 36e5)); }
-  const at = t => AM.prob(S, lat, lon, t, AM.cloudsAt(P.models, Math.round(t / 1000)), tried, null);
+  const at = t => { const ts = Math.round(t / 1000); return AM.prob(S, lat, lon, t, AM.cloudsAt(P.models, ts), AM.triedAt(P.models, ts, tried), null); };
   const cur = at(now);
   let best = null, sky = 0, dkMax = 0; const hs = [];
   for (let h = 1; h <= hours; h++) { const r = at(h0 + h * 36e5); hs.push(r); if (!best || r.p > best.p) best = r; sky = Math.max(sky, r.a * r.dk * r.moon); dkMax = Math.max(dkMax, r.dk); }

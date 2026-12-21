@@ -52,7 +52,7 @@ async function loadWx(p){
   const master=ok[0];
   const t0=Math.floor(Date.now()/36e5)*3600-3*3600,time=master.time.filter(x=>x>=t0);
   const models=ok.map(m=>{const ix=new Map(m.time.map((x,i)=>[x,i]));const pick=a=>time.map(x=>{const i=ix.get(x);return a&&i!=null?a[i]:null;});
-    return{n:m.n,t:pick(m.t),l:pick(m.l),m:pick(m.m),h:pick(m.h)};});
+    return{n:m.n,t:pick(m.t),l:pick(m.l),m:pick(m.m),h:pick(m.h),t0:m.time[0],t1:m.time[m.time.length-1]};});
   return{hourly:{time},models,tried:j.nordic?2:1,errs:j.errs,obs:j.obs,upd:master.upd||null,got:Date.now()};
 }
 // ---------- rejilla del mapa de calor ----------
@@ -107,10 +107,12 @@ function modelClouds(i){
   return out;
 }
 // ---------- cálculo ----------
+// fuentes esperadas a esa hora (ver triedAt en model.js)
+const triedAt=i=>M.triedAt(wx.models.map(m=>({time:[m.t0,m.t1]})),wx.hourly.time[i],wx.tried);
 function hourIdx(){const T=wx.hourly.time,now=Date.now()/1000;let i=0;while(i<T.length-1&&T[i+1]<=now)i++;return i;}
 function probAt(i){
-  const t=wx.hourly.time[i]*1000,mc=modelClouds(i);
-  return{...M.prob(space||{},pt.lat,pt.lon,t,mc,wx.tried,wx.obs),mc};
+  const t=wx.hourly.time[i]*1000,mc=modelClouds(i),tr=triedAt(i);
+  return{...M.prob(space||{},pt.lat,pt.lon,t,mc,tr,wx.obs),mc,tr};
 }
 function color(p){
   const st=[[0,[22,50,74]],[.15,[31,111,139]],[.3,[47,191,143]],[.45,[156,255,106]],[.6,[255,228,92]],[.8,[255,92,138]]];
@@ -151,8 +153,8 @@ function render(){
   const r=probAt(selH);
   $('big').textContent=pct(r.p);$('verdict').textContent=verdict(r.p);
   const g=$('gauge');if(g){g.style.setProperty('--p',Math.round(r.p*100));const c=solid(r.p);g.style.setProperty('--c',c||'var(--track)');}
-  $('when').textContent=fmtT(r.t)+(tzDiff(r.t)?' '+tx('hora local','local time')+' ('+hmB(r.t)+' '+tx('en tu hora','your time')+')':'')+(selH===i0?tx(' (ahora)',' (now)'):'')+' · '+r.mc.length+(r.mc.length===1?tx(' fuente de nubes',' cloud source'):tx(' fuentes de nubes',' cloud sources'))+
-    (r.mc.length<wx.tried?tx(' · ⚠ falta alguna fuente, poco fiable',' · ⚠ a source is missing, less reliable'):r.mc.length<2?tx(' · previsión ECMWF vía MET Norway',' · ECMWF forecast via MET Norway'):r.sd<15?tx(' · coinciden',' · sources agree'):r.sd<30?tx(' · discrepan algo',' · sources differ a little'):tx(' · discrepan mucho',' · sources differ a lot'))+
+  $('when').textContent=fmtT(r.t)+(tzDiff(r.t)?' '+tx('hora local','local time'):'')+(selH===i0?tx(' (ahora)',' (now)'):'')+(tzDiff(r.t)?' · '+hmB(r.t)+' '+tx('en tu hora','your time'):'')+' · '+r.mc.length+(r.mc.length===1?tx(' fuente de nubes',' cloud source'):tx(' fuentes de nubes',' cloud sources'))+
+    (r.mc.length<r.tr?tx(' · ⚠ falta alguna fuente, poco fiable',' · ⚠ a source is missing, less reliable'):r.mc.length<2?tx(' · previsión ECMWF vía MET Norway',' · ECMWF forecast via MET Norway'):r.sd<15?tx(' · coinciden',' · sources agree'):r.sd<30?tx(' · discrepan algo',' · sources differ a little'):tx(' · discrepan mucho',' · sources differ a lot'))+
     (r.usedObs?tx(' · nubes observadas: ',' · observed clouds: ')+wx.obs.octas+tx('/8 octas en estación a ','/8 oktas at a station ')+Math.round(wx.obs.dist)+tx(' km',' km away'):'');
   const F=[[tx('Actividad auroral','Aurora activity'),r.a],[tx('Oscuridad','Darkness'),r.dk],[tx('Cielo despejado','Clear sky'),r.clear],[tx('Luna','Moon'),r.moon]];
   $('factors').innerHTML=F.map(([n,v])=>'<div class="f"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div><span>'+pct(v)+'</span></div>').join('');
