@@ -118,7 +118,16 @@ function color(p){
   return'rgb(255,92,138)';
 }
 function verdict(p){return p>=.5?tx('Muy buenas opciones','Very good chances'):p>=.3?tx('Opciones razonables','Reasonable chances'):p>=.12?tx('Posible, con suerte','Possible, with luck'):p>=.03?tx('Poco probable','Unlikely'):tx('Prácticamente nula','Practically none');}
-const fmtT=t=>new Date(t).toLocaleString(LOC,{weekday:'short',hour:'2-digit',minute:'2-digit'});
+// Horas de la previsión en la hora del lugar (PTZ) cuando la sabemos (páginas de destino); si no, la del móvil.
+let PTZ=null;
+const tzo=o=>PTZ?Object.assign({timeZone:PTZ},o):o,
+  fmtT=t=>new Date(t).toLocaleString(LOC,tzo({weekday:'short',hour:'2-digit',minute:'2-digit'})),
+  hmP=t=>new Date(t).toLocaleTimeString(LOC,tzo({hour:'2-digit',minute:'2-digit'})),
+  hmB=t=>new Date(t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}),
+  hrP=t=>{if(!PTZ)return new Date(t).getHours();try{return +new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:PTZ}).format(new Date(t))%24;}catch(e){return new Date(t).getHours();}},
+  // ¿la hora del lugar es distinta de la del móvil?
+  tzDiff=t=>!!PTZ&&hmP(t)!==hmB(t),
+  hmTz=(t,tz)=>{try{return new Date(t).toLocaleTimeString(LOC,tz?{hour:'2-digit',minute:'2-digit',timeZone:tz}:{hour:'2-digit',minute:'2-digit'});}catch(e){return hmB(t);}};
 
 let dialI0=0,dialN=36;
 function drawDial(i0,N,r){const d=$('dial');if(!d)return;dialI0=i0;dialN=N;
@@ -126,14 +135,14 @@ function drawDial(i0,N,r){const d=$('dial');if(!d)return;dialI0=i0;dialN=N;
   const pt_=(a,rr)=>(C+rr*Math.sin(a)).toFixed(1)+','+(C-rr*Math.cos(a)).toFixed(1);let s='';
   P.forEach((q,k)=>{const i=i0+k,sel=i===selH,R2=sel?R+9:R,a0=k/N*2*Math.PI+.02,a1=(k+1)/N*2*Math.PI-.02,c=q.dk===0?null:solid(q.p);
     s+='<path d="M'+pt_(a0,R2)+' A'+R2+','+R2+' 0 0 1 '+pt_(a1,R2)+' L'+pt_(a1,r0)+' A'+r0+','+r0+' 0 0 0 '+pt_(a0,r0)+'Z" fill="'+(c||'var(--track)')+'"'+(sel?' stroke="var(--ink)" stroke-width="2.5"':'')+(q.dk===0?' opacity=".55"':'')+'/>';
-    const hr=new Date(q.t).getHours();if(hr%6===0&&k>1&&k<N-2){const am=(k+.5)/N*2*Math.PI,lb=hr===0?new Date(q.t).toLocaleDateString(LOC,{weekday:'short'}):String(hr).padStart(2,'0')+'h';s+='<text x="'+(C+(R+22)*Math.sin(am)).toFixed(1)+'" y="'+(C-(R+22)*Math.cos(am)+4).toFixed(1)+'" class="dl'+(hr===0?' dday':'')+'">'+esc(lb)+'</text>';}
+    const hr=hrP(q.t);if(hr%6===0&&k>1&&k<N-2){const am=(k+.5)/N*2*Math.PI,lb=hr===0?new Date(q.t).toLocaleDateString(LOC,tzo({weekday:'short'})):String(hr).padStart(2,'0')+'h';s+='<text x="'+(C+(R+22)*Math.sin(am)).toFixed(1)+'" y="'+(C-(R+22)*Math.cos(am)+4).toFixed(1)+'" class="dl'+(hr===0?' dday':'')+'">'+esc(lb)+'</text>';}
     if(i===best&&q.p>=.03){const am=(k+.5)/N*2*Math.PI;s+='<text x="'+(C+(r0-14)*Math.sin(am)).toFixed(1)+'" y="'+(C-(r0-14)*Math.cos(am)+5).toFixed(1)+'" class="dstar">★</text>';}});
   s+='<circle cx="'+C+'" cy="'+(C-R-12)+'" r="4" fill="var(--ink)"/>';
-  const b=P[best-i0],dh=selH-i0,tm=new Date(r.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}),wd=new Date(r.t).toLocaleDateString(LOC,{weekday:'short'});
+  const b=P[best-i0],dh=selH-i0,tm=hmP(r.t),wd=new Date(r.t).toLocaleDateString(LOC,tzo({weekday:'short'}));
   s+='<text x="'+C+'" y="'+(C-30)+'" class="dsm">'+esc(dh===0?tx('ahora','now'):wd+' · +'+dh+' h')+'</text>';
   s+='<text x="'+C+'" y="'+(C+6)+'" class="dbig">'+esc(tm)+'</text>';
   s+='<text x="'+C+'" y="'+(C+32)+'" class="dpct" fill="'+(solid(r.p)||'var(--mute)')+'">'+pct(r.p)+'</text>';
-  if(b.p>=.03)s+='<text x="'+C+'" y="'+(C+54)+'" class="dsm">★ '+esc(new Date(b.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+' · '+pct(b.p)+'</text>';
+  if(b.p>=.03)s+='<text x="'+C+'" y="'+(C+54)+'" class="dsm">★ '+esc(hmP(b.t))+' · '+pct(b.p)+'</text>';
   d.innerHTML=s;d.setAttribute('aria-valuetext',fmtT(r.t)+' · '+pct(r.p));}
 function render(){
   if(!wx||!pt)return;
@@ -142,14 +151,14 @@ function render(){
   const r=probAt(selH);
   $('big').textContent=pct(r.p);$('verdict').textContent=verdict(r.p);
   const g=$('gauge');if(g){g.style.setProperty('--p',Math.round(r.p*100));const c=solid(r.p);g.style.setProperty('--c',c||'var(--track)');}
-  $('when').textContent=fmtT(r.t)+(selH===i0?tx(' (ahora)',' (now)'):'')+' · '+r.mc.length+(r.mc.length===1?tx(' fuente de nubes',' cloud source'):tx(' fuentes de nubes',' cloud sources'))+
+  $('when').textContent=fmtT(r.t)+(tzDiff(r.t)?' '+tx('hora local','local time')+' ('+hmB(r.t)+' '+tx('en tu hora','your time')+')':'')+(selH===i0?tx(' (ahora)',' (now)'):'')+' · '+r.mc.length+(r.mc.length===1?tx(' fuente de nubes',' cloud source'):tx(' fuentes de nubes',' cloud sources'))+
     (r.mc.length<wx.tried?tx(' · ⚠ falta alguna fuente, poco fiable',' · ⚠ a source is missing, less reliable'):r.mc.length<2?tx(' · previsión ECMWF vía MET Norway',' · ECMWF forecast via MET Norway'):r.sd<15?tx(' · coinciden',' · sources agree'):r.sd<30?tx(' · discrepan algo',' · sources differ a little'):tx(' · discrepan mucho',' · sources differ a lot'))+
     (r.usedObs?tx(' · nubes observadas: ',' · observed clouds: ')+wx.obs.octas+tx('/8 octas en estación a ','/8 oktas at a station ')+Math.round(wx.obs.dist)+tx(' km',' km away'):'');
   const F=[[tx('Actividad auroral','Aurora activity'),r.a],[tx('Oscuridad','Darkness'),r.dk],[tx('Cielo despejado','Clear sky'),r.clear],[tx('Luna','Moon'),r.moon]];
   $('factors').innerHTML=F.map(([n,v])=>'<div class="f"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div><span>'+pct(v)+'</span></div>').join('');
   // reloj de 36 horas: empieza arriba (ahora) y sigue como las agujas; tocar o girar elige la hora
   drawDial(i0,N,r);{const hp=$('hxPlace');if(hp)hp.textContent=placeName();}
-  const obsRow=wx.obs?'<tr><td><b>'+tx('Observado FMI','FMI observed')+'</b> ('+Math.round(wx.obs.dist)+' km, '+esc(new Date(wx.obs.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+tx('/8 octas','/8 oktas')+'</td></tr>':'';
+  const obsRow=wx.obs?'<tr><td><b>'+tx('Observado FMI','FMI observed')+'</b> ('+Math.round(wx.obs.dist)+' km, '+esc(hmP(wx.obs.t))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+tx('/8 octas','/8 oktas')+'</td></tr>':'';
   const errRows=Object.entries(wx.errs||{}).filter(([k,v])=>v).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td colspan="4" class="ko">✗ '+esc(v)+'</td></tr>').join('');
   $('mods').innerHTML=obsRow+r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')+errRows||'<tr><td colspan="5">'+tx('Sin datos','No data')+'</td></tr>';
   renderSpace(r);renderHeat(r.t);renderFresh();
@@ -237,6 +246,7 @@ function renderFresh(){
 // ---------- flujo ----------
 async function go(p,label,keepView,noSave){
   pt=p;ptLabel=label;if(!keepView)selH=0;wx=null;
+  PTZ=CFG.tz&&Math.abs(p.lat-CFG.lat)<.05&&Math.abs(p.lon-CFG.lon)<.05?CFG.tz:(!CFG.lat&&Math.abs(p.lat-66.5039)<.01&&Math.abs(p.lon-25.7294)<.01?'Europe/Helsinki':null);
   if(!label)nearName(p);
   if(!noSave)try{localStorage.setItem('aur-pt',JSON.stringify(p));}catch(e){}
   $('where').textContent=(label?label+' · ':'')+p.lat.toFixed(4)+', '+p.lon.toFixed(4);
@@ -311,12 +321,12 @@ else go(saved&&isFinite(saved.lat)?saved:{lat:66.5039,lon:25.7294},saved?null:'R
 (async()=>{
   const els=document.querySelectorAll('[data-pp]');if(!els.length)return;
   try{
-    const j=await getJ(API+'summary?p=0'),hm=t=>new Date(t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
+    const j=await getJ(API+'summary?p=0'),hm=(t,tz)=>hmTz(t,tz);
     if(j.parts>1)(await Promise.all(Array.from({length:j.parts-1},(_,i)=>getJ(API+'summary?p='+(i+1)).catch(()=>({d:{}}))))).forEach(x=>Object.assign(j.d,x.d));
     els.forEach(el=>{const r=j.d[el.dataset.pp];
       if(!r){el.textContent=tx('sin datos ahora','no data right now');return;}
       const bd=v=>{const c=solid(v/100);return'<b'+(c?' style="--bc:'+c+';--bi:#04121f"':'')+'>'+v+' %</b>';};
-      el.innerHTML=tx('Ahora','Now')+' '+bd(r.now)+(r.best!=null&&r.best>r.now?' '+tx('esta noche hasta','tonight up to')+' '+bd(r.best)+' '+hm(r.bestT):'');
+      el.innerHTML=tx('Ahora','Now')+' '+bd(r.now)+(r.best!=null&&r.best>r.now?' '+tx('esta noche hasta','tonight up to')+' '+bd(r.best)+' '+hm(r.bestT,r.tz):'');
       el.parentElement.style.setProperty('--pp',Math.min(1,Math.max(r.now,r.best||0)/60));});
   }catch(e){els.forEach(el=>el.textContent='');}
 })();
@@ -379,11 +389,11 @@ async function shareImage(){
   c.fillStyle=min?acc:(solid(r.p)||'#eaf4ff');c.font=font(min?300:600,340);c.fillText(Math.round(r.p*100)+'%',64,940);
   c.fillStyle='#fff';c.font=font(600,58);c.fillText(verdict(r.p),80,1050);
   let best=null;for(let i=i0+1;i<Math.min(wx.hourly.time.length,i0+19);i++){const q=probAt(i);if(!best||q.p>best.p)best=q;}
-  if(best&&Math.round(best.p*100)>Math.round(r.p*100)){c.fillStyle='rgba(234,244,255,.75)';c.font=font(400,40);c.fillText(tx('Mejor hora: ','Best time: ')+new Date(best.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+' · '+Math.round(best.p*100)+' %',80,1125);}
+  if(best&&Math.round(best.p*100)>Math.round(r.p*100)){c.fillStyle='rgba(234,244,255,.75)';c.font=font(400,40);c.fillText(tx('Mejor hora: ','Best time: ')+hmP(best.t)+' · '+Math.round(best.p*100)+' %',80,1125);}
   const N=Math.min(24,wx.hourly.time.length-i0),bw=(W-160)/N;
   for(let k=0;k<N;k++){const q=probAt(i0+k),h=Math.max(6,q.p*320);c.fillStyle=q.dk===0?'rgba(255,255,255,.12)':(solid(q.p)||'rgba(255,255,255,.25)');
     const x=80+k*bw,y=1500-h;c.beginPath();if(c.roundRect)c.roundRect(x+3,y,bw-6,h,6);else c.rect(x+3,y,bw-6,h);c.fill();
-    const hr=new Date(q.t).getHours();if(hr%6===0){c.fillStyle='rgba(234,244,255,.6)';c.font=font(400,26);c.fillText(String(hr).padStart(2,'0')+'h',x,1545);}}
+    const hr=hrP(q.t);if(hr%6===0){c.fillStyle='rgba(234,244,255,.6)';c.font=font(400,26);c.fillText(String(hr).padStart(2,'0')+'h',x,1545);}}
   c.fillStyle=acc;c.font=font(600,44);c.fillText(location.host,80,1650);
   return new Promise(res=>cv.toBlob(res,'image/png'));
 }

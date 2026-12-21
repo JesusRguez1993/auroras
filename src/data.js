@@ -1,6 +1,7 @@
 // Fuentes de datos y caché, compartidas por el Worker (web) y por los avisos (Durable Object Alerts).
 import '../public/model.js';
 import { DESTINATIONS } from '../tools/destinations.mjs';
+import { TZ } from './tz.js';
 const AM = globalThis.AuroraModel;
 
 const UA = 'auroras-app/1.0 (+https://github.com/JesusRguez1993/auroras)';
@@ -252,6 +253,6 @@ export async function summary(ctx, part = 0) {
   const list = DESTINATIONS.slice(part * SUMMARY_PART, (part + 1) * SUMMARY_PART);
   const res = await settle(list.map(d => point(d.lat, d.lon, true)));
   const out = {};
-  list.forEach((d, n) => { out[d.slug] = res[n].status === 'fulfilled' ? outlook(S, d.lat, d.lon, res[n].value, 18, true) : null; });
+  list.forEach((d, n) => { out[d.slug] = res[n].status === 'fulfilled' ? { ...outlook(S, d.lat, d.lon, res[n].value, 18, true), tz: TZ[d.slug] } : null; });
   return { ts: Date.now(), parts: summaryParts(), d: out };
 }

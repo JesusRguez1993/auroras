@@ -17,6 +17,7 @@ import { WIDGET } from './widget-page.mjs';
 import { PLANNER } from './planner-page.mjs';
 import { ROUTES } from './routes.mjs';
 import { TIPS, TIP_H, TIP_R } from './tips.mjs';
+import { TZ } from '../src/tz.js';
 const CLIMATE = JSON.parse(fs.readFileSync(new URL('./climate.json', import.meta.url), 'utf8'));
 import { FIGS } from './figures.mjs';
 import { PLAN, moons } from './plan.mjs';
@@ -428,7 +429,7 @@ ${guidesMini(l, d)}
     write(url.dest(l, d), page({
       l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', leadHtml: `<p class="lead tonight" data-d="${d.slug}" data-n="${esc(n)}" data-l="${l}">${esc(TONIGHT_FB[l](n))}</p>`, body, titleD: ` data-d="${d.slug}" data-n="${esc(n)}" data-l="${l}"`, og: d.slug + '-' + l, hero: PHOTOS[d.slug] || null,
       crumbs: [[UI2[l].home, url.home(l)], ...(cOf(d) ? [[cOf(d).t[l][0], cPath(l, cOf(d))]] : []), [n]],
-      data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug },
+      data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug, tz: TZ[d.slug] },
       jsonld: [
         { '@type': 'WebPage', name: title, url: SITE + url.dest(l, d), inLanguage: l, about: { '@type': 'Place', name: n, address: { '@type': 'PostalAddress', addressRegion: c, addressCountry: ISO[d.slug] }, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lon } } },
         { '@type': 'BreadcrumbList', itemListElement: [[t.brand, url.home(l)], ...(cOf(d) ? [[cOf(d).t[l][0], cPath(l, cOf(d))]] : []), [n, url.dest(l, d)]].map(([nm, u], i) => ({ '@type': 'ListItem', position: i + 1, name: nm, item: SITE + u })) },
@@ -502,7 +503,7 @@ ${guidesMini(l)}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l)}</div>`;
     write(cp, page({ l, path: cp, alts: cAlts, title: U.title(cn), desc: U.desc(cn, ds.slice(0, 3).map(d => dName(l, d)).join(', ')), h1: U.h1(cn), lead: '', body, og: 'ctry-' + c.id + '-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [cn]],
-      data: { lat: d0.lat, lon: d0.lon, place: `${dName(l, d0)}, ${dCountry(l, d0)}`, dest: d0.slug },
+      data: { lat: d0.lat, lon: d0.lon, place: `${dName(l, d0)}, ${dCountry(l, d0)}`, dest: d0.slug, tz: TZ[d0.slug] },
       jsonld: [
         { '@type': 'CollectionPage', name: U.title(cn), url: SITE + cp, inLanguage: l, about: { '@type': 'Country', name: cn } },
         faqLD(faq),

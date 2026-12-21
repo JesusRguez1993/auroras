@@ -6,7 +6,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const col = k => (k >= 7 ? '#ff4d6d' : k >= 5 ? '#ff9f1c' : k >= 4 ? '#ffe628' : k >= 3 ? '#c8ff3c' : '#2bd68c');
   const lvl = k => KL.level[k >= 9 ? 7 : k >= 8 ? 6 : k >= 7 ? 5 : k >= 6 ? 4 : k >= 5 ? 3 : k >= 4 ? 2 : k >= 3 ? 1 : 0];
-  const hm = t => new Date(t).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+  const hm = (t, tz) => { try { return new Date(t).toLocaleTimeString(loc, tz ? { hour: '2-digit', minute: '2-digit', timeZone: tz } : { hour: '2-digit', minute: '2-digit' }); } catch (e) { return new Date(t).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }); } };
   let curKp = null;
 
   // ---------- velocímetro y barras de Kp ----------
@@ -51,7 +51,7 @@
       if (!rows.length) return;
       $('hxCards').innerHTML = rows.map(d => {
         const c = d.v >= 40 ? '#2bf5a0' : d.v >= 20 ? '#c8ff3c' : d.v >= 8 ? '#ffe628' : '#5d7a96';
-        const when = d.r.best != null && d.r.best > d.r.now ? `${T.tonight} ${hm(d.r.bestT)}` : T.nowL;
+        const when = d.r.best != null && d.r.best > d.r.now ? `${T.tonight} ${hm(d.r.bestT, d.r.tz)}` : T.nowL;
         return `<a class="hx-c${d.ph ? ' ph' : ''}" href="${d.u}" style="--cc:${c}${d.ph ? `;--ph:url(${d.ph})` : ''}"><span class="hx-p on">${d.v} %</span>${d.f ? '<i class="hx-fav" aria-hidden="true">★</i>' : ''}<em class="hx-w">${esc(when)}</em><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`;
       }).join('');
     } catch (e) { document.querySelectorAll('#hxCards .hx-p').forEach(x => (x.textContent = T.none)); }

@@ -3,12 +3,7 @@
 import { DESTINATIONS } from '../tools/destinations.mjs';
 import { getData, summary, space, SUMMARY_PART } from './data.js';
 
-// Zona horaria de cada destino, para decir la ventana en hora local.
-const TZ = { rovaniemi: 'Europe/Helsinki', levi: 'Europe/Helsinki', 'inari-saariselka': 'Europe/Helsinki', kilpisjarvi: 'Europe/Helsinki',
-  abisko: 'Europe/Stockholm', kiruna: 'Europe/Stockholm', lulea: 'Europe/Stockholm', tromso: 'Europe/Oslo', alta: 'Europe/Oslo', lofoten: 'Europe/Oslo',
-  'cabo-norte': 'Europe/Oslo', senja: 'Europe/Oslo', svalbard: 'Arctic/Longyearbyen', reikiavik: 'Atlantic/Reykjavik', akureyri: 'Atlantic/Reykjavik',
-  fairbanks: 'America/Anchorage', yellowknife: 'America/Edmonton', whitehorse: 'America/Whitehorse', escocia: 'Europe/London', 'islas-feroe': 'Atlantic/Faroe',
-  groenlandia: 'America/Nuuk', siberia: 'Asia/Yekaterinburg', tasmania: 'Australia/Hobart', 'nueva-zelanda': 'Pacific/Auckland', ushuaia: 'America/Argentina/Ushuaia' };
+import { TZ } from './tz.js';
 const hhmm = (t, tz) => { try { return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz }).format(new Date(t)); } catch { return new Date(t).toISOString().slice(11, 16) + ' UTC'; } };
 // veredicto según lo mejor de la noche: 0 mejor duerme · 1 difícil · 2 puede que sí · 3 sí
 const vl = p => (p < 10 ? 0 : p < 20 ? 1 : p < 40 ? 2 : 3);
