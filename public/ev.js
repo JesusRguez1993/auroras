@@ -29,7 +29,7 @@
     if (a.dataset.ev) return ev(a.dataset.ev);
     if (a.id === 'share') return ev('share');
     const h = a.href || '';
-    if (/getyourguide\./.test(h)) ev('gyg'); else if (/viator\.com/.test(h)) ev('viator'); else if (/booking\.com/.test(h)) ev('booking');
+    if (/getyourguide\./.test(h)) ev('gyg'); else if (/viator\.com/.test(h)) ev('viator'); else if (/booking\.com/.test(h)) ev('booking'); else if (/iatiseguros\./.test(h)) ev('ins');
     else if (/[?&]d=[a-z-]+/.test(h) && /planificador|trip-planner|planificateur|pianificatore|reiseplaner|\/planner\//.test(h)) ev('planner_btn');
   }, true);
 })();
