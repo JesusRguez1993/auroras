@@ -26,7 +26,7 @@ import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO, GUIDE_PH, GUIDE
 // lista de guías agrupada y con miniatura (portada e índice de guías)
 // Sin fotos en la lista (Jesús, 19 dic): GUIDE_PH se queda en photos.mjs por si más adelante hay colección propia
 const guideLi = (l, g, desc) => { const G = GUIDE_INDEX[l]; return `<li><div><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a>${desc ? `<span>${esc(desc(g))}</span>` : ''}</div></li>`; };
-const guideGroups = (l, desc, H = 'h3') => GUIDE_GROUPS.map(gr => { const gs = gr.ids.map(id => GUIDES.find(g => g.id === id)).filter(Boolean); return gs.length ? `<${H} class="ggh">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; }).join('') + (() => { const rest = GUIDES.filter(g => !GUIDE_GROUPS.some(gr => gr.ids.includes(g.id))); return rest.length ? `<ul class="guides gl">${rest.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; })();
+const guideGroups = (l, desc, H = 'h3') => GUIDE_GROUPS.map(gr => { const gs = gr.ids.map(id => GUIDES.find(g => g.id === id)).filter(Boolean); return gs.length ? `<${H} class="ggh" id="${gr.id}">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; }).join('') + (() => { const rest = GUIDES.filter(g => !GUIDE_GROUPS.some(gr => gr.ids.includes(g.id))); return rest.length ? `<ul class="guides gl">${rest.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; })();
 import '../public/model.js';
 const AM = globalThis.AuroraModel;
 
@@ -314,7 +314,7 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 <div class="mh">${esc(u.lang)}</div>
 <div class="langs">${LANGS.map(x => `<a href="${alts[x] || url.home(x)}" hreflang="${x}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${LANG_META[x].label}</a>`).join('')}</div>
 <div class="mh">${esc(u.go)}</div>
-<nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a><a href="${KP[l].path}">${esc(KP[l].nav)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}${CURIO_INDEX[l] ? `<a href="${CURIO_INDEX[l].path}">${esc(CURIO_INDEX[l].nav)}</a>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a><a href="/admin/" id="admLink" hidden>Panel privado</a></nav>
+<nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a><a href="${KP[l].path}">${esc(KP[l].nav)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}${CURIO_INDEX[l] ? `<details class="sub"><summary>${esc(CURIO_INDEX[l].nav)}</summary><div>${CURIO_GROUPS.map(g => `<a href="${CURIO_INDEX[l].path}#${g.id}">${esc(g.nav[l])}</a>`).join('')}<a href="${CURIO_INDEX[l].path}">${esc(CURIO_INDEX[l].allNav || '→')}</a></div></details>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a><a href="/admin/" id="admLink" hidden>Panel privado</a></nav>
 <button type="button" class="alt wide" data-sug>${esc(SUG[l].btn)}</button>
 <button type="button" class="alt wide" id="install" hidden>${esc(u.install)}</button>
 </div></details></header>
@@ -479,7 +479,7 @@ ${guidesMini(l, d)}
     const cAlts = Object.fromEntries(cLangs.map(k => [k, CURIO_INDEX[k].path]));
     const cLink = c => `<a href="${C.path_(c.slug[l])}">${esc(c[l].short)}</a>`;
     const linkC = txt => esc(txt).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; }).replace(/\{planner\}/g, () => `<a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a>`).replace(/\{guide:([\w-]+)\}/g, (m, id) => { const g = GUIDES.find(x => x.id === id); return g && g[l] && GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : id; }).replace(/\{curio:([\w-]+)\}/g, (m, id) => { const c = CURIOS.find(x => x.id === id); return c && c[l] ? cLink(c) : id; });
-    const groups = (desc, H) => CURIO_GROUPS.map(gr => { const gs = gr.ids.map(id => cs.find(c => c.id === id)).filter(Boolean); return gs.length ? `<${H} class="ggh">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(c => `<li><div>${cLink(c)}${desc ? `<span>${esc(c[l].desc)}</span>` : ''}</div></li>`).join('')}</ul>` : ''; }).join('');
+    const groups = (desc, H) => CURIO_GROUPS.map(gr => { const gs = gr.ids.map(id => cs.find(c => c.id === id)).filter(Boolean); return gs.length ? `<${H} class="ggh" id="${gr.id}">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(c => `<li><div>${cLink(c)}${desc ? `<span>${esc(c[l].desc)}</span>` : ''}</div></li>`).join('')}</ul>` : ''; }).join('');
     write(C.path, page({
       l, path: C.path, alts: cAlts, title: C.title, desc: C.desc, h1: C.h1, lead: C.lead, app: false, og: 'curios-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [C.nav]],

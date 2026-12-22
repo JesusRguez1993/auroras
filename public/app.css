@@ -443,3 +443,11 @@ button.fav[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
 /* consejo de Jesús en destinos */
 .tip{border-left:3px solid var(--acc)}.tip b{display:block;margin-bottom:4px}.tip p{margin:0 0 6px}
 .phero button.fav{margin:10px 0 0}
+.panel .go details.sub{grid-column:1/-1;border:1px solid var(--line);border-radius:var(--r2)}
+.panel .go details.sub>summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;cursor:pointer;font-size:14px;color:var(--ink)}
+.panel .go details.sub>summary::-webkit-details-marker{display:none}
+.panel .go details.sub>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s;opacity:.7}
+.panel .go details.sub[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.panel .go details.sub>div{display:grid;gap:6px;padding:0 6px 6px}
+.panel .go details.sub>div a{min-height:36px;font-size:13.5px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.ggh[id]{scroll-margin-top:16px}
