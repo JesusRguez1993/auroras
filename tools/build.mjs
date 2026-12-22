@@ -7,6 +7,7 @@ import { LANG_META, UI_X, HOME_X, PRIV_X, DEST_X, SPOT_X } from './i18n.mjs';
 import { UI2, PRIV_PUSH, SUG, PRIV_SUG, PRIV_STATS } from './ui2.mjs';
 import { GUIDES, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
 import { CURIOS, CURIO_GROUPS, CURIO_INDEX } from './curios.mjs';
+import { CFIGS } from './curio-figs.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
@@ -491,7 +492,7 @@ ${guidesMini(l, d)}
       const x = c[l], cp = C.path_(c.slug[l]), ca = Object.fromEntries(cLangs.filter(k => c[k]).map(k => [k, CURIO_INDEX[k].path_(c.slug[k])]));
       const gr = CURIO_GROUPS.find(g => g.ids.includes(c.id)), same = cs.filter(o => o !== c && gr && gr.ids.includes(o.id)), rest = cs.filter(o => o !== c && !same.includes(o));
       const hid = (h, i) => 's' + (i + 1);
-      const body = `<article class="card prose">${x.sec.map((sc, si) => `<h2 id="${hid(sc.h, si)}">${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkC(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkC(li)}</li>`).join('')}</ul>` : ''}`).join('')}
+      const body = `<article class="card prose">${x.sec.map((sc, si) => `<h2 id="${hid(sc.h, si)}">${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkC(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkC(li)}</li>`).join('')}</ul>` : ''}${(CFIGS[c.id] || []).filter(([i]) => i === si).map(([, fn]) => fn(l)).join('')}`).join('')}
 <p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
 <div class="card prose" id="faqg"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
 <div class="card prose"><h2>${esc(C.more)}</h2><ul class="guides">${[...same, ...rest].map(o => `<li>${cLink(o)}</li>`).join('')}</ul><p><a href="${C.path}">${esc(C.h1)} →</a></p></div>

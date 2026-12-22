@@ -451,3 +451,4 @@ button.fav[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
 .panel .go details.sub>div{display:grid;gap:6px;padding:0 6px 6px}
 .panel .go details.sub>div a{min-height:36px;font-size:13.5px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .ggh[id]{scroll-margin-top:16px}
+.fig figcaption .cr{display:block;font-size:12px;opacity:.75;margin-top:2px}
