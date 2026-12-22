@@ -23,7 +23,10 @@ export async function widgetRoute(req, env, ctx, url) {
   const l = TX[url.searchParams.get('l')] ? url.searchParams.get('l') : 'en', light = url.searchParams.get('t') === 'light';
   const i = DESTINATIONS.findIndex(d => d.slug === slug), w = WD[slug];
   if (i < 0 || !w) return new Response('Not found', { status: 404 });
-  if (!/nowaurora\.com|workers\.dev|localhost/.test(req.headers.get('referer') || '')) countEvent(env, ctx, 'wg_view');
+  // visto en otra web: solo si el navegador dice desde qué web (abrir el enlace a mano o una captura no cuenta)
+  let host = '';
+  try { host = new URL(req.headers.get('referer') || '').hostname.replace(/^www\./, ''); } catch (e) { /* sin referer */ }
+  if (host && !/(^|\.)(nowaurora\.com|workers\.dev|localhost)$/.test(host)) { countEvent(env, ctx, 'wg_view'); ctx.waitUntil(env.INBOX.get(env.INBOX.idFromName('global')).wgHost(host.slice(0, 80), slug).catch(() => {})); }
   const [name, path] = w[l] || w.en, T = TX[l];
   let o = null;
   try {

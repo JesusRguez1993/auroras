@@ -64,6 +64,8 @@ nav.bn a em{position:absolute;top:0;left:calc(50% + 6px);background:var(--pink);
 <section class="tab" id="t-trafico" hidden>
   <div class="chips" id="dWin"><button type="button" data-n="1" class="on">24 h</button><button type="button" data-n="3">3 días</button><button type="button" data-n="7">7 días</button><button type="button" data-n="14">14 días</button></div>
   <div class="tiles t3" id="dKpi"></div>
+  <div class="card"><h2>Afiliados</h2><div id="dAff"></div><p class="note" style="margin:8px 0 0">Clics en los enlaces. Las reservas y comisiones salen en el panel de cada afiliado.</p></div>
+  <div class="card"><h2>Webs con tu widget</h2><div id="dWg"></div></div>
   <div class="card"><h2>¿Qué hacen dentro?</h2><div id="dEv"></div><p class="note" style="margin:8px 0 0">Contador propio sin cookies, por días de calendario (UTC). Empezó el 20 dic.</p></div>
   <div class="card"><h2>¿Pasan de la portada?</h2><div class="big" id="dPass"></div></div>
   <div class="card"><h2>¿De dónde vienen?</h2><div id="dRefs"></div></div>
@@ -174,11 +176,19 @@ function paintDash() {
     + st('Google: la página no salta (bien < 0,1)', cls, v => v < .1, cls == null ? '–' : cls.toFixed(2).replace('.', ','));
 }
 const EVN = { day1: 'Dispositivos distintos al día', ret1: 'Vuelven al día siguiente', ret1_hi: '…tras una noche buena (≥20 %)', ret1_lo: '…tras una noche mala (<20 %)', ret1_self: '…por su cuenta', ret1_alert: '…por un aviso', ret: 'Vuelven otro día', from_alert: 'Entran desde un aviso', fav: 'Guardan un destino en favoritos', app: 'Abren desde la app', plan: 'Usan el planificador', planner_btn: 'Abren el planificador desde un destino', plan_pick: 'Planificador: «elige por mí»', plan_cal: 'Planificador: añaden al calendario', plan_share: 'Planificador: comparten el plan', gyg: 'Clic en GetYourGuide', viator: 'Clic en Viator', booking: 'Clic en Booking', ins: 'Clic en seguro', share: 'Comparten la previsión', alert_on: 'Activan avisos', vote: 'Votan un spot', sighting: 'Avisan de un avistamiento', photo_send: 'Envían una foto', wg_copy: 'Copian el widget', wg_view: 'Widget visto en otras webs' };
+const AFF = ['gyg', 'viator', 'booking', 'ins'];
+function paintWg() {
+  const W = J.wg || [], ago = t => { const h = (Date.now() - t) / 36e5; return h < 1 ? 'hace un rato' : h < 48 ? 'hace ' + Math.round(h) + ' h' : 'hace ' + Math.round(h / 24) + ' días'; };
+  $('dWg').innerHTML = W.length ? W.map(w => `<div class="st"><span><a href="https://${esc(w.host)}" target="_blank" rel="noopener">${esc(w.host)}</a> <small class="mute">${esc(w.dest || '')} · ${ago(w.last)}</small></span><b>${nf(w.n)}</b></div>`).join('') : '<p class="mute">Ninguna todavía. Cuando una web lo ponga, sale aquí con su nombre.</p>';
+}
 function paintEv() {
+  paintWg();
   const E = J.ev || [], days = [...new Set(E.map(r => r.day))].sort().reverse(), cur = new Set(days.slice(0, WIN)), prv = new Set(days.slice(WIN, WIN * 2));
   if (!E.length) { $('dEv').innerHTML = '<p class="mute">Aún no hay datos: empiezan a sumarse con las primeras visitas.</p>'; return; }
   const sum = set => { const o = {}; for (const r of E) if (set.has(r.day)) o[r.name] = (o[r.name] || 0) + r.n; return o; }, a = sum(cur), b = prv.size ? sum(prv) : null;
-  $('dEv').innerHTML = Object.keys(EVN).filter(k => a[k] || (b && b[k])).map(k => `<div class="st"><span>${EVN[k]}</span><b>${nf(a[k] || 0)}${b ? ` <small class="mute">(antes ${nf(b[k] || 0)})</small>` : ''}</b></div>`).join('') || '<p class="mute">Nada en este periodo.</p>';
+  const row = k => `<div class="st"><span>${EVN[k]}</span><b>${nf(a[k] || 0)}${b ? ` <small class="mute">(antes ${nf(b[k] || 0)})</small>` : ''}</b></div>`;
+  $('dAff').innerHTML = AFF.map(row).join('');
+  $('dEv').innerHTML = Object.keys(EVN).filter(k => !AFF.includes(k) && (a[k] || (b && b[k]))).map(k => `<div class="st"><span>${EVN[k]}</span><b>${nf(a[k] || 0)}${b ? ` <small class="mute">(antes ${nf(b[k] || 0)})</small>` : ''}</b></div>`).join('') || '<p class="mute">Nada en este periodo.</p>';
 }
 $('dWin').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; WIN = +b.dataset.n; $('dWin').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); paintDash(); paintEv(); });
 
