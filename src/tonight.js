@@ -36,20 +36,20 @@ const V = {
 };
 // cuándo: día de la semana y si es de noche o ya de madrugada (ventana que empieza entre las 3 y las 12)
 const WHEN = {
-  es: (d, e) => e ? `el ${d} de madrugada` : `el ${d} por la noche`,
-  en: (d, e) => e ? `early ${d} morning` : `${d} night`,
-  fr: (d, e) => e ? `${d} au petit matin` : `${d} soir`,
-  it: (d, e) => e ? `${d} prima dell'alba` : `${d} sera`,
-  de: (d, e) => e ? `${d} früh` : `${d}abend`,
-  zh: (d, e) => e ? `${d}凌晨` : `${d}晚上`,
+  es: (d, e, d0) => e ? `la madrugada del ${d0} al ${d}` : `el ${d} por la noche`,
+  en: (d, e, d0) => e ? `overnight ${d0} into ${d}` : `${d} night`,
+  fr: (d, e, d0) => e ? `dans la nuit de ${d0} à ${d}` : `${d} soir`,
+  it: (d, e, d0) => e ? `nella notte tra ${d0} e ${d}` : `${d} sera`,
+  de: (d, e, d0) => e ? `in der Nacht von ${d0} auf ${d}` : `${d}abend`,
+  zh: (d, e, d0) => e ? `${d0}夜里到${d}凌晨` : `${d}晚上`,
 };
 const LOC = { es: 'es-ES', en: 'en-GB', fr: 'fr-FR', it: 'it-IT', de: 'de-DE', zh: 'zh-CN' };
 function whenText(l, t, tz) {
   try {
     const h = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: tz }).format(new Date(t)) % 24;
     const early = h >= 3 && h < 12, ref = h < 3 ? t - 4 * 36e5 : t; // de 0 a 3 h sigue siendo «la noche del día anterior»
-    const d = new Intl.DateTimeFormat(LOC[l] || 'en-GB', { weekday: 'long', timeZone: tz }).format(new Date(ref));
-    return (WHEN[l] || WHEN.en)(d, early);
+    const wd = x => new Intl.DateTimeFormat(LOC[l] || 'en-GB', { weekday: 'long', timeZone: tz }).format(new Date(x));
+    return (WHEN[l] || WHEN.en)(wd(ref), early, wd(t - 864e5));
   } catch { return ''; }
 }
 // título de la pestaña y de Google con la cifra de esta noche
