@@ -6,7 +6,7 @@ import { DESTINATIONS } from '../tools/destinations.mjs';
 import { TZ } from './tz.js';
 import { spaceModel, point, outlook, json } from './data.js';
 
-import { LOG_DESTS } from './ledger-dests.js';
+import { LOG_DESTS, LOG_GROUP } from './ledger-dests.js';
 const SEEN_P = 25, SEEN_RUN = 2, SIGHT_KM = 150; // «hubo aurora visible»: ≥25 % durante 2 mediciones seguidas (1 h) o un avistamiento cerca
 const vl = p => (p < 10 ? 0 : p < 20 ? 1 : p < 40 ? 2 : 3); // igual que la frase de «esta noche» (src/tonight.js)
 const km = (a, b, c, d) => Math.hypot((a - c) * 111, (b - d) * 111 * Math.cos((a * Math.PI) / 180));
@@ -37,6 +37,27 @@ export class Ledger extends DurableObject {
     }
     return { ok: true };
   }
+  async tick(slugs) {
+    const AM = globalThis.AuroraModel, S = await spaceModel(this.ctx), now = Date.now(), ts = Math.round(now / 1000);
+    let seen = [];
+    try { seen = await this.env.INBOX.get(this.env.INBOX.idFromName('global')).sightings(); } catch (e) { /* sin avistamientos */ }
+    const list = [];
+    for (const slug of slugs) {
+      const d = DESTINATIONS.find(x => x.slug === slug);
+      if (!d || !TZ[slug]) continue;
+      let P;
+      try { P = await point(d.lat, d.lon, false); } catch (e) { continue; }
+      const { h, night } = localNight(now, TZ[slug]);
+      const e = { slug, night };
+      if (h >= 16 && h < 22) { const o = outlook(S, d.lat, d.lon, P, 18, true); e.fc = { p: Math.max(o.now, o.best ?? 0) }; }
+      const r = AM.prob(S, d.lat, d.lon, now, AM.cloudsAt(P.models, ts), AM.triedAt(P.models, ts, P.nordic ? 2 : 1), P.obs);
+      if (r.dk >= 0.5 && (h >= 15 || h < 10)) e.s = { p: Math.round(r.p * 100) };
+      const start = Date.parse(night + 'T00:00:00Z') + 9 * 36e5; // desde media tarde del día de la noche
+      e.users = seen.filter(x => x.ts >= start && km(x.lat, x.lon, d.lat, d.lon) <= SIGHT_KM).length;
+      list.push(e);
+    }
+    return this.rec(list);
+  }
   list(days = 45) {
     const from = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
     return [...this.sql.exec('SELECT slug, night, fc_p, fc_lv, n, maxrun, maxp, users FROM nights WHERE night >= ? ORDER BY night', from)];
@@ -44,29 +65,11 @@ export class Ledger extends DurableObject {
 }
 const ledger = env => env.LEDGER.get(env.LEDGER.idFromName('global'));
 
-// cada 30 minutos (solo en nowaurora.com, la web de prueba no tiene tareas programadas)
-export async function ledgerTick(env, ctx) {
-  const AM = globalThis.AuroraModel, S = await spaceModel(ctx), now = Date.now(), ts = Math.round(now / 1000);
-  let seen = [];
-  try { seen = await env.INBOX.get(env.INBOX.idFromName('global')).sightings(); } catch (e) { /* sin avistamientos */ }
-  const list = [];
-  for (const slug of LOG_DESTS) {
-    const d = DESTINATIONS.find(x => x.slug === slug);
-    if (!d) continue;
-    let P;
-    try { P = await point(d.lat, d.lon, false); } catch (e) { continue; }
-    const { h, night } = localNight(now, TZ[slug]);
-    const e = { slug, night };
-    if (h >= 16 && h < 22) { const o = outlook(S, d.lat, d.lon, P, 18, true); e.fc = { p: Math.max(o.now, o.best ?? 0) }; }
-    const r = AM.prob(S, d.lat, d.lon, now, AM.cloudsAt(P.models, ts), AM.triedAt(P.models, ts, P.nordic ? 2 : 1), P.obs);
-    if (r.dk >= 0.5 && (h >= 15 || h < 10)) e.s = { p: Math.round(r.p * 100) };
-    const start = Date.parse(night + 'T00:00:00Z') + 9 * 36e5; // margen: desde media tarde del día de la noche
-    e.users = seen.filter(x => x.ts >= start && km(x.lat, x.lon, d.lat, d.lon) <= SIGHT_KM).length;
-    list.push(e);
-  }
-  if (list.length) await ledger(env).rec(list);
+// cada 30 minutos (solo en nowaurora.com, la web de prueba no tiene tareas programadas). Va por grupos:
+// cada llamada al Durable Object tiene su propio límite de subpeticiones.
+export async function ledgerTick(env) {
+  for (let i = 0; i < LOG_DESTS.length; i += LOG_GROUP) await ledger(env).tick(LOG_DESTS.slice(i, i + LOG_GROUP));
 }
-
 // GET /api/ledger: noches de los últimos 45 días + la noche en curso de cada destino
 export async function ledgerRoute(env) {
   const rows = await ledger(env).list(45), now = Date.now();

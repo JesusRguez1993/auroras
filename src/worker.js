@@ -133,7 +133,7 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(env.ALERTS.get(env.ALERTS.idFromName('global')).tick());
     ctx.waitUntil(healthCheck(env));
-    ctx.waitUntil(ledgerTick(env, ctx).catch(e => logApiError(env, ctx, 'ledger', e.message || e)));
+    ctx.waitUntil(ledgerTick(env).catch(e => logApiError(env, ctx, 'ledger', e.message || e)));
   },
 };
 
