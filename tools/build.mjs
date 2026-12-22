@@ -6,6 +6,7 @@ import { DESTINATIONS, SPOTS } from './destinations.mjs';
 import { LANG_META, UI_X, HOME_X, PRIV_X, DEST_X, SPOT_X } from './i18n.mjs';
 import { UI2, PRIV_PUSH, SUG, PRIV_SUG, PRIV_STATS } from './ui2.mjs';
 import { GUIDES, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
+import { CURIOS, CURIO_GROUPS, CURIO_INDEX } from './curios.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
@@ -313,7 +314,7 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 <div class="mh">${esc(u.lang)}</div>
 <div class="langs">${LANGS.map(x => `<a href="${alts[x] || url.home(x)}" hreflang="${x}" lang="${x}"${x === l ? ' aria-current="true"' : ''}>${LANG_META[x].label}</a>`).join('')}</div>
 <div class="mh">${esc(u.go)}</div>
-<nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a><a href="${KP[l].path}">${esc(KP[l].nav)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a><a href="/admin/" id="admLink" hidden>Panel privado</a></nav>
+<nav class="go"><a href="${url.home(l)}#destinos">${esc(u.dests)}</a><a href="${KP[l].path}">${esc(KP[l].nav)}</a>${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(GUIDE_INDEX[l].nav)}</a>` : ''}${CURIO_INDEX[l] ? `<a href="${CURIO_INDEX[l].path}">${esc(CURIO_INDEX[l].nav)}</a>` : ''}<a href="${url.home(l)}#faq">${esc(t.faqH)}</a><a href="${url.privacy(l)}">${esc(t.privacy)}</a><a href="/admin/" id="admLink" hidden>Panel privado</a></nav>
 <button type="button" class="alt wide" data-sug>${esc(SUG[l].btn)}</button>
 <button type="button" class="alt wide" id="install" hidden>${esc(u.install)}</button>
 </div></details></header>
@@ -400,7 +401,7 @@ for (const l of LANGS) {
   // inicio
   const faq = `<div class="card prose" id="faq"><h2>${t.faqH}</h2>${H.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
   const G = GUIDE_INDEX[l];
-  const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2>${guideGroups(l, g => g[l].desc.split('.')[0] + '.')}</div>` : '';
+  const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2>${guideGroups(l, g => g[l].desc.split('.')[0] + '.')}${CURIO_INDEX[l] ? `<p><a href="${CURIO_INDEX[l].path}">${esc(CURIO_INDEX[l].h1)} →</a></p>` : ''}</div>` : '';
   write(url.home(l), page({
     l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l, ...(HOME_NEW[l] ? homeNew(l) : {}),
     body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div><div class="duo"><div class="card prose kpmini"><h2>${esc(KP[l].h1)}</h2><p>${esc(KP[l].desc)}</p><p><a class="cta sm" href="${KP[l].path}">${esc(KP[l].nav)}</a></p></div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li></ul></div>` : ''}</div>${guidesCard}${faq}`,
@@ -446,7 +447,7 @@ ${guidesMini(l, d)}
     write(G.path, page({
       l, path: G.path, alts: gAlts, title: G.title, desc: G.desc, h1: G.h1, lead: G.lead, app: false, og: 'guides-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [G.nav]],
-      body: `<div class="card prose">${guideGroups(l, g => g[l].desc, 'h2')}</div>`,
+      body: `<div class="card prose">${guideGroups(l, g => g[l].desc, 'h2')}</div>${CURIO_INDEX[l] ? `<div class="card prose"><h2>${esc(CURIO_INDEX[l].h1)}</h2><p>${esc(CURIO_INDEX[l].lead)}</p><p><a class="cta sm" href="${CURIO_INDEX[l].path}">${esc(CURIO_INDEX[l].nav)} →</a></p></div>` : ''}`,
       jsonld: [{ '@type': 'CollectionPage', name: G.title, url: SITE + G.path, inLanguage: l }],
     }));
     pages.push([G.path, gAlts]);
@@ -470,6 +471,42 @@ ${guidesMini(l, d)}
         ],
       }));
       pages.push([gp, ga]);
+    }
+  }
+  // curiosidades (tools/curios.mjs)
+  if (CURIO_INDEX[l] && CURIOS.some(c => c[l])) {
+    const C = CURIO_INDEX[l], cs = CURIOS.filter(c => c[l]), cLangs = GUIDE_LANGS.filter(k => CURIOS.some(c => c[k]));
+    const cAlts = Object.fromEntries(cLangs.map(k => [k, CURIO_INDEX[k].path]));
+    const cLink = c => `<a href="${C.path_(c.slug[l])}">${esc(c[l].short)}</a>`;
+    const linkC = txt => esc(txt).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; }).replace(/\{planner\}/g, () => `<a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a>`).replace(/\{guide:([\w-]+)\}/g, (m, id) => { const g = GUIDES.find(x => x.id === id); return g && g[l] && GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : id; }).replace(/\{curio:([\w-]+)\}/g, (m, id) => { const c = CURIOS.find(x => x.id === id); return c && c[l] ? cLink(c) : id; });
+    const groups = (desc, H) => CURIO_GROUPS.map(gr => { const gs = gr.ids.map(id => cs.find(c => c.id === id)).filter(Boolean); return gs.length ? `<${H} class="ggh">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(c => `<li><div>${cLink(c)}${desc ? `<span>${esc(c[l].desc)}</span>` : ''}</div></li>`).join('')}</ul>` : ''; }).join('');
+    write(C.path, page({
+      l, path: C.path, alts: cAlts, title: C.title, desc: C.desc, h1: C.h1, lead: C.lead, app: false, og: 'curios-' + l,
+      crumbs: [[UI2[l].home, url.home(l)], [C.nav]],
+      body: `<div class="card prose">${groups(true, 'h2')}</div>${GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2>${guideGroups(l, null)}</div>` : ''}`,
+      jsonld: [{ '@type': 'CollectionPage', name: C.title, url: SITE + C.path, inLanguage: l }],
+    }));
+    pages.push([C.path, cAlts]);
+    for (const c of cs) {
+      const x = c[l], cp = C.path_(c.slug[l]), ca = Object.fromEntries(cLangs.filter(k => c[k]).map(k => [k, CURIO_INDEX[k].path_(c.slug[k])]));
+      const gr = CURIO_GROUPS.find(g => g.ids.includes(c.id)), same = cs.filter(o => o !== c && gr && gr.ids.includes(o.id)), rest = cs.filter(o => o !== c && !same.includes(o));
+      const hid = (h, i) => 's' + (i + 1);
+      const body = `<article class="card prose">${x.sec.map((sc, si) => `<h2 id="${hid(sc.h, si)}">${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkC(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkC(li)}</li>`).join('')}</ul>` : ''}`).join('')}
+<p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
+<div class="card prose" id="faqg"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+<div class="card prose"><h2>${esc(C.more)}</h2><ul class="guides">${[...same, ...rest].map(o => `<li>${cLink(o)}</li>`).join('')}</ul><p><a href="${C.path}">${esc(C.h1)} →</a></p></div>
+<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
+      write(cp, page({
+        l, path: cp, alts: ca, title: x.title, desc: x.desc, h1: x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'curio-' + c.id + '-' + l, body, hero: null,
+        side: `<nav class="toc card"><b>${esc(C.toc)}</b>${x.sec.map((sc, i) => `<a href="#${hid(sc.h, i)}">${esc(sc.h)}</a>`).join('')}<a href="#faqg">${t.faqH}</a><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></nav><div class="ad-side" hidden></div>`,
+        crumbs: [[UI2[l].home, url.home(l)], [C.nav, C.path], [x.short]],
+        jsonld: [
+          { '@type': 'Article', headline: x.title, description: x.desc, inLanguage: l, url: SITE + cp, datePublished: '2026-12-22', dateModified: today, author: { '@type': 'Organization', name: t.brand, url: SITE + url.home(l) }, publisher: { '@type': 'Organization', name: t.brand, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, image: SITE + '/icon-512.png' },
+          { '@type': 'FAQPage', mainEntity: x.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+          { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: C.nav, item: SITE + C.path }, { '@type': 'ListItem', position: 3, name: x.short, item: SITE + cp }] },
+        ],
+      }));
+      pages.push([cp, ca]);
     }
   }
   // página "¿auroras esta noche en <país>?"
