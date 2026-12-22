@@ -470,3 +470,15 @@ button.fav[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
 .acc-l{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
 .acc-l i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px}
 @media(max-width:600px){.acc-c{grid-template-columns:repeat(15,1fr)}.acc-r{grid-template-columns:1fr}.acc-b{grid-template-columns:70px 1fr}.acc-b em{grid-column:2}}
+
+/* Palabras destacadas: verde suave en parte del título, negrita en los textos y línea de aurora en los subtítulos */
+:root{--s-g:#a5e8cd}
+html[data-theme=minimal]{--s-g:#dcecb0}
+html[data-theme=revista]{--s-g:#2f7d70}
+html[data-theme=revista] .hx,html[data-theme=revista] .phero{--s-g:#a5e8cd}
+h1 .au{font-style:normal;color:var(--s-g)}
+.phero h1 .au{text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.prose p .au,.prose li .au,.lead .au{font-weight:600;color:var(--ink)}
+.phero .lead .au{color:#fff}
+html:lang(es) article.prose h2{display:flex;gap:12px;align-items:stretch}
+html:lang(es) article.prose h2::before{content:'';flex:none;width:3px;border-radius:3px;background:linear-gradient(180deg,#2bf5a0,#b79bff);opacity:.75}

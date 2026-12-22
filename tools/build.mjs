@@ -1,5 +1,6 @@
 // Genera las páginas estáticas de public/ (inicio, destinos, privacidad, sitemap) en español e inglés.
 // Uso:  node tools/build.mjs   (el dominio, la analítica y AdSense se configuran en tools/site.json)
+import { applyMarks } from './marks.mjs';
 import fs from 'fs';
 import path from 'path';
 import { DESTINATIONS, SPOTS } from './destinations.mjs';
@@ -388,7 +389,7 @@ function homeNew(l) {
 function write(p, html) {
   const f = path.join(OUT, p.endsWith('/') ? p + 'index.html' : p);
   fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, html);
+  fs.writeFileSync(f, applyMarks(p, html));
 }
 
 const PRIV = {
