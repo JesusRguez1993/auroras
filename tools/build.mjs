@@ -17,6 +17,8 @@ import { HOME_NEW, SEO_HOME } from './home-new.mjs';
 import { TOURS, gygSearch, viatorSearch } from './affiliates.mjs';
 import { WIDGET } from './widget-page.mjs';
 import { PLANNER } from './planner-page.mjs';
+import { ACC } from './accuracy-page.mjs';
+import { LOG_DESTS } from '../src/ledger-dests.js';
 import { ROUTES } from './routes.mjs';
 import { TIPS, TIP_H, TIP_R } from './tips.mjs';
 import { TZ } from '../src/tz.js';
@@ -336,7 +338,7 @@ ${app ? '<p id="st"></p>' : ''}
 </details>
 ${side ? `<aside class="side">${side}</aside>` : ''}
 </main>
-<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
+<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 <script defer src="/ev.js?v=${V}"></script><script defer src="/fav.js?v=${V}"></script>
@@ -580,7 +582,7 @@ ${faqHtml(l, K.faq)}
       return { s: d.slug, n: dName(l, d), p: url.dest(l, d), la: d.lat, lo: d.lon, so: d.south ? 1 : 0, c: CLIMATE[d.slug].c, t: CLIMATE[d.slug].t, en,
         g: gygSearch(l, en + ' ' + (d.south ? T.south : T.aurora), cmp), v: viatorSearch(en + ' ' + (d.south ? 'aurora australis' : 'northern lights'), cmp),
         r: [...GUIDES.filter(g => g.route && g.dests.includes(d.slug) && g[l]).map(g => [g[l].short, GUIDE_INDEX[l].path_(g.slug[l])]), ...(ROUTES[d.slug] || []).filter(x => x.t[l] || x.t.en).map(x => [x.t[l] || x.t.en, x.url])], cg: GUIDES.filter(g => !g.route && g.dests && g.dests.includes(d.slug) && g[l]).map(g => [g[l].short, GUIDE_INDEX[l].path_(g.slug[l])]) }; });
-    const data = { l, loc: LANG_META[l].loc.replace('_', '-'), D, U: Object.fromEntries(Object.entries(U).filter(([, v]) => typeof v !== 'function')), G: { ropa: gp('ropa'), foto: gp('foto'), exc: gp('excursion') }, ins: CONF.insurance || null };
+    const data = { l, loc: LANG_META[l].loc.replace('_', '-'), D, U: Object.fromEntries(Object.entries(U).filter(([, v]) => typeof v !== 'function')), G: { ropa: gp('ropa'), foto: gp('foto'), exc: gp('excursion') }, ins: CONF.insurance ? { url: CONF.insurance.url, name: CONF.insurance.name[l] || CONF.insurance.name.en } : null };
     const fn = Object.fromEntries(Object.entries(U).filter(([, v]) => typeof v === 'function').map(([k, v]) => [k, v.toString()]));
     write(PL.path, page({ l, path: PL.path, alts: plAlts, title: PL.title, desc: PL.desc, h1: PL.h1, lead: PL.lead, app: false,
       crumbs: [[UI2[l].home, url.home(l)], [PL.short]],
@@ -588,6 +590,16 @@ ${faqHtml(l, K.faq)}
       scripts: `<script type="application/json" id="plData">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n<script>window.PLFN={${Object.entries(fn).map(([k, v]) => `${k}:${v}`).join(',')}}</script>\n<script defer src="/model.js?v=${V}"></script>\n<script defer src="/planner.js?v=${V}"></script>`,
       jsonld: [{ '@type': 'WebApplication', name: PL.h1, url: SITE + PL.path, inLanguage: l, applicationCategory: 'TravelApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } }] }));
     pages.push([PL.path, plAlts]); }
+  // registro público de aciertos
+  { const A = ACC[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ACC[x].path]));
+    const names = Object.fromEntries(LOG_DESTS.map(s => { const d = DESTINATIONS.find(x => x.slug === s); return [s, [dName(l, d), url.dest(l, d)]]; }));
+    const fns = Object.fromEntries(Object.entries(A.t).filter(([, v]) => typeof v === 'function').map(([k, v]) => [k, v.toString()]));
+    write(A.path, page({ l, path: A.path, alts: aAlts, title: A.title, desc: A.desc, h1: A.h1, lead: A.lead, app: false,
+      crumbs: [[UI2[l].home, url.home(l)], [A.short]],
+      body: `<div id="accOut"><div class="card"><p class="mute">…</p></div></div><div class="card prose"><h2>${esc(A.how[0])}</h2>${A.how[1].map(x => `<p>${esc(x)}</p>`).join('')}</div>`,
+      scripts: `<script type="application/json" id="accData">${JSON.stringify({ l, loc: LANG_META[l].loc.replace('_', '-'), names, t: Object.fromEntries(Object.entries(A.t).filter(([, v]) => typeof v !== 'function')) }).replace(/</g, '\\u003c')}</script>\n<script>window.ACCFN={${Object.entries(fns).map(([k, v]) => `${k}:${v}`).join(',')}}</script>\n<script defer src="/acc.js?v=${V}"></script>`,
+      jsonld: [{ '@type': 'WebPage', name: A.h1, url: SITE + A.path, inLanguage: l }] }));
+    pages.push([A.path, aAlts]); }
   // widget para otras webs
   { const W = WIDGET[l], wAlts = Object.fromEntries(LANGS.map(x => [x, WIDGET[x].path])), F = W.f;
     const def = l === 'es' || l === 'en' ? 'rovaniemi' : 'tromso';

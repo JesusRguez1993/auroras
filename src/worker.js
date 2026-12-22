@@ -18,6 +18,8 @@ import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, admi
 export { Votes } from './votes.js';
 export { Alerts } from './alerts.js';
 export { Inbox } from './inbox.js';
+export { Ledger } from './ledger.js';
+import { ledgerTick, ledgerRoute } from './ledger.js';
 
 // Web de prueba (wrangler --env dev): no se indexa, no cuenta en la analítica y lleva un aviso arriba.
 async function devAsset(req, env, url) {
@@ -50,6 +52,13 @@ export default {
       const h = { 'content-type': 'application/json', 'x-admin-key': req.headers.get('x-admin-key') || '' };
       const r = await fetch('https://nowaurora.com' + url.pathname + url.search, { method: req.method, headers: h, body: req.method === 'POST' ? await req.text() : undefined });
       return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+    }
+    // registro de aciertos: la web de prueba enseña el de nowaurora.com (ella no tiene tareas programadas)
+    if (url.pathname === '/api/ledger') {
+      try {
+        if (env.DEV) { const r = await fetch('https://nowaurora.com/api/ledger'); if (r.ok) return new Response(r.body, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } }); }
+        return await ledgerRoute(env);
+      } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
     if (url.pathname === '/api/ev') { try { return await evRoute(req, env); } catch (e) { return new Response(null, { status: 204 }); } }
     if (url.pathname === '/api/sighting' || url.pathname === '/api/sightings') {
@@ -124,6 +133,7 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(env.ALERTS.get(env.ALERTS.idFromName('global')).tick());
     ctx.waitUntil(healthCheck(env));
+    ctx.waitUntil(ledgerTick(env, ctx).catch(e => logApiError(env, ctx, 'ledger', e.message || e)));
   },
 };
 

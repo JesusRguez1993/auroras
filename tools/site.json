@@ -8,5 +8,6 @@
   "contact": "hola@nowaurora.com",
   "owner": "Jesús Manuel Rodríguez Mazo",
   "nif": "",
+  "insurance": { "url": "https://www.iatiseguros.com?r=58580198152096", "name": { "es": "Ver seguros IATI", "en": "See IATI insurance", "fr": "Voir les assurances IATI", "it": "Vedi le assicurazioni IATI", "de": "IATI-Versicherungen ansehen", "zh": "查看 IATI 保险" } },
   "indexNowKey": "2b9e01aa6bc70ad3476e476543411fdb"
 }
