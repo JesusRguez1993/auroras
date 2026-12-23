@@ -222,7 +222,7 @@ function photosMarkup(l, d) {
 <script defer src="/photos.js?v=${V}"></script>`;
 }
 function destLinks(l, current) {
-  const li = list => `<ul class="dest">${list.filter(d => d !== current).map(d => `<li${THUMBS[d.slug] ? ` class="ph" style="--ph:url(/img/fotos/${THUMBS[d.slug][0]}-600.jpg);--php:${THUMBS[d.slug][1]}"` : ''}><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
+  const li = list => `<ul class="dest">${list.filter(d => d !== current).map(d => `<li${THUMBS[d.slug] ? ` class="ph" style="--pi:url(/img/fotos/${THUMBS[d.slug][0]}-600.jpg);--php:${THUMBS[d.slug][1]}"` : ''}><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a> <span>${esc(dCountry(l, d))}</span><span class="pp" data-pp="${d.slug}"></span></li>`).join('')}</ul>`;
   return `<p class="ctry">${CTRY.map(c => `<a href="${cPath(l, c)}">${esc(c.t[l][0])}</a>`).join(' · ')}</p>` + li(DESTINATIONS.filter(d => !d.south)) + `<h3 class="dsouth">${esc(SOUTH_UI[l].homeH)}</h3><p class="mute">${esc(SOUTH_UI[l].homeP)}</p>` + li(DESTINATIONS.filter(d => d.south));
 }
 
@@ -351,6 +351,7 @@ ${app ? `<script defer src="/vendor/leaflet.js"></script>
 ${l !== 'es' && l !== 'en' ? `<script defer src="/i18n.js?v=${V}"></script>\n` : ''}
 <script defer src="/app.js?v=${V}"></script>` : ''}
 ${scripts}
+<script>(function(){var u=document.querySelectorAll('ul.dest');if(!u.length)return;var on=function(x){x.classList.add('on')};if(!('IntersectionObserver'in window))return u.forEach(on);var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){on(e.target);o.unobserve(e.target)}})},{rootMargin:'600px'});u.forEach(function(x){o.observe(x)})})()</script>
 </body>
 </html>
 `;
@@ -360,7 +361,8 @@ ${scripts}
 function homeNew(l) {
   const T = HOME_NEW[l];
   const dests = DESTINATIONS.filter(d => !d.south).map(d => ({ s: d.slug, n: dName(l, d), c: dCountry(l, d), u: url.dest(l, d), k: kpNeed(d.lat, d.lon).k, ...(THUMBS[d.slug] ? { ph: `/img/fotos/${THUMBS[d.slug][0]}-600.jpg` } : {}) }));
-  const top = `<section class="hx">
+  const top = `<script>window.HXF={s:fetch('/api/summary?p=0').then(r=>r.json()),k:fetch('/api/kp',{cache:'no-store'})}</script>
+<section class="hx">
 <div class="hx-row"><span class="hx-live"><i></i>${esc(T.live)} · <span id="hxT">–</span></span><span class="hx-lv1" id="hxLv1"></span></div>
 <div class="hx-row hx-tt"><h1>${esc(T.h1)}</h1><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b></div></div>
 <div class="hx-bar" role="img" aria-labelledby="hxKpL"><i id="hxNd"></i></div>
@@ -369,7 +371,7 @@ function homeNew(l) {
 <p class="hx-free">${esc(T.free)}</p>
 </section>
 <section class="hx-look"><div class="hx-hd"><h2>${esc(T.lookH)}</h2><a href="#destinos">${esc(T.all)}</a></div>
-<div class="hx-cards" id="hxCards">${dests.slice(0, 6).map(d => `<a class="hx-c" href="${d.u}"><span class="hx-p" data-s="${d.s}">${esc(T.loading)}</span><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`).join('')}</div></section>
+<div class="hx-cards" id="hxCards">${dests.slice(0, 6).map(d => `<a class="hx-c${d.ph ? ' ph' : ''}" href="${d.u}"${d.ph ? ` style="--ph:url(${d.ph})"` : ''}><span class="hx-p" data-s="${d.s}">${esc(T.loading)}</span><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`).join('')}</div></section>
 <div class="hx-tabs" id="hxTabs" role="group" aria-label="${esc(T.mapH)}">${T.tabs.map((x, i) => `<button type="button" data-i="${i}"${i ? '' : ' class="on"'}>${esc(x[0])}</button>`).join('')}</div>`;
   const after = `<div class="card"><h2>${esc(T.kpH)}</h2><div class="kpchart" id="hxKpc"></div><div class="kpleg"><span id="hxKpd"></span><span>▮ ${esc(T.kpLeg[0])} · ▯ ${esc(T.kpLeg[1])}</span></div></div>
 <div class="card" id="hxSeenC"><h2>${esc(T.seenH)}</h2><ul class="hx-seen" id="hxSeen"><li class="mute">…</li></ul>

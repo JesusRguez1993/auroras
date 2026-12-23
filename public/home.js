@@ -12,7 +12,7 @@
   // ---------- velocímetro y barras de Kp ----------
   async function kp() {
     try {
-      const r = await fetch('/api/kp', { cache: 'no-store' }); if (!r.ok) throw 0;
+      const r = await ((window.HXF && HXF.k) || fetch('/api/kp', { cache: 'no-store' })); if (window.HXF) HXF.k = null; if (!r.ok) throw 0;
       const s = await r.json(), now = Date.now(), cur = s.kp1m != null ? s.kp1m : s.hp30;
       $('hxT').textContent = hm(now);
       if (cur != null) {
@@ -42,7 +42,7 @@
   async function look() {
     try {
       const g = p => fetch('/api/summary?p=' + p).then(r => r.json());
-      const j = await g(0);
+      const j = await ((window.HXF && HXF.s) || g(0)); if (window.HXF) HXF.s = null;
       if (j.parts > 1) (await Promise.all(Array.from({ length: j.parts - 1 }, (_, i) => g(i + 1).catch(() => ({ d: {} }))))).forEach(x => Object.assign(j.d, x.d));
       let F = []; try { F = JSON.parse(localStorage.getItem('aur-fav') || '[]'); } catch (e) {}
       const all = D.dests.map(d => ({ ...d, r: j.d[d.s] })).filter(d => d.r).map(d => ({ ...d, v: Math.max(d.r.now, d.r.best || 0), f: F.includes(d.s) })).sort((a, b) => b.v - a.v);
