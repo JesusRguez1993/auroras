@@ -1,5 +1,5 @@
-// Cuenta de X de NowAurora: publica sola cuando hay actividad (cron cada 30 min).
-// Solo actúa si existen los cuatro secretos X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET (los pone Jesús en Cloudflare).
+// Cuentas de X y Bluesky de NowAurora: publican solas cuando hay actividad (cron cada 30 min).
+// X solo con los secretos X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET; Bluesky con BSKY_HANDLE y BSKY_APP_PASSWORD (los pone Jesús en Cloudflare).
 // Reglas: aviso de tormenta cuando la Kp de ahora llega a 5, 6, 7… (sube de nivel, o repite tras 6 h); resumen de la tarde
 // (una vez al día, 17-19 UTC) si la previsión de la noche llega a Kp 5. Máximo 4 publicaciones al día. Estado en Inbox (kv).
 import { getData, space } from './data.js';
@@ -34,8 +34,25 @@ export async function xPost(env, text) {
   return r.json();
 }
 
+// ---------- Bluesky (gratis): sesión con contraseña de aplicación y post con el enlace marcado (facet) ----------
+export async function bskyPost(env, text) {
+  const B = 'https://bsky.social/xrpc/';
+  const r0 = await fetch(B + 'com.atproto.server.createSession', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: env.BSKY_HANDLE, password: env.BSKY_APP_PASSWORD }) });
+  if (!r0.ok) throw new Error('bsky login ' + r0.status);
+  const ses = await r0.json(), enc = new TextEncoder(), facets = [];
+  for (const m of text.matchAll(/nowaurora\.com|#\w+/g)) {
+    const a = enc.encode(text.slice(0, m.index)).length, b = a + enc.encode(m[0]).length;
+    facets.push({ index: { byteStart: a, byteEnd: b }, features: [m[0][0] === '#' ? { $type: 'app.bsky.richtext.facet#tag', tag: m[0].slice(1) } : { $type: 'app.bsky.richtext.facet#link', uri: 'https://nowaurora.com/' }] });
+  }
+  const r = await fetch(B + 'com.atproto.repo.createRecord', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + ses.accessJwt },
+    body: JSON.stringify({ repo: ses.did, collection: 'app.bsky.feed.post', record: { $type: 'app.bsky.feed.post', text, facets, langs: ['en'], createdAt: new Date().toISOString() } }) });
+  if (!r.ok) throw new Error('bsky post ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  return r.json();
+}
+
 export async function socialTick(env, ctx) {
-  if (!env.X_API_KEY || !env.X_API_SECRET || !env.X_ACCESS_TOKEN || !env.X_ACCESS_SECRET || env.DEV) return;
+  const hasX = env.X_API_KEY && env.X_API_SECRET && env.X_ACCESS_TOKEN && env.X_ACCESS_SECRET, hasB = env.BSKY_HANDLE && env.BSKY_APP_PASSWORD;
+  if ((!hasX && !hasB) || env.DEV) return;
   const ib = env.INBOX.get(env.INBOX.idFromName('global')), AM = globalThis.AuroraModel;
   const S = await getData(ctx, '/api/space', 180, space); if (!S || !S.kp) return;
   const now = Date.now(), day = new Date(now).toISOString().slice(0, 10);
@@ -53,6 +70,11 @@ export async function socialTick(env, ctx) {
       if (pk >= 4.67) { text = xText.outlook(Math.round(pk * 10) / 10, new Date(pt).toISOString().slice(11, 16)); st.outlook = true; }
     }
   }
-  if (text) { await xPost(env, text); st.n++; st.last = now; }
+  if (text) {
+    const out = await Promise.allSettled([hasX ? xPost(env, text) : null, hasB ? bskyPost(env, text) : null]);
+    st.n++; st.last = now;
+    const bad = out.filter(o => o.status === 'rejected').map(o => o.reason.message);
+    if (bad.length) { await ib.kvSet('x:state', JSON.stringify(st)); throw new Error(bad.join(' | ')); }
+  }
   await ib.kvSet('x:state', JSON.stringify(st));
 }
