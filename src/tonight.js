@@ -172,3 +172,41 @@ export function regionRowRewriter(ctx) {
     },
   };
 }
+
+// Páginas por país (Noruega, Finlandia, Suecia, Islandia, Canadá): el mejor destino del país esta noche (data-ds), en los 6 idiomas.
+const CQ = {
+  es: n => `¿Auroras hoy en ${n}?`, en: n => `Northern lights in ${n} tonight?`, fr: n => `Des aurores ce soir ${n === 'Canada' ? 'au' : 'en'} ${n} ?`,
+  it: n => `Aurora stanotte in ${n}?`, de: n => `Polarlichter heute Nacht in ${n}?`, zh: n => `今晚${n}能看到极光吗？`,
+};
+const CBEST = { es: 'El mejor sitio esta noche: ', en: 'Best place tonight: ', fr: 'Meilleur endroit ce soir : ', it: 'Il posto migliore stanotte: ', de: 'Bester Ort heute Nacht: ', zh: '今晚最佳地点：' };
+const CTT = {
+  es: (n, p) => `¿Auroras hoy en ${n}? ${p} % esta noche · previsión en directo | NowAurora`,
+  en: (n, p) => `Northern lights in ${n} tonight? ${p}% · live forecast | NowAurora`,
+  fr: (n, p) => `Aurores ce soir ${n === 'Canada' ? 'au' : 'en'} ${n} ? ${p} % · prévisions en direct | NowAurora`,
+  it: (n, p) => `Aurora stanotte in ${n}? ${p}% · previsioni in diretta | NowAurora`,
+  de: (n, p) => `Polarlichter heute Nacht in ${n}? ${p} % · Live-Vorhersage | NowAurora`,
+  zh: (n, p) => `今晚${n}极光概率 ${p}% · 实时预报 | NowAurora`,
+};
+async function countryData(ctx, e) {
+  const l = V[e.getAttribute('data-l')] ? e.getAttribute('data-l') : 'en', ds = (e.getAttribute('data-ds') || '').split(',').filter(Boolean);
+  const names = (e.getAttribute('data-dn') || '').split('|');
+  let best = null;
+  const parts = [...new Set(ds.map(s => Math.floor(DESTINATIONS.findIndex(d => d.slug === s) / SUMMARY_PART)).filter(p => p >= 0))];
+  const S = Object.assign({}, ...(await Promise.all(parts.map(p => getData(ctx, '/api/summary?p=' + p, 900, () => summary(ctx, p)).then(x => (x && x.d) || {}).catch(() => ({}))))));
+  ds.forEach((s, i) => { const o = S[s]; if (o && o.now != null) { const v = Math.max(o.now, o.best ?? 0); if (!best || v > best.v) best = { s, o, v, dn: names[i] || s }; } });
+  return best ? { l, n: e.getAttribute('data-n') || '', ...best } : null;
+}
+export function countryRewriter(ctx) {
+  return {
+    async element(e) {
+      try {
+        const r = await countryData(ctx, e); if (!r) return;
+        const body = verdictText(r.l, r.dn, r.s, r.o), i = body.search(/[?？]/);
+        e.setInnerContent(`${CQ[r.l](r.n)} ${CBEST[r.l]}${r.dn}. ${i > 0 ? body.slice(i + 1).trim() : body}`);
+      } catch (err) { /* frase fija */ }
+    },
+  };
+}
+export function countryTitleRewriter(ctx) {
+  return { async element(e) { try { const r = await countryData(ctx, e); if (r) e.setInnerContent(CTT[r.l](r.n, r.v)); } catch (err) { /* título fijo */ } } };
+}

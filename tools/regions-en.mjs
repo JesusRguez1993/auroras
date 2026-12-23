@@ -8,7 +8,7 @@ export const HUBS = {
     desc: 'Will the northern lights be visible in the US tonight? Live Kp forecast and the Kp each state needs, from Alaska and Minnesota to Michigan, New York and Washington, with the best dark-sky places.',
     h1: 'Northern lights tonight in the US?',
     lead: 'Alaska sees the aurora most clear nights in winter. In the lower 48, the northern-tier states see it a few times a year, and strong storms like May and October 2024 bring it as far south as Texas and Florida. Here is tonight\'s chance, state by state.' },
-  canada: { path: '/en/northern-lights-canada-tonight/', name: 'Canada', short: 'Northern lights in Canada tonight', tz: 'America/Toronto', r: [43.65, -79.38, 'Toronto, Ontario'],
+  canada: { path: '/en/northern-lights/canada/', name: 'Canada', short: 'Northern lights in Canada', tz: 'America/Toronto', r: [43.65, -79.38, 'Toronto, Ontario'],
     title: 'Northern lights tonight in Canada: live forecast by province',
     desc: 'Will the northern lights be visible in Canada tonight? Live Kp forecast and the Kp each province needs, from Alberta and Manitoba to Ontario, Quebec and the Maritimes, with the best dark-sky preserves.',
     h1: 'Northern lights tonight in Canada?',

@@ -534,6 +534,7 @@ ${guidesMini(l, d)}
     pages.push([C.path, ca]);
   }
   // EE. UU., Canadá e Irlanda: «¿auroras esta noche en <estado/provincia>?» (solo inglés; frase de esta noche en src/tonight.js)
+  let provTable = '';
   if (l === 'en') {
     const kOf = R => ({ kn: (KP_FIX[R.slug] || {}).kn ?? kpNeed(R.n[0], R.n[1]).k, k: (KP_FIX[R.slug] || {}).k ?? kpNeed(R.r[0], R.r[1]).k });
     const word = R => R.hub === 'canada' ? 'province' : R.hub === 'usa' ? 'state' : 'country';
@@ -581,6 +582,7 @@ ${faqHtml(l, faq)}${more(R)}${guidesMini(l)}`;
         [`When were the northern lights last seen across ${H.name}?`, `The most widely seen recent displays were on 10-11 May 2024 and 10 October 2024, two extreme geomagnetic storms that brought the aurora over almost the whole country.`],
       ];
       const table = `<table class="dk"><thead><tr><th>${unit === 'state' ? 'State' : 'Province'}</th><th>Kp needed (north / ${unit === 'state' ? 'main city' : 'main city'})</th><th>Tonight</th></tr></thead><tbody>${rs.map(({ R, K }) => `<tr><td><a href="${R.path}">${esc(R.name)}</a></td><td>Kp ${K.kn} / ${K.k} <span class="mute">(${esc(R.r[2])})</span></td><td><span class="rv"${tonAttr(R, K)}>–</span></td></tr>`).join('')}</tbody></table>`;
+      if (hid === 'canada') { provTable = `<div class="card prose" id="provinces"><h2>Tonight, province by province</h2><p>The "Tonight" column compares tonight's Kp forecast with the Kp each province needs: first in the north of the province, then around its main city. It updates through the day.</p>${table}</div>`; continue; } // las provincias van en la página de Canadá
       const otherHub = Object.entries(HUBS).filter(([x]) => x !== hid).map(([, X]) => `<a href="${X.path}">${esc(X.short)}</a>`).join(' · ');
       const body = `<div class="card prose"><h2>Tonight, ${unit} by ${unit}</h2><p>The "Tonight" column compares tonight's Kp forecast with the Kp each ${unit} needs: first in the north of the ${unit}, then around its main city. It updates through the day.</p>${table}
 <h2>How to make the most of a good night</h2><p>Drive away from city lights to a spot with a clear, low view to the north, such as a lake shore or open fields. Give your eyes 15 minutes to adapt to the dark, and take a test photo north in night mode: the camera sees the colour before you do.</p><p>Kp is a 0 to 9 scale of geomagnetic activity. See the value right now and the 3-day forecast on the <a href="${KP.en.path}">live Kp index page</a>. For trips to see the aurora overhead, look at <a href="${cPath(l, CTRY.find(c => c.id === 'canada') || CTRY[0])}">Yellowknife, Whitehorse</a> and <a href="${url.dest(l, DESTINATIONS.find(d => d.slug === 'fairbanks'))}">Fairbanks</a>.</p></div>
@@ -611,7 +613,8 @@ ${faqHtml(l, faq)}<div class="card prose"><h2>More</h2><p class="ctry">${otherHu
 ${faqHtml(l, faq)}
 ${guidesMini(l)}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l)}</div>`;
-    write(cp, page({ l, path: cp, alts: cAlts, title: U.title(cn), desc: U.desc(cn, ds.slice(0, 3).map(d => dName(l, d)).join(', ')), h1: U.h1(cn), lead: '', body, og: 'ctry-' + c.id + '-' + l,
+    const cAttr = ` data-c="${c.id}" data-ds="${ds.map(d => d.slug).join(',')}" data-dn="${esc(ds.map(d => dName(l, d)).join('|'))}" data-n="${esc(cn)}" data-l="${l}"`;
+    write(cp, page({ l, path: cp, alts: cAlts, title: U.title(cn), desc: U.desc(cn, ds.slice(0, 3).map(d => dName(l, d)).join(', ')), h1: U.h1(cn), lead: '', leadHtml: `<p class="lead tonight"${cAttr}>${esc(U.live(cn))}</p>`, titleD: cAttr, body: body + (l === 'en' && c.id === 'canada' ? provTable : ''), og: 'ctry-' + c.id + '-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [cn]],
       data: { lat: d0.lat, lon: d0.lon, place: `${dName(l, d0)}, ${dCountry(l, d0)}`, dest: d0.slug, tz: TZ[d0.slug] },
       jsonld: [
