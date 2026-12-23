@@ -302,6 +302,7 @@ ${alts.en ? `<link rel="alternate" hreflang="x-default" href="${SITE}${alts.en}"
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="${LANG_META[l].loc}">
 <meta name="theme-color" content="#050b16">
+<meta name="p:domain_verify" content="5f02f9bdb1b35e67b909bc5d6363cc92">
 <script>try{var th=localStorage.getItem('aur-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}</script>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
