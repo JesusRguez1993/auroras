@@ -13,6 +13,7 @@ import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
 import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, revgeo, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
 import { socialTick } from './social.js';
+import { botRoute } from './bskybot.js';
 import { tonightRewriter, titleRewriter, homeCardRewriter, homeKpRewriter, regionRewriter, regionTitleRewriter, regionRowRewriter, countryRewriter, countryTitleRewriter } from './tonight.js';
 import { widgetRoute } from './widget.js';
 import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError, evRoute } from './admin.js';
@@ -61,6 +62,7 @@ export default {
         return await ledgerRoute(env);
       } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
+    if (url.pathname === '/api/bot') { try { return await botRoute(req, env); } catch (e) { return new Response(JSON.stringify({ error: String(e.message || e).slice(0, 300) }), { status: 502, headers: { 'content-type': 'application/json' } }); } }
     if (url.pathname === '/api/ev') { try { return await evRoute(req, env); } catch (e) { return new Response(null, { status: 204 }); } }
     if (url.pathname === '/api/sighting' || url.pathname === '/api/sightings') {
       try { return await sightingRoute(req, env); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
