@@ -12,7 +12,7 @@
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
 import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, revgeo, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
-import { tonightRewriter, titleRewriter, homeCardRewriter, homeKpRewriter } from './tonight.js';
+import { tonightRewriter, titleRewriter, homeCardRewriter, homeKpRewriter, regionRewriter, regionTitleRewriter, regionRowRewriter } from './tonight.js';
 import { widgetRoute } from './widget.js';
 import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError, evRoute } from './admin.js';
 export { Votes } from './votes.js';
@@ -44,7 +44,7 @@ export default {
       const r = await (env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req));
       // Páginas de destino: la primera frase lleva las cifras de esta noche
       if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('text/html')) return r;
-      return new HTMLRewriter().on('title[data-d]', titleRewriter(ctx)).on('p.tonight[data-d]', tonightRewriter(ctx)).on('#hxCards span.hx-p[data-s]', homeCardRewriter(ctx)).on('b#hxKp', homeKpRewriter(ctx)).transform(r);
+      return new HTMLRewriter().on('title[data-d]', titleRewriter(ctx)).on('p.tonight[data-d]', tonightRewriter(ctx)).on('#hxCards span.hx-p[data-s]', homeCardRewriter(ctx)).on('b#hxKp', homeKpRewriter(ctx)).on('title[data-k]', regionTitleRewriter(ctx)).on('p.tonight[data-k]', regionRewriter(ctx)).on('span.rv[data-k]', regionRowRewriter(ctx)).transform(r);
     }
     // Web de prueba: el panel privado lee y escribe los datos reales de nowaurora.com (la clave la comprueba la web real).
     // (salvo las fotos, que se prueban con los datos propios de la web de prueba)

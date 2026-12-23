@@ -484,3 +484,5 @@ h1 .au{font-style:normal;color:var(--s-g)}
 .phero .lead .au{color:#fff}
 article.prose h2{display:flex;gap:12px;align-items:stretch}
 article.prose h2::before{content:'';flex:none;width:3px;border-radius:3px;background:linear-gradient(180deg,#2bf5a0,#b79bff);opacity:.75}
+.rv{font-weight:600;white-space:nowrap}.rv.lv0{color:var(--mute)}.rv.lv1{color:#ffe628}.rv.lv2{color:#c8ff3c}.rv.lv3{color:#2bf5a0}
+html[data-theme=revista] .rv.lv1{color:#9a7b00}html[data-theme=revista] .rv.lv2{color:#4f7a00}html[data-theme=revista] .rv.lv3{color:#0b7a55}

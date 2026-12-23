@@ -120,3 +120,52 @@ export function homeKpRewriter(ctx) {
     },
   };
 }
+
+// Páginas «¿auroras esta noche en <estado/provincia>?» (tools/regions-en.mjs): veredicto con el pico de Kp previsto
+// para la noche local, frente a la Kp que hace falta en el norte (data-kn) y en la ciudad de referencia (data-k).
+const H = (t, tz) => { try { return +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: tz }).format(new Date(t)) % 24; } catch { return new Date(t).getUTCHours(); } };
+async function regionData(ctx, e) {
+  const k = +e.getAttribute('data-k'), kn = +(e.getAttribute('data-kn') || k), tz = e.getAttribute('data-tz') || 'UTC';
+  if (!isFinite(k)) return null;
+  const S = await getData(ctx, '/api/space', 180, space), AM = globalThis.AuroraModel, now = Date.now();
+  if (!S || !S.kp || !S.kp.length) return null;
+  const night = t => { const h = H(t, tz); return h >= 17 || h < 8; };
+  // la noche que viene (o la de ahora): las próximas horas oscuras en las 20 h siguientes, cortando al amanecer
+  let pk = null, pt = null, started = false;
+  for (let t = now; t < now + 20 * 36e5; t += 36e5) {
+    if (night(t)) { started = true; const v = AM.kpAt(S, t); if (v != null && (pk == null || v > pk)) { pk = v; pt = t; } }
+    else if (started) break;
+  }
+  const cur = AM.kpAt(S, now);
+  if (pk == null) return null;
+  const r1 = x => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, '');
+  return { k, kn, tz, pk, pt, cur, r1, lv: pk >= k ? 3 : pk >= kn ? 2 : pk >= kn - 1 ? 1 : 0 };
+}
+const RV = ['Unlikely', 'Unlikely, watch the north', 'Possible in the north', 'Possible across most of it'];
+export function regionRewriter(ctx) {
+  return {
+    async element(e) {
+      try {
+        const r = await regionData(ctx, e); if (!r) return;
+        const n = e.getAttribute('data-n') || '', np = e.getAttribute('data-np') || '', ref = e.getAttribute('data-ref') || '', w = whenText('en', r.pt, r.tz);
+        const v = ['Unlikely tonight', 'Unlikely, but keep an eye on the north', `Possible in the north${np ? ` (around ${np})` : ''}`, `Yes, it is possible across much of ${n}`][r.lv];
+        e.setInnerContent(`Northern lights in ${n} tonight? ${v}: the forecast peaks at Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, and ${n} needs about Kp ${r.kn} in the north${ref ? ` and Kp ${r.k} around ${ref}` : ''}.${r.cur != null ? ` Right now, Kp ${r.r1(r.cur)}.` : ''}${r.lv < 2 ? ' Turn on alerts and we will tell you if it changes.' : ' You also need clear skies and a dark view to the north.'}`);
+        e.setAttribute('data-lv', String(r.lv));
+      } catch (err) { /* se queda la frase fija */ }
+    },
+  };
+}
+export function regionTitleRewriter(ctx) {
+  return {
+    async element(e) {
+      try { const r = await regionData(ctx, e); if (r) e.setInnerContent(`Northern lights ${e.getAttribute('data-n')} tonight: Kp ${r.r1(r.pk)} forecast · live | NowAurora`); } catch (err) { /* título fijo */ }
+    },
+  };
+}
+export function regionRowRewriter(ctx) {
+  return {
+    async element(e) {
+      try { const r = await regionData(ctx, e); if (r) { e.setInnerContent(RV[r.lv]); e.setAttribute('class', 'rv lv' + r.lv); } } catch (err) { /* «–» */ }
+    },
+  };
+}
