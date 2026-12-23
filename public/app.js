@@ -143,7 +143,7 @@ function drawDial(i0,N,r){const d=$('dial');if(!d)return;dialI0=i0;dialN=N;
   const b=P[best-i0],dh=selH-i0,tm=hmP(r.t),wd=new Date(r.t).toLocaleDateString(LOC,tzo({weekday:'short'}));
   s+='<text x="'+C+'" y="'+(C-30)+'" class="dsm">'+esc(dh===0?tx('ahora','now'):wd+' · +'+dh+' h')+'</text>';
   s+='<text x="'+C+'" y="'+(C+6)+'" class="dbig">'+esc(tm)+'</text>';
-  s+='<text x="'+C+'" y="'+(C+32)+'" class="dpct" fill="'+(solid(r.p)||'var(--mute)')+'">'+pct(r.p)+'</text>';
+  {const kd=kpAt(r.t);s+='<text x="'+C+'" y="'+(C+32)+'" class="dpct"><tspan fill="'+(solid(r.p)||'var(--mute)')+'">'+pct(r.p)+'</tspan>'+(kd==null?'':'<tspan class="dkp" fill="var(--mute)"> · Kp '+esc(kd.toLocaleString(LOC,{maximumFractionDigits:1}))+'</tspan>')+'</text>';}
   if(b.p>=.03)s+='<text x="'+C+'" y="'+(C+54)+'" class="dsm">★ '+esc(hmP(b.t))+' · '+pct(b.p)+'</text>';
   d.innerHTML=s;d.setAttribute('aria-valuetext',fmtT(r.t)+' · '+pct(r.p));}
 function render(){
@@ -159,12 +159,20 @@ function render(){
   const F=[[tx('Actividad auroral','Aurora activity'),r.a],[tx('Oscuridad','Darkness'),r.dk],[tx('Cielo despejado','Clear sky'),r.clear],[tx('Luna','Moon'),r.moon]];
   $('factors').innerHTML=F.map(([n,v])=>'<div class="f"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div><span>'+pct(v)+'</span></div>').join('');
   // reloj de 36 horas: empieza arriba (ahora) y sigue como las agujas; tocar o girar elige la hora
+  renderKp(r,selH===i0);
   drawDial(i0,N,r);{const hp=$('hxPlace');if(hp)hp.textContent=placeName();}
   const obsRow=wx.obs?'<tr><td><b>'+tx('Observado FMI','FMI observed')+'</b> ('+Math.round(wx.obs.dist)+' km, '+esc(hmP(wx.obs.t))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+tx('/8 octas','/8 oktas')+'</td></tr>':'';
   const errRows=Object.entries(wx.errs||{}).filter(([k,v])=>v).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td colspan="4" class="ko">✗ '+esc(v)+'</td></tr>').join('');
   $('mods').innerHTML=obsRow+r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')+errRows||'<tr><td colspan="5">'+tx('Sin datos','No data')+'</td></tr>';
   renderSpace(r);renderHeat(r.t);renderFresh();
 }
+// Kp de la hora elegida frente al que hace falta en este sitio (misma barra que la portada)
+function renderKp(r,isNow){const el=$('kpRow');if(!el||!pt)return;const k=kpAt(r.t);if(k==null){el.innerHTML='';return;}
+  const need=Math.min(9,Math.max(1,Math.ceil((62.5-Math.abs(magLat(pt.lat,pt.lon)))/2))),f=x=>x.toLocaleString(LOC,{maximumFractionDigits:1}),L=x=>(Math.min(9,Math.max(0,x))/9*100).toFixed(1)+'%';
+  const lv=k>=need+2?[tx('Actividad de sobra para aquí','Plenty of activity for here'),'ok2']:k>=need?[tx('Actividad suficiente para aquí','Enough activity for here'),'ok']:k>=need-1?[tx('Justo por debajo de lo necesario','Just below what is needed'),'mid']:[tx('Falta actividad para verla aquí','Not enough activity to see it here'),'lo'];
+  el.innerHTML='<div class="kp-h"><span class="kp-n">Kp <b>'+esc(f(k))+'</b> <small>'+esc(isNow?tx('ahora','now'):hmP(r.t))+'</small></span><span class="kp-lv '+lv[1]+'">'+esc(lv[0])+'</span></div>'+
+    '<div class="hx-bar kpb" role="img" aria-label="Kp '+esc(f(k))+' · '+esc(tx('aquí basta con Kp ','Kp needed here: ')+need)+'"><u style="left:'+L(need)+'"></u><i style="left:'+L(k)+'"></i></div>'+
+    '<div class="kp-s"><span class="'+(need<=2?'a0':need>=7?'a1':'')+'" style="left:'+L(need)+'">'+esc(tx('aquí basta con Kp ','Kp needed here: ')+need)+'</span></div>';}
 function renderSpace(r){
   const s=space||{},kpNow=kpAt(Date.now());
   const next=(s.kp||[]).filter(x=>x.t>Date.now()-3*36e5&&x.t<Date.now()+24*36e5).map(x=>x.kp);

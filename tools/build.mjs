@@ -176,6 +176,7 @@ function appMarkup(l) {
 </div>
 <div class="actions"><button type="button" id="share">${ICON.share}${esc(u.share)}</button><button type="button" class="alt" id="alert" aria-expanded="false">${ICON.bell}${esc(u.alert)}</button></div>
 <div id="alertBox" hidden></div>
+<div class="kprow" id="kpRow"></div>
 <div id="factors"></div>
 <div class="dialw"><svg id="dial" viewBox="0 0 300 300" tabindex="0" role="slider" aria-label="${esc(t.h36)}"></svg></div>
 </section>

@@ -486,3 +486,14 @@ article.prose h2{display:flex;gap:12px;align-items:stretch}
 article.prose h2::before{content:'';flex:none;width:3px;border-radius:3px;background:linear-gradient(180deg,#2bf5a0,#b79bff);opacity:.75}
 .rv{font-weight:600;white-space:nowrap}.rv.lv0{color:var(--mute)}.rv.lv1{color:#ffe628}.rv.lv2{color:#c8ff3c}.rv.lv3{color:#2bf5a0}
 html[data-theme=revista] .rv.lv1{color:#9a7b00}html[data-theme=revista] .rv.lv2{color:#4f7a00}html[data-theme=revista] .rv.lv3{color:#0b7a55}
+
+/* Kp en la tarjeta de un sitio: barra como la de la portada + marca del Kp que hace falta aquí */
+.kprow{margin:6px 0 14px;padding:12px 0 4px;border-top:1px solid var(--line,rgba(255,255,255,.08))}
+.kprow .kp-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.kprow .kp-n{font:700 22px/1 var(--head)}.kprow .kp-n b{color:#ffe628}.kprow .kp-n small{font:500 13px var(--body,inherit);color:var(--mute);margin-left:4px}
+.kprow .kp-lv{font-weight:700;font-size:14px}.kp-lv.ok2,.kp-lv.ok{color:#5ef0a8}.kp-lv.mid{color:#ffe628}.kp-lv.lo{color:var(--mute)}
+.kprow .hx-bar{height:10px;margin:12px 0 4px}.kprow .hx-bar i{top:-5px;height:20px;width:5px;margin-left:-2px}
+.kprow .hx-bar u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed rgba(255,255,255,.85);margin-left:-1px}
+.kprow .kp-s{position:relative;height:18px;font-size:12px;color:var(--mute)}.kprow .kp-s span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.kprow .kp-s span.a0{transform:translateX(-6px)}.kprow .kp-s span.a1{transform:translateX(calc(-100% + 6px))}
+.dkp{font-size:.6em;font-weight:600}
