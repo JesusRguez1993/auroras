@@ -38,13 +38,15 @@ function facets(text) {
 }
 
 // tarjeta del enlace (título, descripción e imagen OG de la página)
-async function card(link, jwt) {
-  const h = await (await fetch(link, { headers: { 'user-agent': 'NowAuroraBot/1.0' } })).text();
+// las páginas propias se leen de los archivos de la web (pedirse a sí mismo desde el Worker no funciona)
+const get = (env, u) => (new URL(u).hostname.endsWith('nowaurora.com') ? env.ASSETS.fetch(new Request(new URL(new URL(u).pathname, 'https://nowaurora.com'))) : fetch(u, { headers: { 'user-agent': 'NowAuroraBot/1.0' } }));
+async function card(env, link, jwt) {
+  const h = await (await get(env, link)).text();
   const meta = p => { const m = h.match(new RegExp(`<meta[^>]+property="og:${p}"[^>]+content="([^"]*)"`)); return m ? m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : ''; };
   const ext = { uri: link, title: meta('title').slice(0, 300), description: meta('description').slice(0, 1000) };
   const img = meta('image');
   if (img) {
-    const ir = await fetch(new URL(img, link));
+    const ir = await get(env, new URL(img, link).href);
     if (ir.ok) {
       const up = await fetch(B + 'com.atproto.repo.uploadBlob', { method: 'POST', headers: { authorization: 'Bearer ' + jwt, 'content-type': ir.headers.get('content-type') || 'image/jpeg' }, body: await ir.arrayBuffer() });
       if (up.ok) ext.thumb = (await up.json()).blob;
@@ -84,7 +86,7 @@ export async function botRoute(req, env) {
     if (!text || [...new Intl.Segmenter().segment(text)].length > 300) return J({ error: 'texto' }, 400);
     const rec = { text, facets: facets(text), langs: q.langs || ['en'] };
     if (q.reply) rec.reply = q.reply;
-    if (q.link) rec.embed = await card(q.link, s.jwt);
+    if (q.link) rec.embed = await card(env, q.link, s.jwt);
     return createRecord(s, 'app.bsky.feed.post', rec);
   }
   if (q.op === 'record') {
