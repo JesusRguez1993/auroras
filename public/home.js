@@ -58,18 +58,21 @@
   }
 
   // ---------- mapa: pestañas por región y línea del límite sur ----------
-  const map = window.AURMAP;
-  const tabs = $('hxTabs'), mapEl = $('map');
-  if (map && mapEl) {
-    mapEl.parentElement.insertBefore(tabs, mapEl);
-    const mh = document.createElement('h2'); mh.textContent = T.mapH; tabs.before(mh);
-    const h2 = document.createElement('h2'); h2.className = 'hx-you'; h2.innerHTML = `${esc(T.yourH)} <b id="hxPlace"></b>`;
-    document.querySelector('.card.search').before(h2);
-  } else tabs.hidden = true;
-  tabs.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || !map) return;
-    tabs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    const t = T.tabs[+b.dataset.i]; map.setView([t[1], t[2]], t[3]);
+  // el mapa (app.js) se carga después de este archivo: se engancha cuando el documento está listo
+  document.addEventListener('DOMContentLoaded', () => {
+    const map = window.AURMAP;
+    const tabs = $('hxTabs'), mapEl = $('map');
+    if (map && mapEl) {
+      mapEl.parentElement.insertBefore(tabs, mapEl);
+      const mh = document.createElement('h2'); mh.textContent = T.mapH; tabs.before(mh);
+      const h2 = document.createElement('h2'); h2.className = 'hx-you'; h2.innerHTML = `${esc(T.yourH)} <b id="hxPlace"></b>`;
+      document.querySelector('.card.search').before(h2);
+    } else tabs.hidden = true;
+    tabs.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || !map) return;
+      tabs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      const t = T.tabs[+b.dataset.i]; map.setView([t[1], t[2]], t[3]);
+    });
   });
   // ---------- botones del hero ----------
   const toHero = () => { const h = $('hero'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); };

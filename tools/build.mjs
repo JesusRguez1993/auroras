@@ -271,7 +271,7 @@ function sugDialog(l) {
 </form><script type="application/json" id="sugData">${JSON.stringify({ d: data, ok: S.ok, err: S.err, limit: S.limit }).replace(/</g, '\\u003c')}</script></dialog>`;
 }
 
-function page({ l, path: p, alts, title, desc, h1, lead, leadHtml = '', body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '', hero = null, side = '', titleD = '' }) {
+function page({ l, path: p, alts, title, desc, h1, lead, leadHtml = '', body, data = {}, app = true, jsonld, og, crumbs, top = '', after = '', scripts = '', pre = '', hero = null, side = '', titleD = '' }) {
   const t = UI[l], u = UI2[l];
   // la marca en el título: delante en la portada, detrás en el resto (para que salga al buscar "NowAurora" / "now aurora")
   title = p === url.home(l) ? `${t.brand} – ${title}` : title.includes(t.brand) ? title : `${title} | ${t.brand}`;
@@ -344,6 +344,7 @@ ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 <script defer src="/ev.js?v=${V}"></script><script defer src="/fav.js?v=${V}"></script>
 ${CONF.cfBeacon ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(CONF.cfBeacon)}"}'></script>` : ''}
+${pre}
 ${app ? `<script defer src="/vendor/leaflet.js"></script>
 <script defer src="/vendor/maplibre-gl.js"></script>
 <script defer src="/vendor/leaflet-maplibre-gl.js"></script>
@@ -385,7 +386,7 @@ function homeNew(l) {
 <div class="row"><button type="button" id="seenSend">${esc(T.send)}</button><button type="button" class="alt" id="seenClose">${esc(T.close)}</button></div>
 </form></dialog>
 <script type="application/json" id="hxData">${JSON.stringify({ T, dests, kpT: KP[l].live, regions: KP[l].regions }).replace(/</g, '\\u003c')}</script>`;
-  return { top, after, scripts: `<script defer src="/home.js?v=${V}"></script>` };
+  return { top, after, pre: `<script defer src="/home.js?v=${V}"></script>` };
 }
 
 function write(p, html) {
