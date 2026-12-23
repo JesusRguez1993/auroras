@@ -12,6 +12,7 @@
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
 import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, revgeo, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
+import { socialTick } from './social.js';
 import { tonightRewriter, titleRewriter, homeCardRewriter, homeKpRewriter, regionRewriter, regionTitleRewriter, regionRowRewriter, countryRewriter, countryTitleRewriter } from './tonight.js';
 import { widgetRoute } from './widget.js';
 import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError, evRoute } from './admin.js';
@@ -134,6 +135,7 @@ export default {
     ctx.waitUntil(env.ALERTS.get(env.ALERTS.idFromName('global')).tick());
     ctx.waitUntil(healthCheck(env));
     ctx.waitUntil(ledgerTick(env).catch(e => logApiError(env, ctx, 'ledger', e.message || e)));
+    ctx.waitUntil(socialTick(env, ctx).catch(e => logApiError(env, ctx, 'x', e.message || e)));
   },
 };
 

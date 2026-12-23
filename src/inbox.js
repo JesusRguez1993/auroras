@@ -103,6 +103,8 @@ export class Inbox extends DurableObject {
     if (n < 300) this.sql.exec('INSERT INTO errs (ts, path, msg) VALUES (?,?,?)', Date.now(), path, String(msg).slice(0, 300));
   }
   // ---------- estadísticas de tráfico (las manda GitHub dos veces al día) ----------
+  kvGet(k) { const r = [...this.sql.exec('SELECT v FROM kv WHERE k = ?', k)][0]; return r ? r.v : null; }
+  kvSet(k, v) { this.sql.exec('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', k, String(v)); return true; }
   setDash(txt) { this.sql.exec('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', 'dash', txt); return { ok: true }; }
   // ---------- contador de uso (sin cookies ni datos personales: solo nombre del evento y día) ----------
   hit(names) {
