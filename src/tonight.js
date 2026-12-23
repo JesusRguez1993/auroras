@@ -132,7 +132,10 @@ async function regionData(ctx, e) {
   const night = t => { const h = H(t, tz); return h >= 17 || h < 8; };
   // la noche que viene (o la de ahora): las próximas horas oscuras en las 20 h siguientes, cortando al amanecer
   let pk = null, pt = null, started = false;
-  for (let t = now; t < now + 20 * 36e5; t += 36e5) {
+  // de madrugada (desde las 4) o de día ya no cuenta la noche que acaba: miramos la siguiente
+  const h0 = H(now, tz); let t0 = now;
+  if (h0 >= 4 && h0 < 17) while (!night(t0) || H(t0, tz) < 17 && H(t0, tz) >= 4) t0 += 36e5;
+  for (let t = t0; t < t0 + 20 * 36e5; t += 36e5) {
     if (night(t)) { started = true; const v = AM.kpAt(S, t); if (v != null && (pk == null || v > pk)) { pk = v; pt = t; } }
     else if (started) break;
   }
@@ -141,7 +144,7 @@ async function regionData(ctx, e) {
   const r1 = x => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, '');
   return { k, kn, tz, pk, pt, cur, r1, lv: pk >= k ? 3 : pk >= kn ? 2 : pk >= kn - 1 ? 1 : 0 };
 }
-const RV = ['Unlikely', 'Unlikely, watch the north', 'Possible in the north', 'Possible across most of it'];
+const RV = ['Unlikely', 'Unlikely (watch the north)', 'Possible in the north', 'Possible'];
 export function regionRewriter(ctx) {
   return {
     async element(e) {
