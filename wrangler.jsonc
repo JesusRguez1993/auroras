@@ -11,7 +11,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     // las páginas de destino pasan por el Worker para escribir la frase «¿esta noche?» (src/tonight.js)
-    "run_worker_first": ["/", "/en/", "/fr/", "/it/", "/de/", "/zh/", "/api/*","/w/*", "/auroras/*", "/en/northern-lights/*", "/en/southern-lights/*", "/fr/aurores-boreales/*", "/fr/aurore-australe/*", "/it/aurora-boreale/*", "/it/aurora-australe/*", "/de/polarlichter/*", "/de/suedlicht/*", "/zh/jiguang/*"],
+    "run_worker_first": ["/", "/en/", "/fr/", "/it/", "/de/", "/zh/", "/api/*","/w/*", "/auroras/*", "/en/northern-lights/*", "/en/northern-lights-*", "/en/southern-lights/*", "/fr/aurores-boreales/*", "/fr/aurore-australe/*", "/it/aurora-boreale/*", "/it/aurora-australe/*", "/de/polarlichter/*", "/de/suedlicht/*", "/zh/jiguang/*"],
     "not_found_handling": "404-page"
   },
   "durable_objects": {
