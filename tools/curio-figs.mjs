@@ -161,3 +161,64 @@ export const CFIGS = {
   planetas: [[0, photo('planetas-jupiter')]],
   falsos: [[3, map('ovalo')]],
 };
+
+// ---------- 24 dic: STEVE (esquema), historia (línea del tiempo) y supersticiones (foto propia de Yamal) ----------
+PHOTOS['supers-yamal'] = { w: 1400, h: 662, credit: 'Jesús · NowAurora', cap: {
+  es: 'Aurora sobre un chum, la tienda de los pastores de renos nenets, en Yamal (Siberia). Como los sami, los pueblos del Ártico siberiano tienen sus propias creencias sobre las luces del norte.',
+  en: 'An aurora over a chum, the tent of Nenets reindeer herders, in Yamal (Siberia). Like the Sámi, the peoples of the Siberian Arctic have their own beliefs about the northern lights.',
+  fr: 'Une aurore au-dessus d\'un tchoum, la tente des éleveurs de rennes nénètses, à Yamal (Sibérie). Comme les Samis, les peuples de l\'Arctique sibérien ont leurs propres croyances sur les aurores.',
+  it: 'Un\'aurora sopra un chum, la tenda degli allevatori di renne nenets, nello Yamal (Siberia). Come i sami, i popoli dell\'Artico siberiano hanno le loro credenze sulle aurore.',
+  de: 'Polarlicht über einem Tschum, dem Zelt der nenzischen Rentierhirten, auf Jamal (Sibirien). Wie die Samen haben auch die Völker der sibirischen Arktis eigene Vorstellungen vom Nordlicht.',
+  zh: '西伯利亚亚马尔半岛，涅涅茨驯鹿牧民的帐篷“楚姆”上空的极光。和萨米人一样，西伯利亚北极的民族也有自己关于极光的信仰。' } };
+
+const STV = {
+  es: { aur: 'Aurora (más al norte)', st: 'STEVE: cinta morada de este a oeste', fence: '«Valla» de franjas verdes', n: 'N', s: 'S', cap: 'STEVE aparece al sur de la aurora: una cinta morada y estrecha que cruza el cielo, a veces con una «valla» verde debajo.' },
+  en: { aur: 'Aurora (further north)', st: 'STEVE: purple ribbon, east to west', fence: 'Green "picket fence"', n: 'N', s: 'S', cap: 'STEVE shows up south of the aurora: a narrow purple ribbon across the sky, sometimes with a green "picket fence" below it.' },
+  fr: { aur: 'Aurore (plus au nord)', st: 'STEVE : ruban violet d\'est en ouest', fence: '« Palissade » de bandes vertes', n: 'N', s: 'S', cap: 'STEVE apparaît au sud de l\'aurore : un ruban violet étroit qui traverse le ciel, parfois avec une « palissade » verte en dessous.' },
+  it: { aur: 'Aurora (più a nord)', st: 'STEVE: nastro viola da est a ovest', fence: '«Staccionata» di strisce verdi', n: 'N', s: 'S', cap: 'STEVE compare a sud dell\'aurora: un nastro viola e stretto che attraversa il cielo, a volte con una «staccionata» verde sotto.' },
+  de: { aur: 'Polarlicht (weiter nördlich)', st: 'STEVE: violettes Band von Ost nach West', fence: 'Grüner „Lattenzaun“', n: 'N', s: 'S', cap: 'STEVE erscheint südlich des Polarlichts: ein schmales violettes Band quer über den Himmel, manchmal mit einem grünen „Lattenzaun“ darunter.' },
+  zh: { aur: '极光（更靠北）', st: 'STEVE：东西向的紫色光带', fence: '绿色“栅栏”', n: '北', s: '南', cap: 'STEVE 出现在极光以南：一条横跨天空的窄紫色光带，下方有时伴有绿色“栅栏”。' },
+};
+function steve(l) {
+  const t = STV[l];
+  const fence = Array.from({ length: 16 }, (_, i) => { const x = 110 + i * 20; return `<rect x="${x}" y="${178 + (i % 3) * 3}" width="7" height="${34 - (i % 4) * 4}" rx="3" fill="#2bd68c" opacity=".75" filter="url(#sb)"/>`; }).join('');
+  return `<figure class="fig"><svg viewBox="0 0 640 300" role="img" aria-label="${esc(t.cap)}" font-family="Inter,system-ui,sans-serif">
+<defs><filter id="sb"><feGaussianBlur stdDeviation="3"/></filter><filter id="sb2"><feGaussianBlur stdDeviation="9"/></filter>
+<linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1d3a"/><stop offset="1" stop-color="#071021"/></linearGradient></defs>
+<rect width="640" height="300" rx="18" fill="url(#sg)"/>
+<path d="M20,70 C160,30 470,30 620,72 L620,100 C470,62 160,62 20,100 Z" fill="#2bd68c" opacity=".55" filter="url(#sb2)"/>
+<path d="M30,150 C200,128 440,128 610,150" stroke="#c77dff" stroke-width="9" fill="none" opacity=".9" filter="url(#sb)"/>
+<path d="M30,150 C200,128 440,128 610,150" stroke="#e7c8ff" stroke-width="2.5" fill="none"/>
+${fence}
+<path d="M0,250 L80,232 L150,244 L230,226 L320,242 L410,228 L500,244 L640,230 L640,300 L0,300 Z" fill="#0b1426"/>
+<text x="320" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#7ff0c0">${esc(t.aur)}</text>
+<text x="320" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#e2c4ff">${esc(t.st)}</text>
+<text x="610" y="200" text-anchor="end" font-size="14" fill="#9fe8c4">${esc(t.fence)}</text>
+<text x="612" y="34" text-anchor="middle" font-size="13" fill="#6b7891">↑ ${t.n}</text><text x="612" y="282" text-anchor="middle" font-size="13" fill="#6b7891">↓ ${t.s}</text>
+</svg><figcaption>${esc(t.cap)}</figcaption></figure>`;
+}
+
+const HIS = {
+  es: { ev: ['Babilonia: «resplandor rojo»', 'Galileo la llama «aurora borealis»', 'Tenerife: «arden las montañas»', 'Tormenta de Carrington', 'Fredericksburg', 'La gran aurora roja', 'Auroras en toda España'], bc: 'a. C.', cap: 'Algunos momentos en los que las auroras aparecieron en la historia, de una tablilla de arcilla a las fotos con el móvil de mayo de 2024.' },
+  en: { ev: ['Babylon: "red glow"', 'Galileo calls it "aurora borealis"', 'Tenerife: "the mountains are burning"', 'Carrington storm', 'Fredericksburg', 'The great red aurora', 'Auroras all over Europe'], bc: 'BC', cap: 'Some moments when auroras showed up in history, from a clay tablet to phone photos in May 2024.' },
+  fr: { ev: ['Babylone : « lueur rouge »', 'Galilée la nomme « aurora borealis »', 'Tenerife : « les montagnes brûlent »', 'Tempête de Carrington', 'Fredericksburg', 'La grande aurore rouge', 'Aurores dans toute l\'Europe'], bc: 'av. J.-C.', cap: 'Quelques moments où les aurores ont marqué l\'histoire, d\'une tablette d\'argile aux photos au téléphone de mai 2024.' },
+  it: { ev: ['Babilonia: «bagliore rosso»', 'Galileo la chiama «aurora borealis»', 'Tenerife: «bruciano i monti»', 'Tempesta di Carrington', 'Fredericksburg', 'La grande aurora rossa', 'Aurore in tutta Europa'], bc: 'a.C.', cap: 'Alcuni momenti in cui le aurore sono comparse nella storia, da una tavoletta d\'argilla alle foto col telefono di maggio 2024.' },
+  de: { ev: ['Babylon: „rotes Leuchten“', 'Galilei nennt es „aurora borealis“', 'Teneriffa: „die Berge brennen“', 'Carrington-Sturm', 'Fredericksburg', 'Das große rote Polarlicht', 'Polarlichter in ganz Europa'], bc: 'v. Chr.', cap: 'Einige Momente, in denen Polarlichter in der Geschichte auftauchten, von einer Tontafel bis zu Handyfotos im Mai 2024.' },
+  zh: { ev: ['巴比伦：“红光”', '伽利略命名“北极光”', '特内里费：“山在燃烧”', '卡林顿事件', '弗雷德里克斯堡', '1938 年红色大极光', '欧洲各地出现极光'], bc: '公元前', cap: '极光在历史上出现的一些时刻：从一块泥板到 2024 年 5 月的手机照片。' },
+};
+function historia(l) {
+  const t = HIS[l], Y = ['567', '1619', '1770', '1859', '1862', '1938', '2024'], C = ['#ff6b81', '#7ff0c0', '#ff8fa3', '#ffd166', '#9fb0cf', '#ff4d6d', '#c77dff'];
+  const x0 = 80, x1 = 560, step = (x1 - x0) / 6;
+  const items = Y.map((y, i) => { const x = x0 + i * step, up = i % 2 === 0, ty = up ? 92 : 214;
+    return `<line x1="${x}" x2="${x}" y1="150" y2="${up ? 112 : 188}" stroke="${C[i]}" stroke-opacity=".6"/><circle cx="${x}" cy="150" r="7" fill="${C[i]}"/>
+<text x="${x}" y="${up ? ty - 18 : ty + 2}" text-anchor="middle" font-size="16" font-weight="700" fill="#e8eefc">${y}${i === 0 ? ' ' + esc(t.bc) : ''}</text>
+<foreignObject x="${x - 54}" y="${up ? ty - 12 : ty + 8}" width="108" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="font:12px/1.25 Inter,system-ui,sans-serif;color:#9fb0cf;text-align:center">${esc(t.ev[i])}</div></foreignObject>`; }).join('');
+  return `<figure class="fig"><svg viewBox="0 0 640 290" role="img" aria-label="${esc(t.cap)}" font-family="Inter,system-ui,sans-serif">
+<rect width="640" height="290" rx="18" fill="#071021"/>
+<line x1="${x0 - 30}" x2="${x1 + 30}" y1="150" y2="150" stroke="#2c4066" stroke-width="3"/>
+${items}
+</svg><figcaption>${esc(t.cap)}</figcaption></figure>`;
+}
+CFIGS.steve = [[2, steve]];
+CFIGS.historia = [[0, historia]];
+CFIGS.supersticiones = [[0, photo('supers-yamal')]];
