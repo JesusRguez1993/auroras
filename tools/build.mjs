@@ -12,6 +12,15 @@ import { CFIGS } from './curio-figs.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
+import { METHOD } from './method.mjs';
+const ABOUT_ME = {
+  es: 'Soy ingeniero informático y antes trabajé como ingeniero de datos. Hoy trabajo como tour leader y líder de expedición por todo el mundo, y llevo grupos a Laponia, Noruega y Siberia en busca de auroras. NowAurora junta las dos cosas: los datos que miro cada noche con un grupo esperando y lo que he aprendido sobre el terreno.',
+  en: 'I am a computer engineer and used to work as a data engineer. Today I work as a tour leader and expedition leader around the world, taking groups to Lapland, Norway and Siberia to chase the northern lights. NowAurora brings both together: the data I check every night with a group waiting, and what I have learned on the ground.',
+  fr: 'Je suis ingénieur informaticien et j\'ai travaillé comme ingénieur de données. Aujourd\'hui je suis accompagnateur et chef d\'expédition dans le monde entier, et j\'emmène des groupes en Laponie, en Norvège et en Sibérie à la recherche des aurores. NowAurora réunit les deux : les données que je consulte chaque nuit avec un groupe qui attend, et ce que j\'ai appris sur le terrain.',
+  it: 'Sono ingegnere informatico e ho lavorato come data engineer. Oggi lavoro come tour leader e capo spedizione in tutto il mondo e porto gruppi in Lapponia, Norvegia e Siberia a caccia di aurore. NowAurora unisce le due cose: i dati che controllo ogni notte con un gruppo in attesa e ciò che ho imparato sul campo.',
+  de: 'Ich bin Informatikingenieur und habe früher als Data Engineer gearbeitet. Heute bin ich Reiseleiter und Expeditionsleiter auf der ganzen Welt und begleite Gruppen nach Lappland, Norwegen und Sibirien auf Polarlichtjagd. NowAurora verbindet beides: die Daten, die ich jede Nacht mit einer wartenden Gruppe prüfe, und das, was ich vor Ort gelernt habe.',
+  zh: '我是计算机工程师，曾做过数据工程师。现在我在世界各地担任领队和探险队长，带团去拉普兰、挪威和西伯利亚追极光。NowAurora把这两件事结合在一起：每晚带着等待的团员查看的数据，以及我在实地学到的经验。',
+};
 import { KP } from './kp.mjs';
 import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
@@ -342,7 +351,7 @@ ${app ? '<p id="st"></p>' : ''}
 </details>
 ${side ? `<aside class="side">${side}</aside>` : ''}
 </main>
-<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
+<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 <script defer src="/ev.js?v=${V}"></script><script defer src="/fav.js?v=${V}"></script>
@@ -572,8 +581,8 @@ ${faqHtml(l, faq)}${more(R)}${guidesMini(l)}`;
           { '@type': 'WebPage', name: title, url: SITE + R.path, inLanguage: l, about: { '@type': 'Place', name: N } },
           faqLD(faq),
           { '@type': 'BreadcrumbList', itemListElement: [[t.brand, url.home(l)], ...(H ? [[H.short, H.path]] : []), [N, R.path]].map(([nm, u], i) => ({ '@type': 'ListItem', position: i + 1, name: nm, item: SITE + u })) },
-        ] }));
-      pages.push([R.path, { en: R.path }]);
+        ] }).replace('index,follow', 'noindex,follow')); // AdSense (25 dic): plantillas casi iguales; fuera de Google hasta que tengan texto propio (REGION_OK)
+      // sin sitemap mientras sean noindex
     }
     for (const [hid, H] of Object.entries(HUBS)) {
       const rs = REGIONS.filter(x => x.hub === hid).map(R => ({ R, K: kOf(R) })).sort((a, b) => a.K.kn - b.K.kn || a.K.k - b.K.k);
@@ -691,9 +700,17 @@ ${faqHtml(l, K.faq)}
   { const A = ABOUT[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ABOUT[x].path]));
     const rows = [[A.owner, esc(CONF.owner)], [A.contact, `<a href="mailto:${esc(CONF.contact)}">${esc(CONF.contact)}</a>`], ...(CONF.nif ? [[A.nif, esc(CONF.nif)]] : [])];
     write(A.path, page({ l, path: A.path, alts: aAlts, title: A.title, desc: A.desc, h1: A.h1, lead: ABOUT_PH.tag[l], app: false, hero: ABOUT_PH.hero,
-      body: `<div class="card prose">${A.p(CONF.owner).map(x => `<p>${esc(x)}</p>`).join('')}<h3>${esc(ABOUT_PH.galH[l])}</h3><div class="gal">${ABOUT_PH.gallery.map(([im, ds]) => { const d = DESTINATIONS.find(x => x.slug === ds); return `<a href="${url.dest(l, d)}"><img src="/img/fotos/${im}-600.jpg" alt="${esc(dName(l, d))}" loading="lazy"><span>${esc(dName(l, d))}</span></a>`; }).join('')}</div></div><div class="card prose"><h2>${esc(A.legalH)}</h2><ul>${rows.map(([k, v]) => `<li><b>${esc(k)}:</b> ${v}</li>`).join('')}</ul><p class="mute">${esc(A.legal)}</p></div>`,
+      body: `<div class="card prose">${A.p(CONF.owner).map(x => `<p>${esc(x)}</p>`).join('')}<p>${esc(ABOUT_ME[l])}</p><p><a class="cta sm" href="${METHOD[l].path}">${esc(METHOD[l].h1)}</a></p><h3>${esc(ABOUT_PH.galH[l])}</h3><div class="gal">${ABOUT_PH.gallery.map(([im, ds]) => { const d = DESTINATIONS.find(x => x.slug === ds); return `<a href="${url.dest(l, d)}"><img src="/img/fotos/${im}-600.jpg" alt="${esc(dName(l, d))}" loading="lazy"><span>${esc(dName(l, d))}</span></a>`; }).join('')}</div></div><div class="card prose"><h2>${esc(A.legalH)}</h2><ul>${rows.map(([k, v]) => `<li><b>${esc(k)}:</b> ${v}</li>`).join('')}</ul><p class="mute">${esc(A.legal)}</p></div>`,
       jsonld: [{ '@type': 'AboutPage', name: A.title, url: SITE + A.path, inLanguage: l, mainEntity: { '@type': 'Person', name: CONF.owner, email: CONF.contact } }] }));
     pages.push([A.path, aAlts]); }
+  // cómo calculamos (metodología)
+  { const M = METHOD[l], mAlts = Object.fromEntries(LANGS.map(x => [x, METHOD[x].path]));
+    const lk = s => esc(s).replace('{acc}', `<a href="${ACC[l].path}">${esc(M.accL)}</a>`).replace('{kp}', `<a href="${KP[l].path}">${esc(M.kpL)}</a>`).replace('{about}', `<a href="${ABOUT[l].path}">${esc(M.aboutL)}</a>`);
+    const secs = M.sec.map(x => `<h2>${esc(x.h)}</h2>${x.ul ? `<ul>${x.ul.map(i => `<li>${lk(i)}</li>`).join('')}</ul>` : x.p.map(i => `<p>${lk(i)}</p>`).join('')}`).join('');
+    write(M.path, page({ l, path: M.path, alts: mAlts, title: M.title, desc: M.desc, h1: M.h1, lead: M.lead, app: false,
+      body: `<div class="card prose">${secs}<p class="mute">${lk(M.by)}</p></div>${faqHtml(l, M.faq)}`,
+      jsonld: [{ '@type': 'TechArticle', headline: M.h1, url: SITE + M.path, inLanguage: l, author: { '@type': 'Person', name: CONF.owner, url: SITE + ABOUT[l].path }, publisher: { '@type': 'Organization', name: 'NowAurora' }, dateModified: today }, faqLD(M.faq)] }));
+    pages.push([M.path, mAlts]); }
 }
 
 // datos de los destinos para el widget del Worker (src/widget.js)
