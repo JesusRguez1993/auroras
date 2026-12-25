@@ -10,7 +10,7 @@ export const ACC = {
     how: ['Cómo lo medimos', [
       'Cada tarde, entre las 16:00 y las 22:00 (hora local), guardamos la mejor probabilidad que da la previsión para esa noche en 22 destinos del norte (Laponia, Noruega, Islandia, Escocia, Alaska, Canadá…). Los del hemisferio sur entrarán en abril, cuando allí las noches sean largas. Esa es la cifra que juzgamos.',
       'Después, cada 30 minutos mientras es de noche, medimos lo que pasa: el óvalo de la NOAA (OVATION) con el viento solar medido en ese momento, la oscuridad y las nubes del momento (la observación de una estación del FMI si hay una cerca y, si no, el análisis de MET Noruega).',
-      'Contamos «hubo aurora visible» si esa medición pasa del 25 % durante al menos una hora seguida, o si alguien nos manda un avistamiento a menos de 150 km. No es una persona mirando al cielo en cada sitio: es la mejor medida automática que tenemos, y la iremos afinando con vuestros avistamientos.',
+      'Contamos «hubo aurora visible» si esa medición pasa del 25 % durante al menos una hora seguida, o si alguien nos manda un avistamiento a menos de 75 km con el cielo despejado en el destino. No es una persona mirando al cielo en cada sitio: es la mejor medida automática que tenemos, y la iremos afinando con vuestros avistamientos.',
       'Los avistamientos que manda la gente no son una muestra al azar: quien ve una aurora avisa más que quien no ve nada. Por eso solo suman como «hubo aurora» y nunca como «no hubo», y la medida principal es la automática.',
       'No borramos ni retocamos nada. Si cambiamos la forma de medir, lo diremos aquí.']] },
   en: { path: '/en/accuracy/', short: 'Are we right?', title: 'Are we right? Public log of our aurora forecast | NowAurora',
@@ -23,7 +23,7 @@ export const ACC = {
     how: ['How we measure it', [
       'Every evening, between 16:00 and 22:00 local time, we save the best chance the forecast gives for that night at 22 northern destinations (Lapland, Norway, Iceland, Scotland, Alaska, Canada…). The southern ones will join in April, when nights there get long. That is the number we judge.',
       'Then, every 30 minutes while it is dark, we measure what happens: NOAA\'s aurora oval (OVATION) with the solar wind measured at that moment, darkness, and the clouds at that moment (a nearby FMI weather station when there is one, otherwise MET Norway\'s analysis).',
-      'We count "the aurora was visible" if that measurement stays above 25% for at least an hour, or if someone sends us a sighting within 150 km. It is not a person looking at the sky in every place: it is the best automatic measure we have, and we will keep refining it with your sightings.',
+      'We count "the aurora was visible" if that measurement stays above 25% for at least an hour, or if someone sends us a sighting within 75 km while the sky at the destination is clear. It is not a person looking at the sky in every place: it is the best automatic measure we have, and we will keep refining it with your sightings.',
       'Sightings sent by people are not a random sample: someone who sees an aurora is more likely to report it than someone who sees nothing. That is why they only count as "there was an aurora", never as "there was none", and the main measure is the automatic one.',
       'We never delete or edit anything. If we change how we measure, we will say so here.']] },
   fr: { path: '/fr/fiabilite/', short: 'Avons-nous raison ?', title: 'Avons-nous raison ? Registre public de nos prévisions d\'aurores | NowAurora',
@@ -36,7 +36,7 @@ export const ACC = {
     how: ['Comment nous mesurons', [
       'Chaque soir, entre 16 h et 22 h (heure locale), nous enregistrons la meilleure probabilité donnée par la prévision pour la nuit dans 22 destinations du nord (Laponie, Norvège, Islande, Écosse, Alaska, Canada…). Celles de l\'hémisphère sud arriveront en avril, quand les nuits y seront longues. C\'est ce chiffre que nous jugeons.',
       'Ensuite, toutes les 30 minutes pendant la nuit, nous mesurons ce qui se passe : l\'ovale auroral de la NOAA (OVATION) avec le vent solaire mesuré à ce moment, l\'obscurité et les nuages du moment (une station du FMI proche s\'il y en a une, sinon l\'analyse de MET Norvège).',
-      'Nous comptons « aurore visible » si cette mesure dépasse 25 % pendant au moins une heure, ou si quelqu\'un nous envoie une observation à moins de 150 km. Ce n\'est pas une personne qui regarde le ciel partout : c\'est la meilleure mesure automatique dont nous disposons, et nous l\'affinerons avec vos observations.',
+      'Nous comptons « aurore visible » si cette mesure dépasse 25 % pendant au moins une heure, ou si quelqu\'un nous envoie une observation à moins de 75 km alors que le ciel est dégagé sur place. Ce n\'est pas une personne qui regarde le ciel partout : c\'est la meilleure mesure automatique dont nous disposons, et nous l\'affinerons avec vos observations.',
       "Les observations envoyées par les gens ne sont pas un échantillon aléatoire : qui voit une aurore la signale plus que qui ne voit rien. C'est pourquoi elles ne comptent que comme « aurore visible », jamais comme « pas d'aurore », et la mesure principale reste automatique.",
       'Nous n\'effaçons ni ne retouchons rien. Si nous changeons de méthode, nous le dirons ici.']] },
   it: { path: '/it/affidabilita/', short: 'Ci prendiamo?', title: 'Ci prendiamo? Registro pubblico delle nostre previsioni di aurora | NowAurora',
@@ -49,7 +49,7 @@ export const ACC = {
     how: ['Come lo misuriamo', [
       'Ogni sera, tra le 16:00 e le 22:00 (ora locale), salviamo la migliore probabilità che la previsione dà per la notte in 22 destinazioni del nord (Lapponia, Norvegia, Islanda, Scozia, Alaska, Canada…). Quelle dell\'emisfero sud entreranno ad aprile, quando lì le notti saranno lunghe. È quel numero che giudichiamo.',
       'Poi, ogni 30 minuti finché è buio, misuriamo cosa succede: l\'ovale aurorale della NOAA (OVATION) con il vento solare misurato in quel momento, il buio e le nuvole del momento (una stazione FMI vicina se c\'è, altrimenti l\'analisi di MET Norway).',
-      'Contiamo «aurora visibile» se quella misura supera il 25% per almeno un\'ora di fila, o se qualcuno ci manda un avvistamento entro 150 km. Non è una persona che guarda il cielo in ogni posto: è la migliore misura automatica che abbiamo, e la affineremo con i vostri avvistamenti.',
+      'Contiamo «aurora visibile» se quella misura supera il 25% per almeno un\'ora di fila, o se qualcuno ci manda un avvistamento entro 75 km con il cielo sereno sulla destinazione. Non è una persona che guarda il cielo in ogni posto: è la migliore misura automatica che abbiamo, e la affineremo con i vostri avvistamenti.',
       "Gli avvistamenti inviati dalle persone non sono un campione casuale: chi vede un'aurora la segnala più di chi non vede niente. Per questo contano solo come «aurora visibile», mai come «nessuna aurora», e la misura principale resta quella automatica.",
       'Non cancelliamo né ritocchiamo niente. Se cambiamo il modo di misurare, lo diremo qui.']] },
   de: { path: '/de/trefferquote/', short: 'Liegen wir richtig?', title: 'Liegen wir richtig? Öffentliches Protokoll unserer Polarlicht-Vorhersage | NowAurora',
@@ -62,7 +62,7 @@ export const ACC = {
     how: ['So messen wir', [
       'Jeden Abend zwischen 16 und 22 Uhr Ortszeit speichern wir die beste Chance, die die Vorhersage für die Nacht an 22 Reisezielen im Norden angibt (Lappland, Norwegen, Island, Schottland, Alaska, Kanada …). Die auf der Südhalbkugel kommen im April dazu, wenn die Nächte dort lang werden. Diese Zahl bewerten wir.',
       'Danach messen wir alle 30 Minuten, solange es dunkel ist, was passiert: das Polarlichtoval der NOAA (OVATION) mit dem in diesem Moment gemessenen Sonnenwind, die Dunkelheit und die aktuellen Wolken (eine nahe FMI-Wetterstation, falls vorhanden, sonst die Analyse von MET Norway).',
-      'Wir zählen „Polarlicht sichtbar“, wenn dieser Wert mindestens eine Stunde lang über 25 % liegt oder uns jemand eine Sichtung im Umkreis von 150 km schickt. Es schaut nicht an jedem Ort ein Mensch in den Himmel: Es ist die beste automatische Messung, die wir haben, und wir verfeinern sie mit euren Sichtungen.',
+      'Wir zählen „Polarlicht sichtbar“, wenn dieser Wert mindestens eine Stunde lang über 25 % liegt oder uns jemand eine Sichtung im Umkreis von 75 km schickt und der Himmel am Ziel klar ist. Es schaut nicht an jedem Ort ein Mensch in den Himmel: Es ist die beste automatische Messung, die wir haben, und wir verfeinern sie mit euren Sichtungen.',
       'Sichtungen, die Leute schicken, sind keine Zufallsstichprobe: Wer ein Polarlicht sieht, meldet es eher als jemand, der nichts sieht. Deshalb zählen sie nur als „Polarlicht sichtbar“, nie als „keins“, und das Hauptmaß bleibt das automatische.',
       'Wir löschen und ändern nichts. Wenn wir die Messmethode ändern, steht es hier.']] },
   zh: { path: '/zh/accuracy/', short: '我们准吗？', title: '我们准吗？极光预报公开记录 | NowAurora',
@@ -75,7 +75,7 @@ export const ACC = {
     how: ['我们如何测量', [
       '每天傍晚当地时间 16:00 到 22:00 之间，我们保存预报给出的当晚最佳概率，地点为北半球 22 个目的地（拉普兰、挪威、冰岛、苏格兰、阿拉斯加、加拿大等）。南半球的目的地会在 4 月夜晚变长时加入。我们评判的就是这个数字。',
       '之后，天黑期间每 30 分钟测量一次实际情况：NOAA 极光椭圆（OVATION）加上当时实测的太阳风、天黑程度和当时的云量（附近有芬兰气象局 FMI 站点就用实测，否则用挪威气象局 MET 的分析）。',
-      '如果这个数值连续至少一小时超过 25%，或者有人在 150 公里内向我们报告看到极光，就算“看得到极光”。这不是每个地方都有人在看天，而是我们能做到的最好的自动测量，之后会用大家的目击报告继续改进。',
+      '如果这个数值连续至少一小时超过 25%，或者有人在 75 公里内、且目的地天空晴朗时向我们报告看到极光，就算“看得到极光”。这不是每个地方都有人在看天，而是我们能做到的最好的自动测量，之后会用大家的目击报告继续改进。',
       '用户发来的目击报告不是随机样本：看到极光的人比什么都没看到的人更愿意报告。因此这些报告只算作「有极光」，从不算作「没有极光」，主要依据仍是自动测量。',
       '我们不删除也不修改任何记录。如果改变测量方法，会在这里说明。']] },
 };

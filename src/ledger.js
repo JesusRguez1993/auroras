@@ -7,7 +7,7 @@ import { TZ } from './tz.js';
 import { spaceModel, point, outlook, json } from './data.js';
 
 import { LOG_DESTS, LOG_GROUP } from './ledger-dests.js';
-const SEEN_P = 25, SEEN_RUN = 2, SIGHT_KM = 150; // «hubo aurora visible»: ≥25 % durante 2 mediciones seguidas (1 h) o un avistamiento cerca
+const SEEN_P = 25, SEEN_RUN = 2, SIGHT_KM = 75, SIGHT_CLEAR = 0.5; // «hubo aurora visible»: ≥25 % durante 2 mediciones seguidas (1 h) o un avistamiento a ≤75 km con el cielo despejado en el destino (desde el 25 dic; antes 150 km sin mirar nubes)
 const vl = p => (p < 10 ? 0 : p < 20 ? 1 : p < 40 ? 2 : 3); // igual que la frase de «esta noche» (src/tonight.js)
 const km = (a, b, c, d) => Math.hypot((a - c) * 111, (b - d) * 111 * Math.cos((a * Math.PI) / 180));
 
@@ -53,7 +53,8 @@ export class Ledger extends DurableObject {
       const r = AM.prob(S, d.lat, d.lon, now, AM.cloudsAt(P.models, ts), AM.triedAt(P.models, ts, P.nordic ? 2 : 1), P.obs);
       if (r.dk >= 0.5 && (h >= 15 || h < 10)) e.s = { p: Math.round(r.p * 100) };
       const start = Date.parse(night + 'T00:00:00Z') + 9 * 36e5; // desde media tarde del día de la noche
-      e.users = seen.filter(x => x.ts >= start && km(x.lat, x.lon, d.lat, d.lon) <= SIGHT_KM).length;
+      // un avistamiento solo cuenta si ahora mismo el destino tiene el cielo bastante despejado (si no, puede venir de un valle abierto con el destino tapado)
+      e.users = r.clear < SIGHT_CLEAR ? 0 : seen.filter(x => x.ts >= start && km(x.lat, x.lon, d.lat, d.lon) <= SIGHT_KM).length;
       list.push(e);
     }
     return this.rec(list);
