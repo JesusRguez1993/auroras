@@ -119,6 +119,10 @@ function color(p){
   for(let k=1;k<st.length;k++)if(p<=st[k][0]){const[a,c1]=st[k-1],[b,c2]=st[k],f=(p-a)/(b-a);return'rgb('+c1.map((v,i)=>Math.round(v+(c2[i]-v)*f))+')';}
   return'rgb(255,92,138)';
 }
+// qué significa el número, en palabras: «en noches así se ve más o menos 1 de cada N»
+function meaning(p){if(p<.03)return tx('En noches así casi nunca se ve.','On nights like this it is almost never seen.');const n=Math.round(1/p);
+  if(n<=1)return tx('En noches así se ve casi siempre.','On nights like this it is seen almost every time.');
+  return tx('En noches así se ve más o menos 1 de cada ','On nights like this you would see it about 1 in ')+n+tx(' veces.',' times.');}
 function verdict(p){return p>=.5?tx('Muy buenas opciones','Very good chances'):p>=.3?tx('Opciones razonables','Reasonable chances'):p>=.12?tx('Posible, con suerte','Possible, with luck'):p>=.03?tx('Poco probable','Unlikely'):tx('Prácticamente nula','Practically none');}
 // Horas de la previsión en la hora del lugar (PTZ) cuando la sabemos (páginas de destino); si no, la del móvil.
 let PTZ=null;
@@ -151,7 +155,7 @@ function render(){
   const i0=hourIdx(),N=Math.min(36,wx.hourly.time.length-i0);
   if(selH<i0||selH>=i0+N)selH=i0;
   const r=probAt(selH);
-  $('big').textContent=pct(r.p);$('verdict').textContent=verdict(r.p);
+  $('big').textContent=pct(r.p);$('verdict').textContent=verdict(r.p);{const pm=$('pmean');if(pm)pm.innerHTML=esc(meaning(r.p))+' <a href="'+tx('/como-calculamos/','/en/how-it-works/')+'#pct">'+esc(tx('¿Qué significa el %?','What does the % mean?'))+'</a>';}
   const g=$('gauge');if(g){g.style.setProperty('--p',Math.round(r.p*100));const c=solid(r.p);g.style.setProperty('--c',c||'var(--track)');}
   $('when').textContent=fmtT(r.t)+(tzDiff(r.t)?' '+tx('hora local','local time'):'')+(selH===i0?tx(' (ahora)',' (now)'):'')+(tzDiff(r.t)?' · '+hmB(r.t)+' '+tx('en tu hora','your time'):'')+' · '+r.mc.length+(r.mc.length===1?tx(' fuente de nubes',' cloud source'):tx(' fuentes de nubes',' cloud sources'))+
     (r.mc.length<r.tr?tx(' · ⚠ falta alguna fuente, poco fiable',' · ⚠ a source is missing, less reliable'):r.mc.length<2?tx(' · previsión ECMWF vía MET Norway',' · ECMWF forecast via MET Norway'):r.sd<15?tx(' · coinciden',' · sources agree'):r.sd<30?tx(' · discrepan algo',' · sources differ a little'):tx(' · discrepan mucho',' · sources differ a lot'))+
@@ -250,7 +254,7 @@ function renderFresh(){
   const oldSun=!ov||Date.now()-ov>60*6e4||(s.ts&&Date.now()-s.ts>30*6e4),oldCl=up?Date.now()-up>9*36e5:false,stale=!!offline||oldSun||oldCl;
   const parts=[];if(s.ts)parts.push(tx('actividad solar de hace ','solar activity ')+ago(s.ts)+tx('',' ago'));if(up)parts.push(tx('nubes actualizadas hace ','clouds updated ')+ago(up)+tx('',' ago'));
   el.innerHTML=(parts.length?esc(tx('Datos: ','Data: ')+parts.join(' · ')):'')+(offline?'<b class="ko"> · '+esc(tx('sin conexión, previsión guardada a las ','offline, forecast saved at ')+new Date(offline).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+'</b>':stale?'<b class="ko"> · ⚠ '+esc(tx('algún dato lleva rato sin actualizarse: toma el % con cautela','some data has not updated for a while: take the % with caution'))+'</b>':'');
-  ['big','gauge','verdict'].forEach(id=>{const x=$(id);if(x)x.classList.toggle('stale',stale);});
+  ['big','gauge','verdict','pmean'].forEach(id=>{const x=$(id);if(x)x.classList.toggle('stale',stale);});
 }
 
 // ---------- flujo ----------

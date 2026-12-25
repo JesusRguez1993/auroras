@@ -83,6 +83,7 @@ html[data-theme=minimal] .gauge small{font-family:var(--mono);order:-1;margin:0 
 html[data-theme=minimal] .gauge>div{display:flex;flex-direction:column}
 .where{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
 #verdict{font:600 24px/1.2 var(--head);margin:4px 0 4px;letter-spacing:-.01em}
+.pmean{font-size:14px;color:var(--mute);margin:0 0 6px;line-height:1.4}.pmean a{color:inherit;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}.pmean.stale{opacity:.5}
 #when{color:var(--mute);font-size:13px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
 .actions button{display:inline-flex;align-items:center;gap:8px}

@@ -180,6 +180,7 @@ function appMarkup(l) {
 <div>
 <div class="where">${ICON.pin}<span id="where"></span></div>
 <div id="verdict">${t.pick}</div>
+<div id="pmean" class="pmean"></div>
 <div id="when"></div>
 </div>
 </div>
@@ -706,7 +707,7 @@ ${faqHtml(l, K.faq)}
   // cómo calculamos (metodología)
   { const M = METHOD[l], mAlts = Object.fromEntries(LANGS.map(x => [x, METHOD[x].path]));
     const lk = s => esc(s).replace('{acc}', `<a href="${ACC[l].path}">${esc(M.accL)}</a>`).replace('{kp}', `<a href="${KP[l].path}">${esc(M.kpL)}</a>`).replace('{about}', `<a href="${ABOUT[l].path}">${esc(M.aboutL)}</a>`);
-    const secs = M.sec.map(x => `<h2>${esc(x.h)}</h2>${x.ul ? `<ul>${x.ul.map(i => `<li>${lk(i)}</li>`).join('')}</ul>` : x.p.map(i => `<p>${lk(i)}</p>`).join('')}`).join('');
+    const secs = M.sec.map(x => `<h2${x.id ? ` id="${x.id}"` : ''}>${esc(x.h)}</h2>${(x.p || []).map(i => `<p>${lk(i)}</p>`).join('')}${x.ul ? `<ul>${x.ul.map(i => `<li>${lk(i)}</li>`).join('')}</ul>` : ''}`).join('');
     write(M.path, page({ l, path: M.path, alts: mAlts, title: M.title, desc: M.desc, h1: M.h1, lead: M.lead, app: false,
       body: `<div class="card prose">${secs}<p class="mute">${lk(M.by)}</p></div>${faqHtml(l, M.faq)}`,
       jsonld: [{ '@type': 'TechArticle', headline: M.h1, url: SITE + M.path, inLanguage: l, author: { '@type': 'Person', name: CONF.owner, url: SITE + ABOUT[l].path }, publisher: { '@type': 'Organization', name: 'NowAurora' }, dateModified: today }, faqLD(M.faq)] }));
