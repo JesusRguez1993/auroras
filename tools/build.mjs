@@ -13,7 +13,9 @@ import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
 import { METHOD } from './method.mjs';
-import { climBlock } from './climate-table.mjs';
+import { climBlock, climRows } from './climate-table.mjs';
+import { PLAN_X } from './planner-extra.mjs';
+import { ACC_FAQ, SITE_MAP, SITE_L } from './pages-extra.mjs';
 import { LOCAL_ES_EN } from './local-es-en.mjs';
 import { LOCAL_FR } from './local-fr.mjs';
 import { LOCAL_IT } from './local-it.mjs';
@@ -279,6 +281,31 @@ function destData(l, d) {
 }
 const faqHtml = (l, faq, id) => `<div class="card prose"${id ? ` id="${id}"` : ''}><h2>${UI[l].faqH}</h2>${faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
 const faqLD = faq => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+// mejor mes por destino (planificador y páginas de país): misma cuenta que la tabla mes a mes
+const bestRow = d => { const r = climRows(d, d.south ? SOUTH_MONTHS : MONTHS_N).filter(x => x.dark >= 2); return r.length ? r.sort((a, b) => b.p5 - a.p5)[0] : null; };
+const bestTable = (l, ds, th) => { const rows = ds.map(d => ({ d, b: bestRow(d) })).filter(x => x.b).sort((a, b) => b.b.p5 - a.b.p5);
+  return `<div class="tscroll"><table class="dk"><thead><tr>${th.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(({ d, b }) => `<tr><td><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a></td><td>${esc(mName(l, b.m))}</td><td>${b.cloud} %</td><td><span class="hbar" style="--w:${Math.round(b.p5 * 100)}%"></span>${Math.round(b.p5 * 100)} %</td></tr>`).join('')}</tbody></table></div>`; };
+const planExtra = l => { const X = PLAN_X[l]; if (!X) return '';
+  return `<div class="card prose"><h2>${esc(X.tabH)}</h2><p>${esc(X.tabP)}</p>${bestTable(l, DESTINATIONS.filter(d => CLIMATE[d.slug]), X.th)}</div><div class="card prose"><h2>${esc(X.tipsH)}</h2>${X.tips.map(([b, t]) => `<p><b>${esc(b)}</b> ${esc(t)}</p>`).join('')}</div>${faqHtml(l, X.faq)}`; };
+const CBEST = {
+  es: [n => `Cuándo ir: el mejor mes en cada destino de ${n}`, 'Con el clima medio de cada mes (NASA POWER) y nuestro modelo: opciones de ver al menos una aurora en 5 noches en el mejor mes.', 'Para tus fechas exactas, usa el', 'planificador de viaje'],
+  en: [n => `When to go: the best month at each destination in ${n}`, 'From each month\'s average climate (NASA POWER) and our model: the chance of seeing at least one aurora in 5 nights in the best month.', 'For your exact dates, use the', 'trip planner'],
+  fr: [n => `Quand partir : le meilleur mois pour chaque destination (${n})`, 'D\'après le climat moyen de chaque mois (NASA POWER) et notre modèle : chances de voir au moins une aurore en 5 nuits le meilleur mois.', 'Pour vos dates exactes, utilisez le', 'planificateur de voyage'],
+  it: [n => `Quando andare: il mese migliore per ogni destinazione (${n})`, 'Dal clima medio di ogni mese (NASA POWER) e dal nostro modello: probabilità di vedere almeno un\'aurora in 5 notti nel mese migliore.', 'Per le tue date esatte, usa il', 'pianificatore di viaggio'],
+  de: [n => `Wann reisen: der beste Monat für jedes Reiseziel (${n})`, 'Aus dem mittleren Klima jedes Monats (NASA POWER) und unserem Modell: Chance auf mindestens ein Polarlicht in 5 Nächten im besten Monat.', 'Für deine genauen Daten nutze den', 'Reiseplaner'],
+  zh: [n => `何时去：${n}各目的地的最佳月份`, '根据每月平均气候（NASA POWER）和我们的模型：最佳月份中 5 晚内至少看到一次极光的机会。', '想按具体日期估算，请用', '旅行规划工具'],
+};
+// curiosidades relacionadas (revisión 25 dic): enlaces cruzados desde guías, destinos y páginas de país
+const CUR_H = { es: 'Curiosidades relacionadas', en: 'Related aurora facts', fr: 'Curiosités liées', it: 'Curiosità correlate', de: 'Passendes Wissenswertes', zh: '相关极光趣闻' };
+const CUR_BY_GUIDE = { foto: ['camara', 'colores', 'espacio'], kp: ['carrington', 'mayo2024', 'apagones', 'steve'], epoca: ['falsos', 'historia', 'mayo2024'], nubes: ['falsos', 'espacio', 'camara'],
+  ropa: ['falsos', 'supersticiones'], noches: ['falsos', 'camara'], excursion: ['camara', 'colores'], ninos: ['mitos', 'supersticiones', 'sonido'], 'tromso-rovaniemi': ['mitos', 'sonido'],
+  'tromso-abisko': ['mitos', 'colores'], 'islandia-laponia': ['mitos', 'sonido'], austral: ['planetas', 'raros', 'espacio'], 'ruta-rovaniemi': ['mitos', 'supersticiones'], 'ruta-abisko': ['mitos', 'sonido'], 'ruta-islandia': ['mitos', 'colores'] };
+const CUR_BY_DEST = { siberia: ['supersticiones', 'mitos', 'historia'], rovaniemi: ['mitos', 'sonido', 'supersticiones'], levi: ['mitos', 'sonido'], 'inari-saariselka': ['mitos', 'sonido'], kilpisjarvi: ['mitos', 'sonido'],
+  abisko: ['mitos', 'colores'], kiruna: ['mitos', 'apagones'], lulea: ['mitos', 'sonido'], tromso: ['mitos', 'historia'], alta: ['historia', 'mitos'], lofoten: ['colores', 'mitos'], 'cabo-norte': ['historia', 'mitos'], senja: ['colores', 'mitos'],
+  svalbard: ['raros', 'steve'], reikiavik: ['mitos', 'colores'], akureyri: ['mitos', 'colores'], 'islas-feroe': ['mitos', 'falsos'], escocia: ['mitos', 'mayo2024'], groenlandia: ['mitos', 'supersticiones'],
+  fairbanks: ['sonido', 'mitos', 'apagones'], yellowknife: ['mitos', 'steve'], whitehorse: ['mitos', 'steve'], tasmania: ['planetas', 'raros'], 'nueva-zelanda': ['planetas', 'mitos'], ushuaia: ['planetas', 'raros'] };
+const curioMini = (l, ids) => { const C = CURIO_INDEX[l]; if (!C || !ids || !ids.length) return ''; const cs = ids.map(id => CURIOS.find(c => c.id === id)).filter(c => c && c[l]); if (!cs.length) return '';
+  return `<div class="card prose"><h2>${esc(CUR_H[l])}</h2><ul class="guides">${cs.map(c => `<li><a href="${C.path_(c.slug[l])}">${esc(c[l].short)}</a></li>`).join('')}<li><a href="${C.path}">${esc(C.allNav)}</a></li></ul></div>`; };
 const TOC_H = { es: 'En esta guía', en: 'In this guide', fr: 'Dans ce guide', it: 'In questa guida', de: 'In diesem Ratgeber', zh: '本指南内容' };
 const guidesMini = (l, d) => GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].guidesH)}</h2><ul class="guides">${(d ? [...GUIDES.filter(g => (g.dests || []).includes(d.slug)), ...GUIDES.filter(g => !(g.dests || []).includes(d.slug))] : GUIDES).map(g => `<li${d && (g.dests || []).includes(d.slug) ? ' class="rel"' : ''}><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${COUNTRY[l] ? `<li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].short)}</a></li>` : ''}</ul></div>` : '';
 
@@ -459,7 +486,7 @@ ${localMarkup(l, d, n)}${spotsMarkup(l, d)}
 ${(t2 => t2 ? `<div class="pair">${planMarkup(l, d)}${t2}</div>` : planMarkup(l, d))(toursMarkup(l, d))}
 ${photosMarkup(l, d)}
 ${faqHtml(l, DD.faq)}
-${guidesMini(l, d)}
+${guidesMini(l, d)}${curioMini(l, CUR_BY_DEST[d.slug] || ['mitos', 'colores'])}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
     const alts = allAlts(x => url.dest(x, d));
     write(url.dest(l, d), page({
@@ -494,7 +521,7 @@ ${guidesMini(l, d)}
 <p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
 <div class="card prose" id="faqg"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
 <div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
-<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
+${curioMini(l, CUR_BY_GUIDE[g.id] || ['falsos', 'colores'])}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
       write(gp, page({
         l, path: gp, alts: ga, title: x.title, desc: x.desc, h1: x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'guide-' + g.id + '-' + l, body, hero: null,
         side: `<nav class="toc card"><b>${esc(TOC_H[l])}</b>${x.sec.map((sc, i) => `<a href="#${hid(sc.h, i)}">${esc(sc.h)}</a>`).join('')}<a href="#faqg">${t.faqH}</a><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></nav><div class="ad-side" hidden></div>`,
@@ -530,6 +557,7 @@ ${guidesMini(l, d)}
 <p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
 <div class="card prose" id="faqg"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
 <div class="card prose"><h2>${esc(C.more)}</h2><ul class="guides">${[...same, ...rest].map(o => `<li>${cLink(o)}</li>`).join('')}</ul><p><a href="${C.path}">${esc(C.h1)} →</a></p></div>
+${(() => { const gs = GUIDES.filter(g => g[l] && (CUR_BY_GUIDE[g.id] || []).includes(c.id)); const ds = DESTINATIONS.filter(d => (CUR_BY_DEST[d.slug] || []).includes(c.id)).slice(0, 8); return (gs.length || ds.length) && GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${gs.map(g => `<li><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${ds.map(d => `<li><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a></li>`).join('')}</ul></div>` : ''; })()}
 <div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
       write(cp, page({
         l, path: cp, alts: ca, title: x.title, desc: x.desc, h1: x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'curio-' + c.id + '-' + l, body, hero: null,
@@ -551,7 +579,7 @@ ${guidesMini(l, d)}
       l, path: C.path, alts: ca, title: C.title, desc: C.desc, h1: C.h1, lead: C.lead, og: 'country-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [C.short]],
       data: { lat: C.lat, lon: C.lon, place: C.place },
-      body: `<div class="card prose">${C.sec.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(x => `<p>${esc(x).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(y => y.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; })}</p>`).join('')}`).join('')}</div>${faqHtml(l, C.faq)}${l === 'en' ? `<div class="card prose"><h2>More countries</h2><p class="ctry"><a href="/en/northern-lights-ireland/">Ireland</a> · ${Object.values(HUBS).map(H => `<a href="${H.path}">${esc(H.short)}</a>`).join(' · ')}</p></div>` : ''}${guidesMini(l)}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`,
+      body: `<div class="card prose">${C.sec.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(x => `<p>${esc(x).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(y => y.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; })}</p>`).join('')}`).join('')}</div>${faqHtml(l, C.faq)}${curioMini(l, ['mayo2024', 'raros', 'carrington'])}${l === 'en' ? `<div class="card prose"><h2>More countries</h2><p class="ctry"><a href="/en/northern-lights-ireland/">Ireland</a> · ${Object.values(HUBS).map(H => `<a href="${H.path}">${esc(H.short)}</a>`).join(' · ')}</p></div>` : ''}${guidesMini(l)}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`,
       jsonld: [
         { '@type': 'WebPage', name: C.title, url: SITE + C.path, inLanguage: l },
         faqLD(C.faq),
@@ -630,8 +658,9 @@ ${faqHtml(l, faq)}${more(R)}${guidesMini(l)}`;
       ];
       const table = `<table class="dk"><thead><tr><th>${unit === 'state' ? 'State' : 'Province'}</th><th>Kp needed (north / ${unit === 'state' ? 'main city' : 'main city'})</th><th>Tonight</th></tr></thead><tbody>${rs.map(({ R, K }) => `<tr><td><a href="${R.path}">${esc(R.name)}</a></td><td>Kp ${K.kn} / ${K.k} <span class="mute">(${esc(R.r[2])})</span></td><td><span class="rv"${tonAttr(R, K)}>–</span></td></tr>`).join('')}</tbody></table>`;
       if (hid === 'canada') { provTable = `<div class="card prose" id="provinces"><h2>Tonight, province by province</h2><p>The "Tonight" column compares tonight's Kp forecast with the Kp each province needs: first in the north of the province, then around its main city. It updates through the day.</p>${table}</div>`; continue; } // las provincias van en la página de Canadá
+      const richL = REGIONS.filter(x => x.hub === hid && REGION_RICH[x.slug]); const richP = richL.length ? `<p><b>Full state guides:</b> ${richL.map(x => `<a href="${x.path}">${esc(x.name)}</a>`).join(' · ')}, with the Kp you need town by town, the best dark-sky spots and the weather month by month.</p>` : '';
       const otherHub = Object.entries(HUBS).filter(([x]) => x !== hid).map(([, X]) => `<a href="${X.path}">${esc(X.short)}</a>`).join(' · ');
-      const body = `<div class="card prose"><h2>Tonight, ${unit} by ${unit}</h2><p>The "Tonight" column compares tonight's Kp forecast with the Kp each ${unit} needs: first in the north of the ${unit}, then around its main city. It updates through the day.</p>${table}
+      const body = `<div class="card prose">${richP}<h2>Tonight, ${unit} by ${unit}</h2><p>The "Tonight" column compares tonight's Kp forecast with the Kp each ${unit} needs: first in the north of the ${unit}, then around its main city. It updates through the day.</p>${table}
 <h2>How to make the most of a good night</h2><p>Drive away from city lights to a spot with a clear, low view to the north, such as a lake shore or open fields. Give your eyes 15 minutes to adapt to the dark, and take a test photo north in night mode: the camera sees the colour before you do.</p><p>Kp is a 0 to 9 scale of geomagnetic activity. See the value right now and the 3-day forecast on the <a href="${KP.en.path}">live Kp index page</a>. For trips to see the aurora overhead, look at <a href="${cPath(l, CTRY.find(c => c.id === 'canada') || CTRY[0])}">Yellowknife, Whitehorse</a> and <a href="${url.dest(l, DESTINATIONS.find(d => d.slug === 'fairbanks'))}">Fairbanks</a>.</p></div>
 ${faqHtml(l, faq)}<div class="card prose"><h2>More</h2><p class="ctry">${otherHub} · <a href="${COUNTRY.en.path}">${esc(COUNTRY.en.short)}</a> · <a href="/en/northern-lights-ireland/">Northern lights in Ireland</a></p></div>${guidesMini(l)}`;
       write(H.path, page({ l, path: H.path, alts: { en: H.path }, title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'country-en',
@@ -657,8 +686,9 @@ ${faqHtml(l, faq)}<div class="card prose"><h2>More</h2><p class="ctry">${otherHu
     const faq = [[U.q1(cn), U.a1(cn, best)], [U.q2(cn), U.a2]];
     const body = `<div class="card prose">${c.t[l][1].map(x => `<p>${esc(x)}</p>`).join('')}
 <h2>${esc(U.tableH(cn))}</h2><table class="dk"><thead><tr>${U.th.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td><a href="${url.dest(l, r.d)}">${esc(dName(l, r.d))}</a> <span class="pp" data-pp="${r.d.slug}"></span></td><td>Kp ${r.k}</td><td>${nf(r.h.h)} h${r.h.polar ? ' · ' + esc(DEST_DATA[l].polar) : ''}</td></tr>`).join('')}</tbody></table></div>
+${(() => { const B = CBEST[l], P = PLAN_X[l]; return B && P ? `<div class="card prose"><h2>${esc(B[0](cn))}</h2><p>${esc(B[1])}</p>${bestTable(l, ds.filter(d => CLIMATE[d.slug]), P.th)}<p>${esc(B[2])} <a href="${PLANNER[l].path}?d=${d0.slug}">${esc(B[3])}</a>.</p></div>` : ''; })()}
 ${faqHtml(l, faq)}
-${guidesMini(l)}
+${guidesMini(l)}${curioMini(l, ['mitos', 'mayo2024', 'colores'])}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l)}</div>`;
     const cAttr = ` data-c="${c.id}" data-ds="${ds.map(d => d.slug).join(',')}" data-dn="${esc(ds.map(d => dName(l, d)).join('|'))}" data-n="${esc(cn)}" data-l="${l}"`;
     write(cp, page({ l, path: cp, alts: cAlts, title: U.title(cn), desc: U.desc(cn, ds.slice(0, 3).map(d => dName(l, d)).join(', ')), h1: U.h1(cn), lead: '', leadHtml: `<p class="lead tonight"${cAttr}>${esc(U.live(cn))}</p>`, titleD: cAttr, body: body + (l === 'en' && c.id === 'canada' ? provTable : ''), og: 'ctry-' + c.id + '-' + l,
@@ -706,9 +736,9 @@ ${faqHtml(l, K.faq)}
     const fn = Object.fromEntries(Object.entries(U).filter(([, v]) => typeof v === 'function').map(([k, v]) => [k, v.toString()]));
     write(PL.path, page({ l, path: PL.path, alts: plAlts, title: PL.title, desc: PL.desc, h1: PL.h1, lead: PL.lead, app: false,
       crumbs: [[UI2[l].home, url.home(l)], [PL.short]],
-      body: `<div id="planner" class="pl"><div class="card plf"><label>${esc(U.dest)}<select id="plD">${D.map(d => `<option value="${d.s}">${esc(d.n)}</option>`).join('')}</select></label><div><span class="lbl">${esc(U.when)}</span><div class="seg" id="plW"><button type="button" data-m="d" class="on">${esc(U.dates)}</button><button type="button" data-m="m">${esc(U.month)}</button><button type="button" data-m="u">${esc(U.unk)}</button></div></div><label id="plFL">${esc(U.from)}<input type="date" id="plF"></label><label id="plML" hidden>${esc(U.month)}<select id="plM"></select></label><label>${esc(U.nights)}<select id="plN">${[1, 2, 3, 4, 5, 6, 7, 10, 14].map(n => `<option${n === 4 ? ' selected' : ''}>${n}</option>`).join('')}</select></label><button type="button" class="cta" id="plGo">${esc(U.go)}</button><p class="mute s"><a href="#" id="plPick">${esc(U.pickMe)}</a></p></div><div id="plOut"></div><p class="mute s pl-m">${esc(U.method)}</p></div>`,
+      body: `<div id="planner" class="pl"><div class="card plf"><label>${esc(U.dest)}<select id="plD">${D.map(d => `<option value="${d.s}">${esc(d.n)}</option>`).join('')}</select></label><div><span class="lbl">${esc(U.when)}</span><div class="seg" id="plW"><button type="button" data-m="d" class="on">${esc(U.dates)}</button><button type="button" data-m="m">${esc(U.month)}</button><button type="button" data-m="u">${esc(U.unk)}</button></div></div><label id="plFL">${esc(U.from)}<input type="date" id="plF"></label><label id="plML" hidden>${esc(U.month)}<select id="plM"></select></label><label>${esc(U.nights)}<select id="plN">${[1, 2, 3, 4, 5, 6, 7, 10, 14].map(n => `<option${n === 4 ? ' selected' : ''}>${n}</option>`).join('')}</select></label><button type="button" class="cta" id="plGo">${esc(U.go)}</button><p class="mute s"><a href="#" id="plPick">${esc(U.pickMe)}</a></p></div><div id="plOut"></div><p class="mute s pl-m">${esc(U.method)}</p></div>` + planExtra(l),
       scripts: `<script type="application/json" id="plData">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n<script>window.PLFN={${Object.entries(fn).map(([k, v]) => `${k}:${v}`).join(',')}}</script>\n<script defer src="/model.js?v=${V}"></script>\n<script defer src="/planner.js?v=${V}"></script>`,
-      jsonld: [{ '@type': 'WebApplication', name: PL.h1, url: SITE + PL.path, inLanguage: l, applicationCategory: 'TravelApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } }] }));
+      jsonld: [{ '@type': 'WebApplication', name: PL.h1, url: SITE + PL.path, inLanguage: l, applicationCategory: 'TravelApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } }, ...(PLAN_X[l] ? [faqLD(PLAN_X[l].faq)] : [])] }));
     pages.push([PL.path, plAlts]); }
   // registro público de aciertos
   { const A = ACC[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ACC[x].path]));
@@ -716,9 +746,9 @@ ${faqHtml(l, K.faq)}
     const fns = Object.fromEntries(Object.entries(A.t).filter(([, v]) => typeof v === 'function').map(([k, v]) => [k, v.toString()]));
     write(A.path, page({ l, path: A.path, alts: aAlts, title: A.title, desc: A.desc, h1: A.h1, lead: A.lead, app: false,
       crumbs: [[UI2[l].home, url.home(l)], [A.short]],
-      body: `<div id="accOut"><div class="card"><p class="mute">…</p></div></div><div class="card prose"><h2>${esc(A.how[0])}</h2>${A.how[1].map(x => `<p>${esc(x)}</p>`).join('')}</div>`,
+      body: `<div id="accOut"><div class="card"><p class="mute">…</p></div></div><div class="card prose"><h2>${esc(A.how[0])}</h2>${A.how[1].map(x => `<p>${esc(x)}</p>`).join('')}</div>${ACC_FAQ[l] ? faqHtml(l, ACC_FAQ[l]) : ''}`,
       scripts: `<script type="application/json" id="accData">${JSON.stringify({ l, loc: LANG_META[l].loc.replace('_', '-'), names, t: Object.fromEntries(Object.entries(A.t).filter(([, v]) => typeof v !== 'function')) }).replace(/</g, '\\u003c')}</script>\n<script>window.ACCFN={${Object.entries(fns).map(([k, v]) => `${k}:${v}`).join(',')}}</script>\n<script defer src="/acc.js?v=${V}"></script>`,
-      jsonld: [{ '@type': 'WebPage', name: A.h1, url: SITE + A.path, inLanguage: l }] }));
+      jsonld: [{ '@type': 'WebPage', name: A.h1, url: SITE + A.path, inLanguage: l }, ...(ACC_FAQ[l] ? [faqLD(ACC_FAQ[l])] : [])] }));
     pages.push([A.path, aAlts]); }
   // widget para otras webs
   { const W = WIDGET[l], wAlts = Object.fromEntries(LANGS.map(x => [x, WIDGET[x].path])), F = W.f;
@@ -736,7 +766,7 @@ ${faqHtml(l, K.faq)}
   { const A = ABOUT[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ABOUT[x].path]));
     const rows = [[A.owner, esc(CONF.owner)], [A.contact, `<a href="mailto:${esc(CONF.contact)}">${esc(CONF.contact)}</a>`], ...(CONF.nif ? [[A.nif, esc(CONF.nif)]] : [])];
     write(A.path, page({ l, path: A.path, alts: aAlts, title: A.title, desc: A.desc, h1: A.h1, lead: ABOUT_PH.tag[l], app: false, hero: ABOUT_PH.hero,
-      body: `<div class="card prose">${A.p(CONF.owner).map(x => `<p>${esc(x)}</p>`).join('')}<p>${esc(ABOUT_ME[l])}</p><p><a class="cta sm" href="${METHOD[l].path}">${esc(METHOD[l].h1)}</a></p><h3>${esc(ABOUT_PH.galH[l])}</h3><div class="gal">${ABOUT_PH.gallery.map(([im, ds]) => { const d = DESTINATIONS.find(x => x.slug === ds); return `<a href="${url.dest(l, d)}"><img src="/img/fotos/${im}-600.jpg" alt="${esc(dName(l, d))}" loading="lazy"><span>${esc(dName(l, d))}</span></a>`; }).join('')}</div></div><div class="card prose"><h2>${esc(A.legalH)}</h2><ul>${rows.map(([k, v]) => `<li><b>${esc(k)}:</b> ${v}</li>`).join('')}</ul><p class="mute">${esc(A.legal)}</p></div>`,
+      body: `<div class="card prose">${A.p(CONF.owner).map(x => `<p>${esc(x)}</p>`).join('')}<p>${esc(ABOUT_ME[l])}</p>${(() => { const S = SITE_MAP[l], L = SITE_L[l]; if (!S) return ''; const hr = { home: url.home(l), kp: KP[l].path, planner: PLANNER[l].path, acc: ACC[l].path, method: METHOD[l].path, guides: GUIDE_INDEX[l] ? GUIDE_INDEX[l].path : url.home(l), curios: CURIO_INDEX[l] ? CURIO_INDEX[l].path : url.home(l), widget: WIDGET[l].path }; return `<h2>${esc(S[0])}</h2><ul>${S[1].map(x => `<li>${esc(x).replace(/\{(\w+)\}/g, (m, k) => hr[k] ? `<a href="${hr[k]}">${esc(L[k])}</a>` : m)}</li>`).join('')}</ul>`; })()}<p><a class="cta sm" href="${METHOD[l].path}">${esc(METHOD[l].h1)}</a></p><h3>${esc(ABOUT_PH.galH[l])}</h3><div class="gal">${ABOUT_PH.gallery.map(([im, ds]) => { const d = DESTINATIONS.find(x => x.slug === ds); return `<a href="${url.dest(l, d)}"><img src="/img/fotos/${im}-600.jpg" alt="${esc(dName(l, d))}" loading="lazy"><span>${esc(dName(l, d))}</span></a>`; }).join('')}</div></div><div class="card prose"><h2>${esc(A.legalH)}</h2><ul>${rows.map(([k, v]) => `<li><b>${esc(k)}:</b> ${v}</li>`).join('')}</ul><p class="mute">${esc(A.legal)}</p></div>`,
       jsonld: [{ '@type': 'AboutPage', name: A.title, url: SITE + A.path, inLanguage: l, mainEntity: { '@type': 'Person', name: CONF.owner, email: CONF.contact } }] }));
     pages.push([A.path, aAlts]); }
   // cómo calculamos (metodología)
