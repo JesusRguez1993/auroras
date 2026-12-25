@@ -1,5 +1,8 @@
 // Traducciones de la app (clave = texto en inglés). Español e inglés van en app.js.
-window.I18N={"it":{"It is not dark yet: you need darkness.":"Non è ancora buio: serve oscurità.",
+window.I18N={"it":{
+"Yesterday you saw {p} for {n}. Want an alert next time it gets that high?":"Ieri hai visto {p} a {n}. Ti avvisiamo la prossima volta che sale così?",
+"Alert me":"Avvisami",
+"Not now":"Non ora","It is not dark yet: you need darkness.":"Non è ancora buio: serve oscurità.",
 "Head to a dark spot and look south.":"Vai in un posto buio e guarda a sud.",
 "Head to a dark spot and look north.":"Vai in un posto buio e guarda a nord.",
 "What holds it back most now: clouds.":"Ciò che frena di più ora: le nuvole.",
@@ -119,7 +122,10 @@ window.I18N={"it":{"It is not dark yet: you need darkness.":"Non è ancora buio:
 "Notification permission was not granted":"Permesso per le notifiche non concesso",
 "Alerts on":"Avvisi attivati",
 "Could not turn them on":"Impossibile attivarli",
-"Alert removed":"Avviso rimosso"},"de":{"It is not dark yet: you need darkness.":"Es ist noch nicht dunkel: Dunkelheit fehlt.",
+"Alert removed":"Avviso rimosso"},"de":{
+"Yesterday you saw {p} for {n}. Want an alert next time it gets that high?":"Gestern hast du {p} für {n} gesehen. Sollen wir dich benachrichtigen, wenn es wieder so hoch steigt?",
+"Alert me":"Benachrichtigen",
+"Not now":"Nicht jetzt","It is not dark yet: you need darkness.":"Es ist noch nicht dunkel: Dunkelheit fehlt.",
 "Head to a dark spot and look south.":"Fahr an einen dunklen Ort und schau nach Süden.",
 "Head to a dark spot and look north.":"Fahr an einen dunklen Ort und schau nach Norden.",
 "What holds it back most now: clouds.":"Was gerade am meisten bremst: Wolken.",
@@ -239,7 +245,10 @@ window.I18N={"it":{"It is not dark yet: you need darkness.":"Non è ancora buio:
 "Notification permission was not granted":"Keine Erlaubnis für Benachrichtigungen",
 "Alerts on":"Benachrichtigungen aktiv",
 "Could not turn them on":"Aktivieren nicht möglich",
-"Alert removed":"Benachrichtigung entfernt"},"zh":{"It is not dark yet: you need darkness.":"天还没黑：需要黑夜。",
+"Alert removed":"Benachrichtigung entfernt"},"zh":{
+"Yesterday you saw {p} for {n}. Want an alert next time it gets that high?":"昨天你在{n}看到了{p}。下次这么高时要提醒你吗？",
+"Alert me":"提醒我",
+"Not now":"暂不","It is not dark yet: you need darkness.":"天还没黑：需要黑夜。",
 "Head to a dark spot and look south.":"去一个黑暗的地方，朝南看。",
 "Head to a dark spot and look north.":"去一个黑暗的地方，朝北看。",
 "What holds it back most now: clouds.":"现在最大的阻碍：云。",
@@ -359,7 +368,10 @@ window.I18N={"it":{"It is not dark yet: you need darkness.":"Non è ancora buio:
 "Notification permission was not granted":"未获得通知权限",
 "Alerts on":"提醒已开启",
 "Could not turn them on":"无法开启",
-"Alert removed":"提醒已删除"},"fr":{"It is not dark yet: you need darkness.":"Il ne fait pas encore nuit : il faut l'obscurité.",
+"Alert removed":"提醒已删除"},"fr":{
+"Yesterday you saw {p} for {n}. Want an alert next time it gets that high?":"Hier, vous avez vu {p} pour {n}. On vous prévient la prochaine fois que ça monte autant ?",
+"Alert me":"Me prévenir",
+"Not now":"Pas maintenant","It is not dark yet: you need darkness.":"Il ne fait pas encore nuit : il faut l'obscurité.",
 "Head to a dark spot and look south.":"Allez dans un endroit sombre et regardez vers le sud.",
 "Head to a dark spot and look north.":"Allez dans un endroit sombre et regardez vers le nord.",
 "What holds it back most now: clouds.":"Ce qui freine le plus en ce moment : les nuages.",

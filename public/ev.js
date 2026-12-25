@@ -22,13 +22,17 @@
         // ¿vuelve tras una noche buena o mala (lo que vio ayer), y vuelve sola o por un aviso?
         if (diff === 1) { const s = +(localStorage.getItem('aur-seen') || -1); if (s >= 0) ev(s >= 20 ? 'ret1_hi' : 'ret1_lo'); ev(fromAlert ? 'ret1_alert' : 'ret1_self'); }
       }
-      localStorage.removeItem('aur-seen');
+      // ¿ayer vio una cifra alta en un destino? Hoy le preguntamos si quiere aviso (lo pinta app.js en esa misma página)
+      try { const y = JSON.parse(localStorage.getItem('aur-seen-at') || 'null'); localStorage.removeItem('aur-ask');
+        if (y && y.p >= 30 && last && Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(...last.split('-').map((v, i) => i === 1 ? v - 1 : +v))) / 864e5) <= 2) localStorage.setItem('aur-ask', JSON.stringify({ ...y, day: today }));
+      } catch (e) {}
+      localStorage.removeItem('aur-seen'); localStorage.removeItem('aur-seen-at');
       if (matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://')) ev('app');
       localStorage.setItem('aur-v', today);
     }
   } catch (e) {}
   // lo mejor que ha visto hoy en un destino (cifra que escribe el Worker en la primera frase)
-  addEventListener('DOMContentLoaded', () => { try { const t = document.querySelector('p.tonight[data-p]'); if (t) localStorage.setItem('aur-seen', Math.max(+t.dataset.p, +(localStorage.getItem('aur-seen') || -1))); } catch (e) {} });
+  addEventListener('DOMContentLoaded', () => { try { const t = document.querySelector('p.tonight[data-p]'); if (t) { const p = +t.dataset.p, y = JSON.parse(localStorage.getItem('aur-seen-at') || 'null'); localStorage.setItem('aur-seen', Math.max(p, +(localStorage.getItem('aur-seen') || -1))); if (!y || p > y.p) localStorage.setItem('aur-seen-at', JSON.stringify({ p, n: t.dataset.n || '', path: location.pathname })); } } catch (e) {} });
   // clics en enlaces de afiliado y botones marcados con data-ev
   document.addEventListener('click', e => {
     const a = e.target.closest('a,button'); if (!a) return;

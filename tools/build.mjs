@@ -194,6 +194,7 @@ function appMarkup(l) {
 <div id="when"></div>
 </div>
 </div>
+<div id="askBox" class="askbox" hidden></div>
 <div class="actions"><button type="button" id="share">${ICON.share}${esc(u.share)}</button><button type="button" class="alt" id="alert" aria-expanded="false">${ICON.bell}${esc(u.alert)}</button></div>
 <div id="alertBox" hidden></div>
 <div class="kprow" id="kpRow"></div>

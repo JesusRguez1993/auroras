@@ -445,7 +445,7 @@ async function paintAlert(){
   if(Notification.permission==='denied'){AB.innerHTML='<p>'+esc(tx('Has bloqueado las notificaciones de esta web. Actívalas en los ajustes del navegador.','You have blocked notifications for this site. Allow them in your browser settings.'))+'</p>';return;}
   let places=[];const s=await getSub().catch(()=>null);
   if(s)try{places=(await postJ('push/list',{endpoint:s.endpoint})).places||[];}catch(e){}
-  const here=places.find(p=>Math.abs(p.lat-pt.lat)<.006&&Math.abs(p.lon-pt.lon)<.006),thr=here?here.thr:20;
+  const here=places.find(p=>Math.abs(p.lat-pt.lat)<.006&&Math.abs(p.lon-pt.lon)<.006),thr=here?here.thr:(window.askThr||20);
   AB.innerHTML='<p>'+(here?'✅ ':'')+esc(tx('Avisarme cuando la probabilidad en ','Notify me when the chance in '))+'<b>'+esc(placeName())+'</b>'+esc(tx(' llegue al ',' reaches '))+
     '<select id="thr" aria-label="%">'+[10,20,35,50].map(v=>'<option'+(v===thr?' selected':'')+'>'+v+'</option>').join('')+'</select> %</p>'+
     '<div class="row"><button type="button" id="aOn">'+esc(here?tx('Guardar','Save'):tx('Activar avisos','Turn on alerts'))+'</button>'+(here?'<button type="button" class="alt" id="aOff">'+esc(tx('Quitar este aviso','Remove this alert'))+'</button>':'')+'</div>'+
@@ -457,11 +457,24 @@ async function paintAlert(){
       const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
       if(!sub){const{key}=await getJ(API+'push/key');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(key)});}
       let tz='UTC';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';}catch(e){}
-      window.nowEv&&nowEv('alert_on');await postJ('push/sub',{sub:sub.toJSON(),lat:pt.lat,lon:pt.lon,name:placeName(),lang:LANG,thr:+$('thr').value,url:shareUrl(true),tz});
+      window.nowEv&&nowEv('alert_on');try{localStorage.setItem('aur-alerted','1');}catch(e){}await postJ('push/sub',{sub:sub.toJSON(),lat:pt.lat,lon:pt.lon,name:placeName(),lang:LANG,thr:+$('thr').value,url:shareUrl(true),tz});
       toast(tx('Avisos activados','Alerts on'));await paintAlert();
     }catch(e){toast(e.message||tx('No se han podido activar','Could not turn them on'));b.disabled=false;}};
   if($('aOff'))$('aOff').onclick=async()=>{try{const s2=await getSub();if(s2)await postJ('push/unsub',{endpoint:s2.endpoint,lat:pt.lat,lon:pt.lon});toast(tx('Aviso quitado','Alert removed'));}catch(e){}await paintAlert();};
 }
+// pregunta de avisos en el mejor momento: el día después de ver una cifra alta en este mismo destino (lo prepara ev.js en aur-ask)
+(function askAlert(){try{
+  const a=JSON.parse(localStorage.getItem('aur-ask')||'null'),d=new Date(),today=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  const no=+(localStorage.getItem('aur-ask-no')||0),box=$('askBox');
+  if(!box||!a||a.day!==today||a.path!==location.pathname||!pushOK()||Notification.permission==='denied'||localStorage.getItem('aur-alerted')||Date.now()-no<14*864e5)return;
+  const pc=['es','fr','de'].includes(LANG)?a.p+' %':a.p+'%';
+  box.innerHTML='<p>'+esc(tx('Ayer viste un {p} en {n}. ¿Te avisamos la próxima vez que suba así?','Yesterday you saw {p} for {n}. Want an alert next time it gets that high?')).replace('{p}','<b>'+esc(pc)+'</b>').replace('{n}',esc(a.n))+'</p>'+
+    '<div class="row"><button type="button" id="askYes">'+(($('alert')&&$('alert').querySelector('svg')||{}).outerHTML||'')+esc(tx('Avisarme','Alert me'))+'</button><button type="button" class="alt" id="askNo">'+esc(tx('Ahora no','Not now'))+'</button></div>';
+  box.hidden=false;window.nowEv&&nowEv('alert_ask_show');
+  const done=()=>{box.hidden=true;localStorage.removeItem('aur-ask');};
+  $('askNo').onclick=()=>{window.nowEv&&nowEv('alert_ask_no');localStorage.setItem('aur-ask-no',String(Date.now()));done();};
+  $('askYes').onclick=()=>{window.nowEv&&nowEv('alert_ask_yes');window.askThr=a.p>=50?35:20;done();const AB=$('alertBox');if(AB&&AB.hidden)$('alert').click();AB&&AB.scrollIntoView({behavior:'smooth',block:'center'});};
+}catch(e){}})();
 $('alert')&&$('alert').addEventListener('click',async()=>{const AB=$('alertBox'),open=AB.hidden;AB.hidden=!open;$('alert').setAttribute('aria-expanded',String(open));if(open){AB.innerHTML='<p class="mute">…</p>';try{await paintAlert();}catch(e){AB.innerHTML='<p>'+esc(e.message||'')+'</p>';}}});
 
 }
