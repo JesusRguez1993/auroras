@@ -500,3 +500,4 @@ html[data-theme=revista] .rv.lv1{color:#9a7b00}html[data-theme=revista] .rv.lv2{
 .dkp{font-size:.6em;font-weight:600}
 .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}table.dk.clim{max-width:none;width:100%;font-size:14px}table.dk.clim td{white-space:nowrap;padding:6px 8px 6px 0}table.dk.clim th{white-space:normal;vertical-align:bottom;padding:6px 8px 6px 0;font-size:12px;line-height:1.2}@media(max-width:520px){table.dk.clim{font-size:13px}table.dk.clim .hbar{display:none}}
 .cols h3,.cols h2{break-after:avoid;break-inside:avoid}.local p{break-inside:avoid-column}
+table.dk.clim .hbar{width:44px;margin-right:6px}
