@@ -21,6 +21,7 @@ export { Votes } from './votes.js';
 export { Alerts } from './alerts.js';
 export { Inbox } from './inbox.js';
 export { Ledger } from './ledger.js';
+export { Limiter } from './limiter.js';
 import { ledgerTick, ledgerRoute } from './ledger.js';
 
 // Web de prueba (wrangler --env dev): no se indexa, no cuenta en la analítica y lleva un aviso arriba.
@@ -45,11 +46,13 @@ const RL_KIND = (p, m) =>
   p === '/api/point' || p === '/api/revgeo' ? 'RL_MID' :                        // MET Norway, FMI y Nominatim por coordenadas
   m !== 'GET' && m !== 'HEAD' && !p.startsWith('/api/admin/') ? 'RL_WRITE' :                // votos, buzón, avistamientos, fotos, avisos, contador
   p.startsWith('/api/admin/') ? 'RL_ADMIN' : 'RL_API';
+const RL_MAX = { RL_MID: 60, RL_SLOW: 10, RL_WRITE: 30, RL_ADMIN: 30 }; // peticiones por IP y minuto
 async function overLimit(req, env, p) {
   if (p === '/api/bot') return false; // va firmada; tiene sus propios límites
   const kind = RL_KIND(p, req.method), ip = req.headers.get('cf-connecting-ip') || 'local';
   try {
-    if (kind !== 'RL_API' && env[kind] && !(await env[kind].limit({ key: kind + ':' + ip })).success) return true;
+    // lo caro: contador exacto en el Durable Object Limiter (uno por tipo)
+    if (kind !== 'RL_API' && env.LIMITER && !(await env.LIMITER.get(env.LIMITER.idFromName(kind)).hit(ip, RL_MAX[kind]))) return true;
     return env.RL_API ? !(await env.RL_API.limit({ key: 'api:' + ip })).success : false;
   } catch (e) { return false; }
 }
@@ -66,7 +69,7 @@ export default {
       if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('text/html')) return r;
       return new HTMLRewriter().on('title[data-d]', titleRewriter(ctx)).on('p.tonight[data-d]', tonightRewriter(ctx)).on('#hxCards span.hx-p[data-s]', homeCardRewriter(ctx)).on('b#hxKp', homeKpRewriter(ctx)).on('title[data-k]', regionTitleRewriter(ctx)).on('p.tonight[data-k]', regionRewriter(ctx)).on('span.rv[data-k]', regionRowRewriter(ctx)).on('title[data-c]', countryTitleRewriter(ctx)).on('p.tonight[data-c]', countryRewriter(ctx)).transform(r);
     }
-    if (env.DEV && url.searchParams.has('rltest')) { const ip = req.headers.get('cf-connecting-ip') || 'local', k = RL_KIND(url.pathname, req.method); let r = null; try { r = env[k] ? await env[k].limit({ key: 'test-fijo' }) : 'sin binding'; } catch (e) { r = 'error ' + e.message; } return json({ ip: ip.split('.').pop(), k, r }); }
+    if (env.DEV && url.searchParams.has('rltest')) { const k = RL_KIND(url.pathname, req.method); let r; try { r = await env.LIMITER.get(env.LIMITER.idFromName(k)).hit('test-fijo', RL_MAX[k] || 600); } catch (e) { r = 'error ' + e.message; } return json({ k, r }); } // TEMPORAL
     if (await overLimit(req, env, url.pathname)) return tooMany();
     // Web de prueba: el panel privado lee y escribe los datos reales de nowaurora.com (la clave la comprueba la web real).
     // (salvo las fotos, que se prueban con los datos propios de la web de prueba)
