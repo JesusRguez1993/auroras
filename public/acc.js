@@ -6,6 +6,7 @@
   const BK = [[0, 10, '0-10 %', 5], [10, 20, '10-20 %', 15], [20, 40, '20-40 %', 30], [40, 101, T.o40, 60]];
   const day = (s, n) => new Date(Date.parse(s + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   const fmt = s => new Date(s + 'T12:00:00Z').toLocaleDateString(D.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  window.nowEv && nowEv('acc_view'); // ¿alguien mira el registro? (pregunta de IH, 25 dic)
   fetch('/api/ledger', { cache: 'no-store' }).then(r => r.json()).then(J => {
     if (!J.rows) throw new Error('sin datos');
     const by = {}; for (const r of J.rows) by[r.slug + '|' + r.night] = r;
