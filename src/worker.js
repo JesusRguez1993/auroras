@@ -69,7 +69,6 @@ export default {
       if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('text/html')) return r;
       return new HTMLRewriter().on('title[data-d]', titleRewriter(ctx)).on('p.tonight[data-d]', tonightRewriter(ctx)).on('#hxCards span.hx-p[data-s]', homeCardRewriter(ctx)).on('b#hxKp', homeKpRewriter(ctx)).on('title[data-k]', regionTitleRewriter(ctx)).on('p.tonight[data-k]', regionRewriter(ctx)).on('span.rv[data-k]', regionRowRewriter(ctx)).on('title[data-c]', countryTitleRewriter(ctx)).on('p.tonight[data-c]', countryRewriter(ctx)).transform(r);
     }
-    if (env.DEV && url.searchParams.has('rltest')) { const k = RL_KIND(url.pathname, req.method); let r; try { r = await env.LIMITER.get(env.LIMITER.idFromName(k)).hit('test-fijo', RL_MAX[k] || 600); } catch (e) { r = 'error ' + e.message; } return json({ k, r }); } // TEMPORAL
     if (await overLimit(req, env, url.pathname)) return tooMany();
     // Web de prueba: el panel privado lee y escribe los datos reales de nowaurora.com (la clave la comprueba la web real).
     // (salvo las fotos, que se prueban con los datos propios de la web de prueba)
