@@ -7,12 +7,12 @@ import { WD } from './widget-dests.js';
 import { countEvent } from './admin.js';
 
 const TX = {
-  es: { h: 'Auroras esta noche', now: 'ahora', best: 'lo mejor de la noche', inH: h => `en ~${h} h`, cl: 'nubes', more: 'Ver previsión hora a hora', lv: ['Casi nulas', 'Bajas', 'Posibles', 'Buenas', 'Muy buenas'], err: 'Previsión no disponible ahora mismo' },
-  en: { h: 'Northern lights tonight', now: 'now', best: 'best of the night', inH: h => `in ~${h} h`, cl: 'clouds', more: 'See the hour-by-hour forecast', lv: ['Almost none', 'Low', 'Possible', 'Good', 'Very good'], err: 'Forecast not available right now' },
-  fr: { h: 'Aurores ce soir', now: 'maintenant', best: 'le meilleur de la nuit', inH: h => `dans ~${h} h`, cl: 'nuages', more: 'Voir la prévision heure par heure', lv: ['Quasi nulles', 'Faibles', 'Possibles', 'Bonnes', 'Très bonnes'], err: 'Prévision indisponible pour le moment' },
-  it: { h: 'Aurora stanotte', now: 'adesso', best: 'il meglio della notte', inH: h => `tra ~${h} h`, cl: 'nuvole', more: 'Vedi la previsione ora per ora', lv: ['Quasi nulle', 'Basse', 'Possibili', 'Buone', 'Ottime'], err: 'Previsione non disponibile al momento' },
-  de: { h: 'Polarlichter heute Nacht', now: 'jetzt', best: 'bester Moment der Nacht', inH: h => `in ~${h} Std.`, cl: 'Wolken', more: 'Stündliche Vorhersage ansehen', lv: ['Kaum', 'Gering', 'Möglich', 'Gut', 'Sehr gut'], err: 'Vorhersage gerade nicht verfügbar' },
-  zh: { h: '今晚极光', now: '现在', best: '今晚最佳', inH: h => `约 ${h} 小时后`, cl: '云量', more: '查看逐小时预报', lv: ['几乎没有', '较低', '有可能', '不错', '很好'], err: '暂时无法获取预报' },
+  es: { disc: 'estimación, no garantía', h: 'Auroras esta noche', now: 'ahora', best: 'lo mejor de la noche', inH: h => `en ~${h} h`, cl: 'nubes', more: 'Ver previsión hora a hora', lv: ['Casi nulas', 'Bajas', 'Posibles', 'Buenas', 'Muy buenas'], err: 'Previsión no disponible ahora mismo' },
+  en: { disc: 'estimate, not a promise', h: 'Northern lights tonight', now: 'now', best: 'best of the night', inH: h => `in ~${h} h`, cl: 'clouds', more: 'See the hour-by-hour forecast', lv: ['Almost none', 'Low', 'Possible', 'Good', 'Very good'], err: 'Forecast not available right now' },
+  fr: { disc: 'estimation, pas une garantie', h: 'Aurores ce soir', now: 'maintenant', best: 'le meilleur de la nuit', inH: h => `dans ~${h} h`, cl: 'nuages', more: 'Voir la prévision heure par heure', lv: ['Quasi nulles', 'Faibles', 'Possibles', 'Bonnes', 'Très bonnes'], err: 'Prévision indisponible pour le moment' },
+  it: { disc: 'stima, non garanzia', h: 'Aurora stanotte', now: 'adesso', best: 'il meglio della notte', inH: h => `tra ~${h} h`, cl: 'nuvole', more: 'Vedi la previsione ora per ora', lv: ['Quasi nulle', 'Basse', 'Possibili', 'Buone', 'Ottime'], err: 'Previsione non disponibile al momento' },
+  de: { disc: 'Schätzung, keine Garantie', h: 'Polarlichter heute Nacht', now: 'jetzt', best: 'bester Moment der Nacht', inH: h => `in ~${h} Std.`, cl: 'Wolken', more: 'Stündliche Vorhersage ansehen', lv: ['Kaum', 'Gering', 'Möglich', 'Gut', 'Sehr gut'], err: 'Vorhersage gerade nicht verfügbar' },
+  zh: { disc: '仅为估计，不作保证', h: '今晚极光', now: '现在', best: '今晚最佳', inH: h => `约 ${h} 小时后`, cl: '云量', more: '查看逐小时预报', lv: ['几乎没有', '较低', '有可能', '不错', '很好'], err: '暂时无法获取预报' },
 };
 const lvl = p => (p < 3 ? 0 : p < 10 ? 1 : p < 25 ? 2 : p < 50 ? 3 : 4);
 const COL = ['#7d8aa3', '#c8ff3c', '#ffe628', '#2bd68c', '#3cf0c8'], COL_L = ['#6b7891', '#5f8a00', '#b07d00', '#0a8a5a', '#007f8a'];
@@ -51,6 +51,6 @@ a.w{display:flex;flex-direction:column;justify-content:space-between;gap:8px;hei
 .bar{height:6px;border-radius:3px;background:${light ? '#e9edf5' : '#1a2742'};overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
 .ft{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}.ft span{opacity:.75}.ft em{font-style:normal;font-weight:700;color:${light ? '#0a7f5a' : '#3cf0c8'};white-space:nowrap}
 .err{opacity:.7;font-size:13px}a.w:hover .ft span{opacity:1;text-decoration:underline}</style></head>
-<body><a class="w" href="${href}" target="_blank" rel="noopener"><div class="top"><b>${esc(T.h)} · ${esc(name)}</b></div>${body}<div class="ft"><span>${esc(T.more)} →</span><em>NowAurora</em></div></a></body></html>`;
+<body><a class="w" href="${href}" target="_blank" rel="noopener"><div class="top"><b>${esc(T.h)} · ${esc(name)}</b><small>${esc(T.disc)}</small></div>${body}<div class="ft"><span>${esc(T.more)} →</span><em>NowAurora</em></div></a></body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600', 'content-security-policy': "frame-ancestors *" } });
 }
