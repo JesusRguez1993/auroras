@@ -13,6 +13,7 @@ import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
 import { METHOD } from './method.mjs';
+import { climBlock } from './climate-table.mjs';
 const ABOUT_ME = {
   es: 'Soy ingeniero informático y antes trabajé como ingeniero de datos. Hoy soy coordinador de viajes en grupo: he coordinado unos 15 viajes, cada uno a un destino distinto, entre ellos la Laponia finlandesa (Rovaniemi) y la sueca (Kiruna y Abisko). También he ido a ver auroras por mi cuenta a Noruega y como viajero a Siberia. NowAurora junta las dos cosas: los datos que miraba cada noche con un grupo esperando y lo que he aprendido sobre el terreno.',
   en: 'I am a computer engineer and used to work as a data engineer. Today I coordinate group trips: I have led around 15 trips, each to a different destination, including Finnish Lapland (Rovaniemi) and Swedish Lapland (Kiruna and Abisko). I have also chased the northern lights on my own in Norway and as a traveller in Siberia. NowAurora brings both together: the data I checked every night with a group waiting, and what I have learned on the ground.',
@@ -260,6 +261,8 @@ function destData(l, d) {
     [T.q3(n), T.a3(n)],
   ].filter(Boolean);
   const table = `<h3>${esc(T.darkH(n))}</h3><p class="mute">${esc(T.darkIntro)}</p><table class="dk"><thead><tr><th>${T.th[0]}</th><th>${T.th[1]}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(mName(l, r.m))}</td><td><span class="hbar" style="--w:${Math.round(r.h / 24 * 100)}%"></span>${r.h ? r.h.toLocaleString(LANG_META[l].loc.replace('_', '-')) + ' h' : esc(T.none)}${r.polar ? ' · ' + esc(T.polar) : ''}</td></tr>`).join('')}</tbody></table>`;
+  const C = climBlock(l, d, n, MONTHS, mName, LANG_META[l].loc.replace('_', '-'), m => darkHours(d.lat, d.lon, m).h);
+  if (C) { if (C.faq) faq.push(C.faq); return { faq, table: C.table }; }
   return { faq, table };
 }
 const faqHtml = (l, faq, id) => `<div class="card prose"${id ? ` id="${id}"` : ''}><h2>${UI[l].faqH}</h2>${faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
