@@ -123,6 +123,12 @@ function color(p){
 function meaning(p){if(p<.03)return tx('En noches así casi nunca se ve.','On nights like this it is almost never seen.');const n=Math.round(1/p);
   if(n<=1)return tx('En noches así se ve casi siempre.','On nights like this it is seen almost every time.');
   return tx('En noches así se ve más o menos 1 de cada ','On nights like this you would see it about 1 in ')+n+tx(' veces.',' times.');}
+// qué frena más (o qué hacer si todo acompaña), en una frase
+function reason(r){const S=pt&&pt.lat<0;
+  if(r.dk<.3)return tx('Todavía no es de noche: hace falta oscuridad.','It is not dark yet: you need darkness.');
+  if(r.p>=.25)return S?tx('Sal a un sitio oscuro y mira al sur.','Head to a dark spot and look south.'):tx('Sal a un sitio oscuro y mira al norte.','Head to a dark spot and look north.');
+  const f=[[r.clear,tx('Lo que más frena ahora: las nubes.','What holds it back most now: clouds.')],[r.a,tx('Lo que más frena ahora: hay poca actividad auroral aquí.','What holds it back most now: little aurora activity here.')],[r.dk,tx('Lo que más frena ahora: todavía no está oscuro del todo.','What holds it back most now: it is not fully dark yet.')],[1-(1-r.moon)*2,tx('Lo que más frena ahora: la luz de la Luna.','What holds it back most now: moonlight.')]];
+  return f.sort((a,b)=>a[0]-b[0])[0][1];}
 function verdict(p){return p>=.5?tx('Muy buenas opciones','Very good chances'):p>=.3?tx('Opciones razonables','Reasonable chances'):p>=.12?tx('Posible, con suerte','Possible, with luck'):p>=.03?tx('Poco probable','Unlikely'):tx('Prácticamente nula','Practically none');}
 // Horas de la previsión en la hora del lugar (PTZ) cuando la sabemos (páginas de destino); si no, la del móvil.
 let PTZ=null;
@@ -155,7 +161,7 @@ function render(){
   const i0=hourIdx(),N=Math.min(36,wx.hourly.time.length-i0);
   if(selH<i0||selH>=i0+N)selH=i0;
   const r=probAt(selH);
-  $('big').textContent=pct(r.p);$('verdict').textContent=verdict(r.p);{const pm=$('pmean');if(pm)pm.innerHTML=esc(meaning(r.p))+' <a href="'+tx('/como-calculamos/','/en/how-it-works/')+'#pct">'+esc(tx('¿Qué significa el %?','What does the % mean?'))+'</a>';}
+  $('big').textContent=pct(r.p);$('verdict').textContent=verdict(r.p);{const pm=$('pmean');if(pm)pm.innerHTML='<b>'+esc(reason(r))+'</b> '+esc(meaning(r.p))+' <a href="'+tx('/como-calculamos/','/en/how-it-works/')+'#pct">'+esc(tx('¿Qué significa el %?','What does the % mean?'))+'</a>';}
   const g=$('gauge');if(g){g.style.setProperty('--p',Math.round(r.p*100));const c=solid(r.p);g.style.setProperty('--c',c||'var(--track)');}
   $('when').textContent=fmtT(r.t)+(tzDiff(r.t)?' '+tx('hora local','local time'):'')+(selH===i0?tx(' (ahora)',' (now)'):'')+(tzDiff(r.t)?' · '+hmB(r.t)+' '+tx('en tu hora','your time'):'')+' · '+r.mc.length+(r.mc.length===1?tx(' fuente de nubes',' cloud source'):tx(' fuentes de nubes',' cloud sources'))+
     (r.mc.length<r.tr?tx(' · ⚠ falta alguna fuente, poco fiable',' · ⚠ a source is missing, less reliable'):r.mc.length<2?tx(' · previsión ECMWF vía MET Norway',' · ECMWF forecast via MET Norway'):r.sd<15?tx(' · coinciden',' · sources agree'):r.sd<30?tx(' · discrepan algo',' · sources differ a little'):tx(' · discrepan mucho',' · sources differ a lot'))+
