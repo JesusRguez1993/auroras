@@ -1,0 +1,80 @@
+NOWAURORA — DESCRIPCIÓN COMPLETA DE LA WEB (diciembre de 2026)
+Web: https://nowaurora.com
+
+1. QUÉ ES
+NowAurora es una web gratuita (y app Android en prueba cerrada) que dice, hora a hora, qué probabilidad hay de ver auroras boreales (y australes) en un lugar concreto. No pide registro ni guarda datos personales. Está en 6 idiomas: español, inglés, francés, italiano, alemán y chino.
+
+La ha creado Jesús, ingeniero informático (antes ingeniero de datos) que hoy trabaja como tour leader y líder de expedición por todo el mundo, también en Laponia, Noruega y Siberia. Nació de la pregunta que cada noche le hacen los grupos en el norte: «¿veremos auroras?».
+
+Lanzada a mediados de diciembre de 2026. Proyecto de una sola persona, sin inversión.
+
+2. PARA QUIÉN ES
+- Viajeros que planean ir a ver auroras (Laponia, Noruega, Islandia, Canadá, Alaska…) y no saben qué destino, qué semana ni cuántas noches.
+- Gente que ya está en el destino y quiere saber si esta noche merece la pena salir, a qué hora y adónde.
+- Gente que vive en latitudes medias (España, Reino Unido, EE. UU., Alemania…) y quiere enterarse cuando hay una tormenta fuerte que hace visibles las auroras en su zona.
+- Guías, agencias y blogs de viajes (widget gratuito para incrustar).
+
+3. QUÉ OFRECE
+
+3.1 Probabilidad en tiempo real (portada y página de cada destino)
+- Un porcentaje de probabilidad de ver auroras ahora y hora a hora para las próximas noches.
+- Se calcula combinando: actividad auroral (modelo OVATION de la NOAA para la próxima hora; previsión de Kp a 3 días; Kp en tiempo real de la NOAA y Hp30 del GFZ Potsdam; campo magnético del viento solar Bz), latitud magnética del lugar, oscuridad (altura del Sol), nubes (varios modelos: MET Norway, MEPS, Instituto Meteorológico de Finlandia, con observación real si hay estación cerca) y fase de la Luna.
+- Probabilidad = aurora visible × oscuridad × cielo despejado × efecto de la Luna. Es deliberadamente conservadora con las nubes.
+- Reloj/dial con la probabilidad de la hora elegida y el Kp; barra que compara el Kp previsto con el Kp que hace falta en ese lugar («Actividad de sobra aquí», «Justo por debajo de lo necesario»…).
+- Desglose de los factores (actividad, oscuridad, nubes, Luna) y «dónde mirar» (mejor hora de la noche).
+- Botón «Mi ubicación» para calcularlo en cualquier punto, y buscador de lugares.
+- Mapa con la probabilidad en la zona.
+- Página que explica la metodología: «Cómo calculamos la probabilidad».
+
+3.2 Destinos (25)
+Rovaniemi, Levi, Inari-Saariselkä, Kilpisjärvi (Finlandia); Abisko, Kiruna, Luleå (Suecia); Tromsø, Alta, Lofoten, Senja, Cabo Norte, Svalbard (Noruega); Reikiavik, Akureyri (Islandia); Fairbanks (Alaska); Yellowknife, Whitehorse (Canadá); Escocia; Islas Feroe; Groenlandia; Siberia (Yamal); y aurora austral en Tasmania, Nueva Zelanda y Ushuaia.
+Cada destino tiene: probabilidad en vivo, mejores sitios para verlas (con votos de los usuarios), consejos prácticos, cómo llegar, mejor época, FAQ, fotos, excursiones (enlaces de afiliado a GetYourGuide y Viator) y avisos.
+
+3.3 Páginas por país y región
+- Páginas por país (Finlandia, Suecia, Noruega, Islandia, Canadá…) con el mejor destino de esta noche.
+- Páginas de «auroras en España / Francia / Italia / Alemania»: cuándo se pueden ver desde allí y qué Kp hace falta.
+- En inglés: EE. UU. y Canadá (página general), Reino Unido e Irlanda.
+
+3.4 Índice Kp
+Página con el Kp actual, la previsión a 3 días y qué Kp hace falta en cada zona.
+
+3.5 Avisos al móvil (push)
+El usuario elige un destino o su ubicación y un umbral de probabilidad; le llega una notificación cuando se supera. Sin registro.
+
+3.6 Planificador de viaje
+Elige destino y fechas (o mes) y te dice las mejores semanas y cuántas noches conviene ir, usando clima histórico de nubes (NASA POWER), oscuridad y Luna. Se puede compartir. Incluye enlaces a seguro de viaje (IATI) y alojamiento.
+
+3.7 Guías (14, en 6 idiomas)
+Mejor época para ver auroras, cuántas noches hacen falta, qué ropa llevar, fotografiar auroras con el móvil, ¿merece la pena una excursión?, Islandia o Laponia, Tromsø o Rovaniemi, Laponia con niños, cómo ir de Tromsø a Abisko, índice Kp explicado, aurora austral, y rutas: Helsinki–Rovaniemi 6 días, Estocolmo–Kiruna–Abisko 7 días, Islandia 8 días en invierno.
+
+3.8 Curiosidades (14, en 6 idiomas)
+Mitos y leyendas, supersticiones, auroras en la historia, tormenta de Carrington (1859), auroras de mayo de 2024, sitios más raros donde se han visto, tormentas solares y apagones, ¿hacen ruido las auroras?, colores, STEVE, auroras en otros planetas, vistas desde el espacio, por qué la cámara ve más color, mitos falsos. Con imágenes, esquemas y mapas.
+
+3.9 Registro de aciertos
+Cada noche se guarda lo que dijo la previsión en 6 destinos de referencia y se compara con lo que pasó (modelo de la hora siguiente y avistamientos reales a menos de 150 km). Se publica tal cual, aciertos y fallos.
+
+3.10 Comunidad
+- Votar los mejores sitios de cada destino.
+- Enviar avistamientos («la he visto aquí»).
+- Enviar fotos (se publican tras revisión).
+- Buzón de sugerencias (nuevos sitios, ideas).
+
+3.11 Widget
+Widget gratuito con la probabilidad en vivo de un destino para incrustar en blogs y webs de viajes.
+
+3.12 Otros
+- App Android (prueba cerrada en Google Play) y web instalable (PWA).
+- Selector de apariencia (3 estilos) y modo oscuro.
+- Compartir la previsión como imagen.
+- Cuenta de Bluesky con alertas automáticas cuando sube la actividad.
+- Sin cookies de publicidad por ahora. Analítica sin cookies.
+
+4. CÓMO SE FINANCIA (o pretende)
+- Enlaces de afiliado: excursiones (GetYourGuide, Viator), seguro de viaje (IATI), alojamiento (Booking vía Awin, en proceso).
+- Publicidad (Google AdSense): solicitada; rechazada en la primera revisión por «contenido de poco valor» (habitual en webs con pocas semanas). Se volverá a pedir.
+
+5. SITUACIÓN ACTUAL (aprox.)
+- Unas 2 semanas en línea. Entre 50 y 150 visitas al día (personas), con picos por publicaciones en Reddit, Hacker News e Indie Hackers.
+- Google empieza a indexarla: pocos clics, buena posición en alguna búsqueda concreta.
+- Señal interesante: casi todos los que vuelven al día siguiente lo hacen por su cuenta, sin que les llegue un aviso.
+- Competidores conocidos: apps y webs de previsión de auroras (My Aurora Forecast, SpaceWeatherLive, Aurora Alerts, Glendale App, NOAA, auroranow.app, polarlights.io…). La diferencia que busca NowAurora: un porcentaje único que ya incluye nubes, oscuridad y Luna en tu sitio, más contenido de viaje (destinos, guías, planificador) hecho por alguien que guía grupos en el Ártico.

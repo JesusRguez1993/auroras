@@ -1,0 +1,34 @@
+=== PROMPT 1: CONSULTOR (pégalo junto con el documento) ===
+
+Actúa como un consultor senior de producto digital y SEO con experiencia en webs de viajes y apps de utilidad (tiempo, previsiones). Te paso la descripción completa de mi web, NowAurora. Analízala con ojo crítico y sin halagos:
+
+1. ¿Qué propuesta de valor entiendes en 10 segundos? ¿Es clara?
+2. Puntos fuertes y débiles frente a la competencia (apps y webs de previsión de auroras).
+3. ¿Por qué Google AdSense podría considerarla «contenido de poco valor» y qué cambiarías para que la aprueben?
+4. SEO: qué contenido falta o sobra, y qué búsquedas puede ganar una web nueva.
+5. Monetización: ¿afiliados, anuncios, versión de pago? ¿Qué priorizarías?
+6. Las 10 acciones más importantes para los próximos 3 meses, ordenadas por impacto y esfuerzo.
+7. Qué quitarías o simplificarías.
+Sé concreto y justifica cada punto.
+
+[pega aquí el documento]
+
+
+=== PROMPT 2: USUARIOS (en la misma conversación, después del 1) ===
+
+Ahora olvida el papel de consultor. Vas a ponerte en la piel de distintos usuarios reales que llegan a NowAurora por primera vez. Para cada uno, cuenta en primera persona y con naturalidad: cómo llega (búsqueda, red social…), qué espera encontrar, qué le gusta, qué le confunde o le sobra, si confiaría en el porcentaje, si volvería, si activaría los avisos y si pagaría o haría clic en una excursión. Termina cada uno con una nota del 1 al 10 y la frase que le diría a un amigo sobre la web.
+
+Usuarios:
+a) Laura, 34 años, española, va a Laponia en febrero con su pareja por primera vez; usa el móvil para todo y no sabe qué es el Kp.
+b) Mike, 58 años, vive en Michigan (EE. UU.), aficionado a la fotografía, sale a cazar auroras cuando hay tormenta; ya usa otras apps.
+c) Anna, 45 años, alemana, viaja con dos hijos de 8 y 11 años a Tromsø en Navidad; le preocupan el frío y el presupuesto.
+d) Chen, 27 años, de Shanghái, planea un viaje a Islandia o Finlandia y busca información en chino.
+e) Marta, 63 años, jubilada, vio las auroras de mayo de 2024 desde España y quiere enterarse de la próxima; poco tecnológica.
+f) Un guía de excursiones en Rovaniemi que valora si poner el widget en su web.
+
+Al final, resume en 5 puntos lo que más se repite entre los usuarios.
+
+
+=== PROMPT 3 (opcional): REVISIÓN DE UNA PÁGINA CONCRETA ===
+
+Te paso el texto de una página de NowAurora [pega el texto o el enlace]. Valórala como lo haría un revisor de calidad de Google: ¿aporta información original y útil o parece contenido genérico? ¿Qué le añadirías para que fuera la mejor respuesta de Internet a la búsqueda «[búsqueda]»?
