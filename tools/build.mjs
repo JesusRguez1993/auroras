@@ -52,6 +52,7 @@ const guideLi = (l, g, desc) => { const G = GUIDE_INDEX[l]; return `<li><div><a 
 const guideGroups = (l, desc, H = 'h3') => GUIDE_GROUPS.map(gr => { const gs = gr.ids.map(id => GUIDES.find(g => g.id === id)).filter(Boolean); return gs.length ? `<${H} class="ggh" id="${gr.id}">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; }).join('') + (() => { const rest = GUIDES.filter(g => !GUIDE_GROUPS.some(gr => gr.ids.includes(g.id))); return rest.length ? `<ul class="guides gl">${rest.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; })();
 import '../public/model.js';
 import { HUBS, REGIONS, KP_FIX } from './regions-en.mjs';
+import { REGION_RICH } from './regions-rich.mjs';
 const AM = globalThis.AuroraModel;
 
 const CONF = JSON.parse(fs.readFileSync(new URL('./site.json', import.meta.url), 'utf8'));
@@ -571,8 +572,26 @@ ${guidesMini(l, d)}
       const H = HUBS[R.hub];
       return `<div class="card prose"><h2>${H ? `More ${R.hub === 'canada' ? 'provinces' : 'states'}` : 'Nearby'}</h2><p class="ctry">${H ? `<a href="${H.path}">${esc(H.short)}</a> · ` : ''}${(H ? sib : [{ path: COUNTRY.en.path, name: 'the UK' }]).map(x => `<a href="${x.path}">${esc(x.name)}</a>`).join(' · ')}</p></div>`;
     };
+    // páginas de estado con texto propio (tools/regions-rich.mjs): tabla de Kp por pueblo, sitios con enlace a la previsión, clima mes a mes
+    const KPS_ = [1, .97, .86, .62, .36, .16, .07, .03, .012, .005];
+    const often = k => { const q = KPS_[Math.min(9, Math.max(0, k))]; return q >= .8 ? 'most nights' : q >= .5 ? 'about every other night' : `roughly 1 night in ${Math.round(1 / q)}`; };
+    const gl = id => { const g = GUIDES.find(x => x.id === id); return g ? GUIDE_INDEX.en.path_(g.slug.en) : '/en/'; };
+    const fillRich = x => fillDest(x).replace(/\{guide:([\w-]+)\}/g, (m, id) => gl(id));
+    const richBody = (R, K, RR) => {
+      const towns = RR.towns.map(([n, la, lo, note, fk]) => { const k = fk || (KP_FIX[R.slug] && n === R.r[2] && KP_FIX[R.slug].k) || kpNeed(la, lo).k; return { n, k, note }; });
+      const tt = `<div class="tscroll"><table class="dk"><thead><tr><th>Place</th><th>Kp needed</th><th>How often (active year)</th></tr></thead><tbody>${towns.map(x => `<tr><td>${esc(x.n)} <span class="mute">· ${esc(x.note)}</span></td><td>Kp ${x.k}</td><td>${often(x.k)}</td></tr>`).join('')}</tbody></table></div>`;
+      const pl = RR.places.map(x => `<h3>${esc(x.n)}</h3><p>${esc(x.t)} <a href="${R.path}?lat=${x.at[0]}&amp;lon=${x.at[1]}#hero">Live chance here</a></p>`).join('');
+      const cl = RR.clim.map(([slug, n]) => { const d = DESTINATIONS.find(y => y.slug === slug) || { slug, lat: 0, lon: 0 }; const pt = RR.towns.find(t => t[0].startsWith(n)) || [n, d.lat, d.lon]; return climBlock('en', { ...d, slug, lat: d.lat || pt[1], lon: d.lon || pt[2] }, n, MONTHS_N, mName, 'en-GB', m => darkHours(d.lat || pt[1], d.lon || pt[2], m).h); }).filter(Boolean);
+      const see = RR.see.map(sl => REGIONS.find(x => x.slug === sl)).filter(Boolean);
+      const fair = R.slug === 'alaska' ? DESTINATIONS.find(d => d.slug === 'fairbanks') : null;
+      return { cl, html: `<div class="card prose">${RR.intro.map(x => `<p>${esc(x)}</p>`).join('')}
+<h2>What Kp do you need in ${esc(R.name)}, place by place</h2><p>Our own calculation from each place's magnetic latitude: the Kp at which the aurora usually appears low on the northern horizon from a dark spot nearby. With 2 points more it climbs higher in the sky. "How often" is a rough share of nights that reach that Kp in an active year, like 2024 to 2026; in quiet years it happens less.</p>${tt}<p>See the Kp right now and the 3-day forecast on the <a href="${KP.en.path}">live Kp index page</a>, and what each value means in our <a href="${gl('kp')}">Kp guide</a>.</p></div>
+<div class="card prose"><h2>Where to see the northern lights in ${esc(R.name)}</h2><p>Each link opens the live chance for that exact spot, with tonight's clouds, darkness and activity.</p>${pl}</div>
+<div class="card prose"><h2>Weather and the best months</h2>${RR.weather.map(x => `<p>${esc(x)}</p>`).join('')}${cl.map(c => c.table).join('')}<p>How the clouds affect your chances, and how to read the cloud map: <a href="${gl('nubes')}">northern lights and clouds</a>.</p></div>
+<div class="card prose"><h2>Before you go</h2><ul><li>Check the live chance on this page in the afternoon and again at dusk, or turn on an alert with a low threshold (10 to 20%) so your phone tells you when it rises.</li><li>Give your eyes 15 minutes in the dark and take a test photo to the north in night mode: the camera sees the colour first. Settings for your phone are in the <a href="${gl('foto')}">photo guide</a>.</li><li>Dress for standing still in the cold: <a href="${gl('ropa')}">what to wear</a>.</li><li>Pull fully off the road, away from traffic, and never stop on a highway shoulder to watch.</li>${fair ? `<li>Planning a trip? See the live <a href="${url.dest('en', fair)}">Fairbanks forecast</a> and compare dates in the <a href="${PLANNER.en.path}?d=fairbanks">trip planner</a>.</li>` : `<li>Thinking of a trip to see it overhead? Compare dates and places in the <a href="${PLANNER.en.path}">trip planner</a>.</li>`}<li>How we work out the percentage: <a href="/en/how-it-works/">how it works</a>, and how often we get it right: <a href="/en/accuracy/">accuracy log</a>.</li></ul></div>`, see };
+    };
     for (const R of REGIONS) {
-      const K = kOf(R), N = R.name, w = word(R), H = HUBS[R.hub];
+      const K = kOf(R), N = R.name, w = word(R), H = HUBS[R.hub], RR = REGION_RICH[R.slug];
       const title = `Northern lights ${N} tonight: live aurora forecast and where to see them`;
       const faq = [
         [`Can you see the northern lights in ${N} tonight?`, `It depends on tonight's geomagnetic activity and on clouds. The line at the top of this page updates with tonight's Kp forecast, and the live chance below adds clouds and darkness for ${R.r[2]}. As a rule, ${N} needs about Kp ${K.kn} in the north and Kp ${K.k} around ${R.r[2]}.`],
@@ -586,17 +605,19 @@ ${guidesMini(l, d)}
 <h2>How to tell if it is the aurora</h2><p>A faint aurora looks like a pale grey or whitish arc low in the north, like thin cloud that does not drift with the wind. Point your phone at it in night mode: if it turns green or pink in the photo, it is the aurora.</p>
 <h2>Get an alert</h2><p>Turn on an alert on this page with a low threshold (10%) and you will get a notification on your phone if the chance rises. The percentage is worked out for ${esc(R.r[2])}; tap "My location" to see it where you are.</p></div>
 ${faqHtml(l, faq)}${more(R)}${guidesMini(l)}`;
+      let body2 = body;
+      if (RR) { const X = richBody(R, K, RR); faq.splice(1, faq.length - 1, ...RR.faq, ...X.cl.map(c => c.faq).filter(Boolean).slice(0, 1)); body2 = `${X.html}${faqHtml(l, faq)}<div class="card prose"><h2>Nearby states and provinces</h2><p class="ctry">${H ? `<a href="${H.path}">${esc(H.short)}</a> · ` : ''}${X.see.map(x => `<a href="${x.path}">${esc(x.name)}</a>`).join(' · ')}</p></div>${guidesMini(l)}`; }
       write(R.path, page({ l, path: R.path, alts: { en: R.path }, title, desc: `Will the northern lights be visible in ${N} tonight? Live Kp forecast, the Kp you need (about ${K.kn} in the north, ${K.k} around ${R.r[2]}), the best dark-sky places and when to look.`, h1: `Northern lights in ${N} tonight?`, lead: '',
         leadHtml: `<p class="lead tonight"${tonAttr(R, K)}>Will the northern lights be visible in ${esc(N)} tonight? ${esc(N)} usually needs about Kp ${K.kn} in the north and Kp ${K.k} around ${esc(R.r[2])}. The live chance for ${esc(R.r[2])}, from solar activity, clouds and darkness, is right below.</p>`,
         titleD: tonAttr(R, K), og: 'country-en',
         crumbs: [[UI2[l].home, url.home(l)], ...(H ? [[H.short, H.path]] : []), [N]],
         data: { lat: R.r[0], lon: R.r[1], place: `${R.r[2]}, ${N}` },
-        body,
+        body: body2,
         jsonld: [
           { '@type': 'WebPage', name: title, url: SITE + R.path, inLanguage: l, about: { '@type': 'Place', name: N } },
           faqLD(faq),
           { '@type': 'BreadcrumbList', itemListElement: [[t.brand, url.home(l)], ...(H ? [[H.short, H.path]] : []), [N, R.path]].map(([nm, u], i) => ({ '@type': 'ListItem', position: i + 1, name: nm, item: SITE + u })) },
-        ] }).replace('index,follow', 'noindex,follow')); // AdSense (25 dic): plantillas casi iguales; fuera de Google hasta que tengan texto propio (REGION_OK)
+        ] }).replace('index,follow', RR ? 'index,follow' : 'noindex,follow')); if (RR) pages.push([R.path, { en: R.path }]); // AdSense (25 dic): plantillas casi iguales; fuera de Google hasta que tengan texto propio (REGION_OK)
       // sin sitemap mientras sean noindex
     }
     for (const [hid, H] of Object.entries(HUBS)) {
