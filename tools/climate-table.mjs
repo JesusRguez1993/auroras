@@ -33,7 +33,7 @@ export const CLIM = {
   es: {
     cl:(n,a,b)=>`El mes con menos nubes en ${n} suele ser ${a.m} (${a.v} % de nubosidad media) y el que más ${b.m} (${b.v} %).`, flat:(n,a,b)=>`En ${n} la nubosidad media apenas cambia en toda la temporada (${a}-${b} %): aquí la clave es la previsión de cada noche, no el mes.`, cold:c=>`La noche más fría de media llega en ${c.m}, con unos ${c.v} °C.`, pr:(b3,b5)=>`Con 3 noches, el mejor mes da alrededor de un ${b3.v} % de opciones de ver al menos una aurora (${b3.m}); con 5 noches, un ${b5.v} %.`, low:'Desde aquí solo se ven auroras con tormentas fuertes, que no siguen un calendario: no tiene sentido calcular opciones por mes.',
     h: n => `${n} mes a mes: oscuridad, nubes, frío y probabilidad`,
-    intro: n => `Cálculo propio para ${n} con el clima medio de cada mes (nubosidad media y temperatura nocturna de NASA POWER, medias de varias décadas) y el mismo modelo que usa nuestro planificador. Sirve para elegir fechas, no para saber qué pasará una noche concreta.`,
+    intro: n => `Cálculo propio para ${n} con el clima medio de cada mes (nubosidad media y temperatura nocturna de NASA POWER, medias de unos 20 años) y el mismo modelo que usa nuestro planificador. Sirve para elegir fechas, no para saber qué pasará una noche concreta.`,
     th: ['Mes', 'Noche oscura', 'Nubosidad media', 'Temp. noche', 'En 3 noches', 'En 5 noches'],
     sum: (n, clr, cld, cold, b3, b5, m1) => `El mes más despejado de noche en ${n} suele ser ${clr.m} (${clr.v} % de nubes) y el más nublado ${cld.m} (${cld.v} %). La noche más fría de media llega en ${cold.m}, con unos ${cold.v} °C. Con 3 noches, el mejor mes da alrededor de un ${b3.v} % de opciones de ver al menos una aurora (${b3.m}); con 5 noches sube a un ${b5.v} %.${m1 ? ' ' + m1 : ''}`,
     noDark: m => `En ${m} todavía no hay noche oscura suficiente.`,
@@ -44,7 +44,7 @@ export const CLIM = {
   en: {
     cl:(n,a,b)=>`The least cloudy month in ${n} is usually ${a.m} (${a.v}% average cloud cover) and the cloudiest ${b.m} (${b.v}%).`, flat:(n,a,b)=>`In ${n} average cloud cover barely changes over the season (${a}-${b}%): what matters is each night's forecast, not the month.`, cold:c=>`The coldest nights on average come in ${c.m}, around ${c.v} °C.`, pr:(b3,b5)=>`With 3 nights, the best month gives roughly a ${b3.v}% chance of seeing at least one aurora (${b3.m}); with 5 nights, about ${b5.v}%.`, low:'From here the aurora only shows during strong storms, which follow no calendar, so a monthly chance makes no sense.',
     h: n => `${n} month by month: darkness, clouds, cold and chances`,
-    intro: n => `Our own calculation for ${n} from each month's average climate (average cloud cover and night-time temperature from NASA POWER, multi-decade averages) and the same model our trip planner uses. It helps you pick dates; it does not tell you what will happen on a given night.`,
+    intro: n => `Our own calculation for ${n} from each month's average climate (average cloud cover and night-time temperature from NASA POWER, averages over about 20 years) and the same model our trip planner uses. It helps you pick dates; it does not tell you what will happen on a given night.`,
     th: ['Month', 'Dark night', 'Average cloud', 'Night temp.', 'In 3 nights', 'In 5 nights'],
     sum: (n, clr, cld, cold, b3, b5, m1) => `The clearest month at night in ${n} is usually ${clr.m} (${clr.v}% cloud) and the cloudiest ${cld.m} (${cld.v}%). The coldest nights on average come in ${cold.m}, around ${cold.v} °C. With 3 nights, the best month gives roughly a ${b3.v}% chance of seeing at least one aurora (${b3.m}); with 5 nights it rises to about ${b5.v}%.${m1 ? ' ' + m1 : ''}`,
     noDark: m => `In ${m} there is not enough dark night yet.`,
@@ -55,7 +55,7 @@ export const CLIM = {
   fr: {
     cl:(n,a,b)=>`Le mois le moins nuageux à ${n} est en général ${a.m} (${a.v} % de nébulosité moyenne) et le plus nuageux ${b.m} (${b.v} %).`, flat:(n,a,b)=>`À ${n}, la nébulosité moyenne change à peine sur la saison (${a}-${b} %) : ce qui compte, c'est la prévision de chaque nuit, pas le mois.`, cold:c=>`Les nuits les plus froides arrivent en ${c.m}, autour de ${c.v} °C.`, pr:(b3,b5)=>`Avec 3 nuits, le meilleur mois donne environ ${b3.v} % de chances de voir au moins une aurore (${b3.m}) ; avec 5 nuits, environ ${b5.v} %.`, low:'Ici, les aurores ne se voient que lors de fortes tempêtes, qui ne suivent aucun calendrier : une chance par mois n\'aurait pas de sens.',
     h: n => `${n} mois par mois : obscurité, nuages, froid et chances`,
-    intro: n => `Notre propre calcul pour ${n} à partir du climat moyen de chaque mois (nébulosité moyenne et température nocturne de NASA POWER, moyennes sur plusieurs décennies) et du même modèle que notre planificateur. Il aide à choisir des dates ; il ne dit pas ce qui se passera une nuit donnée.`,
+    intro: n => `Notre propre calcul pour ${n} à partir du climat moyen de chaque mois (nébulosité moyenne et température nocturne de NASA POWER, moyennes sur une vingtaine d’années) et du même modèle que notre planificateur. Il aide à choisir des dates ; il ne dit pas ce qui se passera une nuit donnée.`,
     th: ['Mois', 'Nuit noire', 'Nébulosité moy.', 'Temp. nuit', 'En 3 nuits', 'En 5 nuits'],
     sum: (n, clr, cld, cold, b3, b5, m1) => `Le mois le plus dégagé la nuit à ${n} est en général ${clr.m} (${clr.v} % de nuages) et le plus nuageux ${cld.m} (${cld.v} %). Les nuits les plus froides arrivent en ${cold.m}, autour de ${cold.v} °C. Avec 3 nuits, le meilleur mois donne environ ${b3.v} % de chances de voir au moins une aurore (${b3.m}) ; avec 5 nuits, environ ${b5.v} %.${m1 ? ' ' + m1 : ''}`,
     noDark: m => `En ${m}, il n'y a pas encore assez de nuit noire.`,
@@ -66,7 +66,7 @@ export const CLIM = {
   it: {
     cl:(n,a,b)=>`Il mese meno nuvoloso a ${n} di solito è ${a.m} (${a.v} % di nuvolosità media) e il più nuvoloso ${b.m} (${b.v} %).`, flat:(n,a,b)=>`A ${n} la nuvolosità media cambia appena durante la stagione (${a}-${b} %): conta la previsione di ogni notte, non il mese.`, cold:c=>`Le notti più fredde arrivano a ${c.m}, intorno a ${c.v} °C.`, pr:(b3,b5)=>`Con 3 notti, il mese migliore dà circa il ${b3.v} % di probabilità di vedere almeno un'aurora (${b3.m}); con 5 notti circa il ${b5.v} %.`, low:'Da qui l\'aurora si vede solo con tempeste forti, che non seguono un calendario: una probabilità mensile non avrebbe senso.',
     h: n => `${n} mese per mese: buio, nuvole, freddo e probabilità`,
-    intro: n => `Calcolo nostro per ${n} con il clima medio di ogni mese (nuvolosità media e temperatura notturna di NASA POWER, medie di vari decenni) e lo stesso modello del nostro pianificatore. Serve a scegliere le date, non a sapere cosa succederà in una notte precisa.`,
+    intro: n => `Calcolo nostro per ${n} con il clima medio di ogni mese (nuvolosità media e temperatura notturna di NASA POWER, medie di circa 20 anni) e lo stesso modello del nostro pianificatore. Serve a scegliere le date, non a sapere cosa succederà in una notte precisa.`,
     th: ['Mese', 'Notte buia', 'Nuvolosità media', 'Temp. notte', 'In 3 notti', 'In 5 notti'],
     sum: (n, clr, cld, cold, b3, b5, m1) => `Il mese più sereno di notte a ${n} di solito è ${clr.m} (${clr.v} % di nuvole) e il più nuvoloso ${cld.m} (${cld.v} %). Le notti più fredde arrivano a ${cold.m}, intorno a ${cold.v} °C. Con 3 notti, il mese migliore dà circa il ${b3.v} % di probabilità di vedere almeno un'aurora (${b3.m}); con 5 notti circa il ${b5.v} %.${m1 ? ' ' + m1 : ''}`,
     noDark: m => `A ${m} non c'è ancora abbastanza notte buia.`,
@@ -77,7 +77,7 @@ export const CLIM = {
   de: {
     cl:(n,a,b)=>`Der wolkenärmste Monat in ${n} ist meist der ${a.m} (${a.v} % mittlere Bewölkung), der bewölkteste der ${b.m} (${b.v} %).`, flat:(n,a,b)=>`In ${n} ändert sich die mittlere Bewölkung über die Saison kaum (${a}-${b} %): Entscheidend ist die Vorhersage jeder Nacht, nicht der Monat.`, cold:c=>`Die kältesten Nächte kommen im ${c.m}, mit etwa ${c.v} °C.`, pr:(b3,b5)=>`Mit 3 Nächten bietet der beste Monat rund ${b3.v} % Chance auf mindestens ein Polarlicht (${b3.m}); mit 5 Nächten etwa ${b5.v} %.`, low:'Von hier sieht man Polarlichter nur bei starken Stürmen, die keinem Kalender folgen: Eine Monatschance ergibt keinen Sinn.',
     h: n => `${n} Monat für Monat: Dunkelheit, Wolken, Kälte und Chancen`,
-    intro: n => `Eigene Berechnung für ${n} aus dem durchschnittlichen Klima jedes Monats (mittlere Bewölkung und nächtliche Temperatur von NASA POWER, Mittel über mehrere Jahrzehnte) und demselben Modell wie unser Reiseplaner. Sie hilft bei der Wahl der Reisezeit, sagt aber nicht, was in einer bestimmten Nacht passiert.`,
+    intro: n => `Eigene Berechnung für ${n} aus dem durchschnittlichen Klima jedes Monats (mittlere Bewölkung und nächtliche Temperatur von NASA POWER, Mittel über etwa 20 Jahre) und demselben Modell wie unser Reiseplaner. Sie hilft bei der Wahl der Reisezeit, sagt aber nicht, was in einer bestimmten Nacht passiert.`,
     th: ['Monat', 'Dunkle Nacht', 'Mittl. Bewölkung', 'Temp. nachts', 'In 3 Nächten', 'In 5 Nächten'],
     sum: (n, clr, cld, cold, b3, b5, m1) => `Der klarste Monat bei Nacht in ${n} ist meist der ${clr.m} (${clr.v} % Wolken), der bewölkteste der ${cld.m} (${cld.v} %). Die kältesten Nächte kommen im ${cold.m}, mit etwa ${cold.v} °C. Mit 3 Nächten bietet der beste Monat rund ${b3.v} % Chance auf mindestens ein Polarlicht (${b3.m}); mit 5 Nächten etwa ${b5.v} %.${m1 ? ' ' + m1 : ''}`,
     noDark: m => `Im ${m} gibt es noch nicht genug dunkle Nacht.`,
@@ -88,7 +88,7 @@ export const CLIM = {
   zh: {
     cl:(n,a,b)=>`${n}云最少的月份通常是${a.m}（平均云量 ${a.v}%），最多的是${b.m}（${b.v}%）。`, flat:(n,a,b)=>`${n}整个季节的平均云量变化不大（${a}-${b}%）：关键是每晚的预报，而不是月份。`, cold:c=>`平均最冷的夜晚在${c.m}，约 ${c.v} °C。`, pr:(b3,b5)=>`住 3 晚时，最佳月份（${b3.m}）至少看到一次极光的概率约 ${b3.v}%；住 5 晚约 ${b5.v}%。`, low:'这里只有强烈的地磁暴才能看到极光，而地磁暴不按月份出现，所以按月计算概率没有意义。',
     h: n => `${n}逐月数据：黑夜、云量、气温和概率`,
-    intro: n => `这是我们为${n}做的计算，基于每月的平均气候（NASA POWER 几十年平均的云量和夜间气温）以及与行程规划器相同的模型。它适合用来选日期，不能告诉你某一晚具体会怎样。`,
+    intro: n => `这是我们为${n}做的计算，基于每月的平均气候（NASA POWER 约 20 年平均的云量和夜间气温）以及与行程规划器相同的模型。它适合用来选日期，不能告诉你某一晚具体会怎样。`,
     th: ['月份', '黑夜时长', '平均云量', '夜间气温', '3 晚内', '5 晚内'],
     sum: (n, clr, cld, cold, b3, b5, m1) => `${n}夜间最晴朗的通常是${clr.m}（云量 ${clr.v}%），最多云的是${cld.m}（${cld.v}%）。平均最冷的夜晚在${cold.m}，约 ${cold.v} °C。住 3 晚时，最佳月份（${b3.m}）至少看到一次极光的概率约 ${b3.v}%；住 5 晚约 ${b5.v}%。${m1 ? m1 : ''}`,
     noDark: m => `${m}的黑夜还不够长。`,
