@@ -14,6 +14,15 @@ import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
 import { METHOD } from './method.mjs';
 import { climBlock } from './climate-table.mjs';
+import { LOCAL_ES_EN } from './local-es-en.mjs';
+import { LOCAL_FR } from './local-fr.mjs';
+import { LOCAL_IT } from './local-it.mjs';
+import { LOCAL_DE } from './local-de.mjs';
+import { LOCAL_ZH } from './local-zh.mjs';
+// guía local de los 10 destinos principales: LOCAL[slug][l] = { sec, faq }
+const LOCAL = Object.fromEntries(Object.keys(LOCAL_ES_EN).map(k => [k, { ...LOCAL_ES_EN[k], fr: LOCAL_FR[k], it: LOCAL_IT[k], de: LOCAL_DE[k], zh: LOCAL_ZH[k] }]));
+const LOCAL_H = { es: n => `Guía local de ${n}`, en: n => `${n} local guide`, fr: n => `Guide local de ${n}`, it: n => `Guida locale di ${n}`, de: n => `Vor-Ort-Ratgeber ${n}`, zh: n => `${n}当地指南` };
+const localMarkup = (l, d, n) => { const G = LOCAL[d.slug] && LOCAL[d.slug][l]; return G ? `<div class="card prose cols local"><h2>${esc(LOCAL_H[l](n))}</h2>${G.sec.map(x => `<h3>${esc(x.h)}</h3>${x.p.map(y => `<p>${esc(y)}</p>`).join('')}`).join('')}</div>` : ''; };
 const ABOUT_ME = {
   es: 'Soy ingeniero informático y antes trabajé como ingeniero de datos. Hoy soy coordinador de viajes en grupo: he coordinado unos 15 viajes, cada uno a un destino distinto, entre ellos la Laponia finlandesa (Rovaniemi) y la sueca (Kiruna y Abisko). También he ido a ver auroras por mi cuenta a Noruega y como viajero a Siberia. NowAurora junta las dos cosas: los datos que miraba cada noche con un grupo esperando y lo que he aprendido sobre el terreno.',
   en: 'I am a computer engineer and used to work as a data engineer. Today I coordinate group trips: I have led around 15 trips, each to a different destination, including Finnish Lapland (Rovaniemi) and Swedish Lapland (Kiruna and Abisko). I have also chased the northern lights on my own in Norway and as a traveller in Siberia. NowAurora brings both together: the data I checked every night with a group waiting, and what I have learned on the ground.',
@@ -261,6 +270,7 @@ function destData(l, d) {
     [T.q3(n), T.a3(n)],
   ].filter(Boolean);
   const table = `<h3>${esc(T.darkH(n))}</h3><p class="mute">${esc(T.darkIntro)}</p><table class="dk"><thead><tr><th>${T.th[0]}</th><th>${T.th[1]}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(mName(l, r.m))}</td><td><span class="hbar" style="--w:${Math.round(r.h / 24 * 100)}%"></span>${r.h ? r.h.toLocaleString(LANG_META[l].loc.replace('_', '-')) + ' h' : esc(T.none)}${r.polar ? ' · ' + esc(T.polar) : ''}</td></tr>`).join('')}</tbody></table>`;
+  { const G = LOCAL[d.slug] && LOCAL[d.slug][l]; if (G && G.faq) faq.push(...G.faq); }
   const C = climBlock(l, d, n, MONTHS, mName, LANG_META[l].loc.replace('_', '-'), m => darkHours(d.lat, d.lon, m).h);
   if (C) { if (C.faq) faq.push(C.faq); return { faq, table: C.table }; }
   return { faq, table };
@@ -443,7 +453,7 @@ for (const l of LANGS) {
     const body = `${tip}<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <div class="tblk">${DD.table}</div></div>
-${spotsMarkup(l, d)}
+${localMarkup(l, d, n)}${spotsMarkup(l, d)}
 ${(t2 => t2 ? `<div class="pair">${planMarkup(l, d)}${t2}</div>` : planMarkup(l, d))(toursMarkup(l, d))}
 ${photosMarkup(l, d)}
 ${faqHtml(l, DD.faq)}
