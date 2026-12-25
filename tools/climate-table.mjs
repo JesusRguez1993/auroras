@@ -111,7 +111,8 @@ export function climBlock(l, d, n, months, mName, loc, darkH) {
     lowAct ? T.low : T.pr({ m: M(b3), v: pc(b3.p3) }, { m: M(b5), v: pc(b5.p5) }), first && !lowAct ? T.noDark(M(first)) : ''].filter(Boolean).join(' ');
   const cell = (v, max) => `<span class="hbar" style="--w:${Math.round(Math.min(1, v / max) * 100)}%"></span>`;
   const table = `<h3>${esc(T.h(n))}</h3><p>${esc(sum)}</p><div class="tscroll"><table class="dk clim"><thead><tr>${(lowAct ? T.th.slice(0, 4) : T.th).map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => {
-    const dk = r.dark > 0; return `<tr><td>${esc(M(r))}</td><td>${dk ? nf(Math.round(r.dark * 10) / 10) + ' h' : '–'}</td><td>${r.cloud} %</td><td>${nf(r.temp)} °C</td>${lowAct ? '' : `<td>${dk ? cell(r.p3, 1) + pc(r.p3) + ' %' : '–'}</td><td>${dk ? cell(r.p5, 1) + pc(r.p5) + ' %' : '–'}</td>`}</tr>`; }).join('')}</tbody></table></div><p class="mute">${esc(T.intro(n))}${lowAct ? '' : ' ' + esc(T.note)}</p>`;
+    const ms = new Date(Date.UTC(2026, r.m, 15)).toLocaleDateString(loc, { month: 'short', timeZone: 'UTC' });
+    const dk = r.dark > 0; return `<tr><td>${esc(ms)}</td><td>${dk ? nf(Math.round(r.dark * 10) / 10) + ' h' : '–'}</td><td>${r.cloud} %</td><td>${nf(r.temp)} °C</td>${lowAct ? '' : `<td>${dk ? cell(r.p3, 1) + pc(r.p3) + ' %' : '–'}</td><td>${dk ? cell(r.p5, 1) + pc(r.p5) + ' %' : '–'}</td>`}</tr>`; }).join('')}</tbody></table></div><p class="mute">${esc(T.intro(n))}${lowAct ? '' : ' ' + esc(T.note)}</p>`;
   return { table, faq: lowAct ? null : [T.qN(n), T.aN(n, pc(b3.p3), pc(b3.p5), M(b3))] };
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
