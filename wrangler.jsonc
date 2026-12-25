@@ -14,6 +14,14 @@
     "run_worker_first": ["/", "/en/", "/fr/", "/it/", "/de/", "/zh/", "/api/*","/w/*", "/auroras/*", "/en/northern-lights/*", "/en/northern-lights-*", "/en/southern-lights/*", "/fr/aurores-boreales/*", "/fr/aurore-australe/*", "/it/aurora-boreale/*", "/it/aurora-australe/*", "/de/polarlichter/*", "/de/suedlicht/*", "/zh/jiguang/*"],
     "not_found_handling": "404-page"
   },
+  // límites por IP y por minuto (src/worker.js, overLimit). Aproximados y por centro de datos.
+  "ratelimits": [
+    { "name": "RL_API", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } },
+    { "name": "RL_MID", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RL_SLOW", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_WRITE", "namespace_id": "1004", "simple": { "limit": 30, "period": 60 } },
+    { "name": "RL_ADMIN", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } }
+  ],
   "durable_objects": {
     "bindings": [
       { "name": "VOTES", "class_name": "Votes" },
@@ -42,6 +50,14 @@
       "triggers": { "crons": [] },
       "vars": { "DEV": "1" },
       "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
+      // límites por IP y por minuto (src/worker.js, overLimit). Aproximados y por centro de datos.
+      "ratelimits": [
+        { "name": "RL_API", "namespace_id": "2001", "simple": { "limit": 600, "period": 60 } },
+        { "name": "RL_MID", "namespace_id": "2002", "simple": { "limit": 60, "period": 60 } },
+        { "name": "RL_SLOW", "namespace_id": "2003", "simple": { "limit": 10, "period": 60 } },
+        { "name": "RL_WRITE", "namespace_id": "2004", "simple": { "limit": 30, "period": 60 } },
+        { "name": "RL_ADMIN", "namespace_id": "2005", "simple": { "limit": 30, "period": 60 } }
+      ],
       "durable_objects": {
         "bindings": [
           { "name": "VOTES", "class_name": "Votes" },

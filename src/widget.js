@@ -51,6 +51,6 @@ a.w{display:flex;flex-direction:column;justify-content:space-between;gap:8px;hei
 .bar{height:6px;border-radius:3px;background:${light ? '#e9edf5' : '#1a2742'};overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
 .ft{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}.ft span{opacity:.75}.ft em{font-style:normal;font-weight:700;color:${light ? '#0a7f5a' : '#3cf0c8'};white-space:nowrap}
 .err{opacity:.7;font-size:13px}a.w:hover .ft span{opacity:1;text-decoration:underline}</style></head>
-<body><a class="w" href="${href}" target="_blank" rel="noopener"><div class="top"><b>${esc(T.h)} · ${esc(name)}</b><small>${esc(T.disc)}</small></div>${body}<div class="ft"><span>${esc(T.more)} →</span><em>NowAurora</em></div></a></body></html>`;
-  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600', 'content-security-policy': "frame-ancestors *" } });
+<body><a class="w" href="${href}" target="_blank" rel="noopener" title="Data: NOAA SWPC, GFZ, MET Norway, FMI"><div class="top"><b>${esc(T.h)} · ${esc(name)}</b><small>${esc(T.disc)}</small></div>${body}<div class="ft"><span>${esc(T.more)} →</span><em>NowAurora</em></div></a></body></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600', 'content-security-policy': "frame-ancestors *; default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' } });
 }

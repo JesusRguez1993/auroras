@@ -37,6 +37,24 @@ async function devAsset(req, env, url) {
     .transform(out);
 }
 
+// ---------- límite de peticiones por IP (protege las fuentes externas y el panel) ----------
+// Contadores aproximados por centro de datos de Cloudflare (binding "ratelimits" en wrangler.jsonc).
+// Si el binding no existe o falla, no se bloquea a nadie.
+const RL_KIND = (p, m) =>
+  p === '/api/geocode' ? 'RL_SLOW' :                                           // Nominatim: 1 petición/s como máximo para todo el servicio
+  p === '/api/point' || p === '/api/revgeo' ? 'RL_MID' :                        // MET Norway, FMI y Nominatim por coordenadas
+  m !== 'GET' && m !== 'HEAD' && !p.startsWith('/api/admin/') ? 'RL_WRITE' :                // votos, buzón, avistamientos, fotos, avisos, contador
+  p.startsWith('/api/admin/') ? 'RL_ADMIN' : 'RL_API';
+async function overLimit(req, env, p) {
+  if (p === '/api/bot') return false; // va firmada; tiene sus propios límites
+  const kind = RL_KIND(p, req.method), ip = req.headers.get('cf-connecting-ip') || 'local';
+  try {
+    if (kind !== 'RL_API' && env[kind] && !(await env[kind].limit({ key: kind + ':' + ip })).success) return true;
+    return env.RL_API ? !(await env.RL_API.limit({ key: 'api:' + ip })).success : false;
+  } catch (e) { return false; }
+}
+const tooMany = () => new Response(JSON.stringify({ error: 'demasiadas peticiones, prueba en un minuto' }), { status: 429, headers: { 'content-type': 'application/json; charset=utf-8', 'retry-after': '60', 'cache-control': 'no-store', 'access-control-allow-origin': '*' } });
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -48,6 +66,7 @@ export default {
       if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('text/html')) return r;
       return new HTMLRewriter().on('title[data-d]', titleRewriter(ctx)).on('p.tonight[data-d]', tonightRewriter(ctx)).on('#hxCards span.hx-p[data-s]', homeCardRewriter(ctx)).on('b#hxKp', homeKpRewriter(ctx)).on('title[data-k]', regionTitleRewriter(ctx)).on('p.tonight[data-k]', regionRewriter(ctx)).on('span.rv[data-k]', regionRowRewriter(ctx)).on('title[data-c]', countryTitleRewriter(ctx)).on('p.tonight[data-c]', countryRewriter(ctx)).transform(r);
     }
+    if (await overLimit(req, env, url.pathname)) return tooMany();
     // Web de prueba: el panel privado lee y escribe los datos reales de nowaurora.com (la clave la comprueba la web real).
     // (salvo las fotos, que se prueban con los datos propios de la web de prueba)
     if (env.DEV && url.pathname.startsWith('/api/admin/') && !url.pathname.startsWith('/api/admin/photo')) {
