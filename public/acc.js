@@ -17,8 +17,8 @@
       const yes = closed.filter(r => r.fc_lv === 3), no = closed.filter(r => r.fc_lv === 0), k = a => a.filter(r => r.seen).length;
       const pc = a => a.length ? Math.round(100 * k(a) / a.length) + ' %' : '–';
       html += `<div class="card prose"><h2>${esc(T.last)}</h2><div class="acc-k"><div><b>${pc(yes)}</b><span>${esc(T.yes(yes.length, k(yes)))}</span></div><div><b>${pc(no)}</b><span>${esc(T.no(no.length, k(no)))}</span></div><div><b>${closed.length}</b><span>${esc(T.tot(closed.length, J.dests.length))}</span></div></div></div>`;
-      html += `<div class="card prose"><h2>${esc(T.calH)}</h2><p>${esc(T.calP)}</p>${BK.map(([a, b, n, f]) => { const g = closed.filter(r => r.fc_p >= a && r.fc_p < b), o = g.length ? Math.round(100 * k(g) / g.length) : 0;
-        return `<div class="acc-b"><span>${esc(n)}</span><div class="tr"><div class="ob" style="width:${o}%"></div><div class="fc" style="left:${f}%"></div></div><em>${esc(T.of(o, g.length))}</em></div>`; }).join('')}</div>`;
+      html += `<div class="card prose"><h2>${esc(T.calH)}</h2><p>${esc(T.calP)}</p>${BK.map(([a, b, n, f]) => { const g = closed.filter(r => r.fc_p >= a && r.fc_p < b), o = g.length ? Math.round(100 * k(g) / g.length) : 0, m = g.length ? Math.round(g.reduce((t, r) => t + r.fc_p, 0) / g.length) : null; f = m == null ? f : m;
+        return `<div class="acc-b"><span>${esc(n)}</span><div class="tr"><div class="ob" style="width:${o}%"></div><div class="fc" style="left:${f}%"></div></div><em>${esc(T.of(o, g.length, m))}</em></div>`; }).join('')}</div>`;
       // puntuación de Brier frente a decir siempre la media (climatología de la propia muestra)
       const bs = closed.reduce((t, r) => t + (r.fc_p / 100 - (r.seen ? 1 : 0)) ** 2, 0) / closed.length, base = k(closed) / closed.length, ref = base * (1 - base);
       const f3 = x => x.toLocaleString(D.loc, { minimumFractionDigits: 3, maximumFractionDigits: 3 }), sk = ref > 0 ? Math.round(100 * (1 - bs / ref)) : 0;

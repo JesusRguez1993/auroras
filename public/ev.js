@@ -1,5 +1,11 @@
 // Contador de uso de NowAurora: sin cookies ni identificadores. Solo manda el nombre del evento; el servidor suma por día.
 (function () {
+  // los dispositivos de Jesús no cuentan: los marcados por el panel privado (aur-admin) o abriendo cualquier página con ?yo=1 (?yo=0 lo quita)
+  try {
+    const m = /[?&]yo=([01])\b/.exec(location.search);
+    if (m) m[1] === '1' ? localStorage.setItem('aur-me', '1') : localStorage.removeItem('aur-me');
+    if (localStorage.getItem('aur-admin') || localStorage.getItem('aur-me')) { window.nowEv = () => {}; return; }
+  } catch (e) {}
   const q = [], send = () => { if (!q.length) return; const b = q.splice(0).join(','); try { navigator.sendBeacon('/api/ev', b) || fetch('/api/ev', { method: 'POST', body: b, keepalive: true }); } catch (e) {} };
   const ev = window.nowEv = n => { q.push(n); clearTimeout(ev.t); ev.t = setTimeout(send, 400); };
   addEventListener('pagehide', send);
