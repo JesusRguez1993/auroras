@@ -24,7 +24,7 @@ export const METHOD = {
       ['¿Por qué otras webs dan números distintos?', 'Muchas solo muestran el Kp o el óvalo de la NOAA y no tienen en cuenta las nubes, la oscuridad ni la Luna en tu sitio. Nosotros lo combinamos todo para ese punto y esa hora, y por eso los porcentajes suelen ser más bajos y más realistas.'],
       ['¿Cada cuánto se actualiza?', 'La actividad solar en tiempo real, cada pocos minutos; las nubes, cada vez que los modelos publican una pasada nueva, normalmente cada hora.'],
     ],
-    by: 'Lo ha creado y lo mantiene Jesús, ingeniero informático y tour leader en el Ártico. Más sobre él en {about}.',
+    by: 'Lo ha creado y lo mantiene Jesús, ingeniero informático y coordinador de viajes que ha llevado grupos a la Laponia finlandesa y sueca. Más sobre él en {about}.',
     accL: 'registro de aciertos', kpL: 'índice Kp', aboutL: 'Sobre NowAurora',
   },
   en: {
@@ -51,7 +51,7 @@ export const METHOD = {
       ['Why do other sites give different numbers?', 'Many only show Kp or NOAA\'s oval and ignore clouds, darkness and the Moon where you are. We combine everything for that spot and that hour, which is why our percentages tend to be lower and more realistic.'],
       ['How often is it updated?', 'Real-time solar activity every few minutes; clouds whenever the models publish a new run, usually every hour.'],
     ],
-    by: 'Built and maintained by Jesús, a computer engineer and tour leader in the Arctic. More about him on {about}.',
+    by: 'Built and maintained by Jesús, a computer engineer and group trip coordinator who has led groups in Finnish and Swedish Lapland. More about him on {about}.',
     accL: 'accuracy log', kpL: 'live Kp index', aboutL: 'About NowAurora',
   },
   fr: {
@@ -78,7 +78,7 @@ export const METHOD = {
       ['Pourquoi d\'autres sites donnent-ils d\'autres chiffres ?', 'Beaucoup n\'affichent que le Kp ou l\'ovale de la NOAA, sans tenir compte des nuages, de l\'obscurité ni de la Lune chez vous. Nous combinons tout pour ce point et cette heure, d\'où des pourcentages souvent plus bas et plus réalistes.'],
       ['À quelle fréquence est-ce mis à jour ?', 'L\'activité solaire en temps réel toutes les quelques minutes ; les nuages à chaque nouvelle sortie des modèles, en général toutes les heures.'],
     ],
-    by: 'Créé et maintenu par Jesús, ingénieur informaticien et accompagnateur de voyages dans l\'Arctique. Plus d\'infos sur {about}.',
+    by: 'Créé et maintenu par Jesús, ingénieur informaticien et coordinateur de voyages qui a accompagné des groupes en Laponie finlandaise et suédoise. Plus d\'infos sur {about}.',
     accL: 'registre de fiabilité', kpL: 'indice Kp', aboutL: 'À propos de NowAurora',
   },
   it: {
@@ -105,7 +105,7 @@ export const METHOD = {
       ['Perché altri siti danno numeri diversi?', 'Molti mostrano solo il Kp o l\'ovale della NOAA e non considerano nuvole, buio e Luna nel tuo luogo. Noi combiniamo tutto per quel punto e quell\'ora, per questo le nostre percentuali sono di solito più basse e più realistiche.'],
       ['Ogni quanto si aggiorna?', 'L\'attività solare in tempo reale ogni pochi minuti; le nuvole ogni volta che i modelli pubblicano una nuova corsa, di solito ogni ora.'],
     ],
-    by: 'Creato e curato da Jesús, ingegnere informatico e tour leader nell\'Artico. Di più su {about}.',
+    by: 'Creato e curato da Jesús, ingegnere informatico e coordinatore di viaggi che ha accompagnato gruppi nella Lapponia finlandese e svedese. Di più su {about}.',
     accL: 'registro dei risultati', kpL: 'indice Kp', aboutL: 'Chi siamo',
   },
   de: {
@@ -132,7 +132,7 @@ export const METHOD = {
       ['Warum zeigen andere Seiten andere Zahlen?', 'Viele zeigen nur den Kp oder das NOAA-Oval und berücksichtigen Wolken, Dunkelheit und Mond an deinem Ort nicht. Wir kombinieren alles für diesen Punkt und diese Stunde, deshalb sind unsere Werte meist niedriger und realistischer.'],
       ['Wie oft wird aktualisiert?', 'Die Sonnenaktivität in Echtzeit alle paar Minuten; die Wolken, sobald die Modelle einen neuen Lauf veröffentlichen, meist stündlich.'],
     ],
-    by: 'Entwickelt und gepflegt von Jesús, Informatikingenieur und Reiseleiter in der Arktis. Mehr über ihn unter {about}.',
+    by: 'Entwickelt und gepflegt von Jesús, Informatikingenieur und Reisekoordinator, der Gruppen durch das finnische und schwedische Lappland begleitet hat. Mehr über ihn unter {about}.',
     accL: 'Trefferquote', kpL: 'Kp-Index', aboutL: 'Über NowAurora',
   },
   zh: {
@@ -159,7 +159,7 @@ export const METHOD = {
       ['为什么其他网站的数字不一样？', '很多网站只显示Kp或NOAA的椭圆带，不考虑你所在地的云、黑暗程度和月亮。我们针对该地点和该时刻综合所有因素，所以百分比通常更低也更真实。'],
       ['多久更新一次？', '实时太阳活动每几分钟更新一次；云量在模型发布新一轮数据时更新，通常每小时一次。'],
     ],
-    by: '由Jesús创建和维护，他是计算机工程师，也是北极地区的领队。更多信息见{about}。',
+    by: '由Jesús创建和维护，他是计算机工程师，也是曾带团前往芬兰和瑞典拉普兰的旅行领队。更多信息见{about}。',
     accL: '准确率记录', kpL: 'Kp指数', aboutL: '关于NowAurora',
   },
 };

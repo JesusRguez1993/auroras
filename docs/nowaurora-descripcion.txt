@@ -4,7 +4,7 @@ Web: https://nowaurora.com
 1. QUÉ ES
 NowAurora es una web gratuita (y app Android en prueba cerrada) que dice, hora a hora, qué probabilidad hay de ver auroras boreales (y australes) en un lugar concreto. No pide registro ni guarda datos personales. Está en 6 idiomas: español, inglés, francés, italiano, alemán y chino.
 
-La ha creado Jesús, ingeniero informático (antes ingeniero de datos) que hoy trabaja como tour leader y líder de expedición por todo el mundo, también en Laponia, Noruega y Siberia. Nació de la pregunta que cada noche le hacen los grupos en el norte: «¿veremos auroras?».
+La ha creado Jesús, ingeniero informático (antes ingeniero de datos) que hoy es coordinador de viajes en grupo: ha coordinado unos 15 viajes, cada uno a un destino distinto, entre ellos la Laponia finlandesa (Rovaniemi) y la sueca (Kiruna, Abisko). Además ha ido a ver auroras por su cuenta a Noruega y como viajero a Siberia. Nació de la pregunta que cada noche le hacían los grupos en Laponia: «¿veremos auroras?».
 
 Lanzada a mediados de diciembre de 2026. Proyecto de una sola persona, sin inversión.
 
@@ -77,4 +77,4 @@ Widget gratuito con la probabilidad en vivo de un destino para incrustar en blog
 - Unas 2 semanas en línea. Entre 50 y 150 visitas al día (personas), con picos por publicaciones en Reddit, Hacker News e Indie Hackers.
 - Google empieza a indexarla: pocos clics, buena posición en alguna búsqueda concreta.
 - Señal interesante: casi todos los que vuelven al día siguiente lo hacen por su cuenta, sin que les llegue un aviso.
-- Competidores conocidos: apps y webs de previsión de auroras (My Aurora Forecast, SpaceWeatherLive, Aurora Alerts, Glendale App, NOAA, auroranow.app, polarlights.io…). La diferencia que busca NowAurora: un porcentaje único que ya incluye nubes, oscuridad y Luna en tu sitio, más contenido de viaje (destinos, guías, planificador) hecho por alguien que guía grupos en el Ártico.
+- Competidores conocidos: apps y webs de previsión de auroras (My Aurora Forecast, SpaceWeatherLive, Aurora Alerts, Glendale App, NOAA, auroranow.app, polarlights.io…). La diferencia que busca NowAurora: un porcentaje único que ya incluye nubes, oscuridad y Luna en tu sitio, más contenido de viaje (destinos, guías, planificador) hecho por alguien que ha coordinado viajes de grupo en Laponia.
