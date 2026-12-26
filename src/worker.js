@@ -65,6 +65,8 @@ export default {
     if (url.pathname.startsWith('/w/')) return widgetRoute(req, env, ctx, url);
     if (!url.pathname.startsWith('/api/')) {
       const r = await (env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req));
+      // barra final e index.html: Workers Assets redirige con 307 (temporal); para Google, 301 (permanente)
+      if (r.status === 307 && r.headers.get('location')) return new Response(null, { status: 301, headers: { location: r.headers.get('location'), 'cache-control': 'public, max-age=86400' } });
       // Páginas de destino: la primera frase lleva las cifras de esta noche
       if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('text/html')) return r;
       return new HTMLRewriter().on('div.storm[data-storm]', stormRewriter(ctx, env.DEV && url.searchParams.get('storm'))).on('title[data-d]', titleRewriter(ctx)).on('p.tonight[data-d]', tonightRewriter(ctx)).on('#hxCards span.hx-p[data-s]', homeCardRewriter(ctx)).on('b#hxKp', homeKpRewriter(ctx)).on('title[data-k]', regionTitleRewriter(ctx)).on('p.tonight[data-k]', regionRewriter(ctx)).on('span.rv[data-k]', regionRowRewriter(ctx)).on('title[data-c]', countryTitleRewriter(ctx)).on('p.tonight[data-c]', countryRewriter(ctx)).transform(r);
