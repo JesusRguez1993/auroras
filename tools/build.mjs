@@ -11,6 +11,7 @@ import { CURIOS, CURIO_GROUPS, CURIO_INDEX } from './curios.mjs';
 import { CFIGS } from './curio-figs.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { MIDLAT, ML_UI } from './midlat.mjs';
+import { PRESS } from './press.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
 import { METHOD } from './method.mjs';
@@ -396,7 +397,7 @@ ${app ? '<p id="st"></p>' : ''}
 </details>
 ${side ? `<aside class="side">${side}</aside>` : ''}
 </main>
-<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
+<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 <script defer src="/ev.js?v=${V}"></script><script defer src="/fav.js?v=${V}"></script>
@@ -614,6 +615,22 @@ ${faqHtml(l, M.faq)}<div class="card prose"><h2>${esc(U.moreH)}</h2><p class="ct
       ],
     }));
     pages.push([M.path, ca]);
+  }
+  // kit de prensa (tools/press.mjs)
+  if (PRESS[l]) {
+    const P = PRESS[l], pa = Object.fromEntries(Object.entries(PRESS).map(([k, x]) => [k, x.path]));
+    const mail = `<a href="mailto:${esc(CONF.contact)}">${esc(CONF.contact)}</a>`;
+    const ctryL = MIDLAT.filter(x => x.l === l).map(x => `<a href="${x.path}">${esc(x.short)}</a>`).join(' · ');
+    const body = `<div class="card prose"><h2>${esc(P.whatH)}</h2>${P.what.map(x => `<p>${esc(x)}</p>`).join('')}</div>
+<div class="card prose"><h2>${esc(P.factsH)}</h2><ul>${P.facts.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul><p><a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a></p></div>
+<div class="card prose"><h2>${esc(P.stormH)}</h2>${P.storm.map(x => `<p>${esc(x)}</p>`).join('')}<ul>${P.stormL.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p>${ctryL} · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${KP[l].path}">${esc(KP[l].nav)}</a></p></div>
+<div class="card prose"><h2>${esc(P.whoH)}</h2><p>${esc(P.who)}</p><p><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a></p><h2>${esc(P.quotesH)}</h2>${P.quotes.map(q => `<blockquote><p>${esc(q)}</p></blockquote>`).join('')}</div>
+<div class="card prose"><h2>${esc(P.imgH)}</h2><p>${esc(P.imgP)}</p><div class="gal">${P.imgs.map(([f, c]) => `<a href="/prensa/${f}.jpg" download><img src="/prensa/${f}-800.jpg" alt="${esc(c)}" width="800" height="479" loading="lazy"><span>${esc(c)}</span></a>`).join('')}<a href="/prensa/nowaurora-logo-512.png" download><img src="/prensa/nowaurora-logo-512.png" alt="${esc(P.logo)}" width="256" height="256" loading="lazy"><span>${esc(P.logo)} (PNG)</span></a></div><p><a href="/prensa/nowaurora-logo.svg" download>${esc(P.logo)} SVG</a></p></div>
+<div class="card prose"><h2>${esc(P.contactH)}</h2><p>${esc(P.contact).replace('{mail}', mail)}</p></div>`;
+    write(P.path, page({ l, path: P.path, alts: pa, title: P.title, desc: P.desc, h1: P.h1, lead: P.lead, app: false, og: 'country-' + l, body,
+      crumbs: [[UI2[l].home, url.home(l)], [P.short]],
+      jsonld: [{ '@type': 'WebPage', name: P.title, url: SITE + P.path, inLanguage: l }, { '@type': 'Organization', name: 'NowAurora', url: SITE, logo: SITE + '/icon-512.png', email: CONF.contact, founder: { '@type': 'Person', name: CONF.owner } }] }));
+    pages.push([P.path, pa]);
   }
   // EE. UU., Canadá e Irlanda: «¿auroras esta noche en <estado/provincia>?» (solo inglés; frase de esta noche en src/tonight.js)
   let provTable = '';
