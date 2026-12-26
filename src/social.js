@@ -60,13 +60,13 @@ export async function socialTick(env, ctx) {
   const st = JSON.parse((await ib.kvGet('x:state')) || '{}');
   if (st.day !== day) Object.assign(st, { day, n: 0, outlook: false });
   if (st.n >= 4) return;
-  let text = null;
+  let text = null, adm = null;
   const k = Math.round(AM.kpAt(S, now) ?? 0);
   // aviso anticipado (modo tormenta): previsión de Kp ≥ 6 en las próximas 72 h, una vez por nivel o cada 24 h
   let fk = 0, ft = now; for (let t = now + 3 * 36e5; t < now + 72 * 36e5; t += 36e5) { const v = AM.kpAt(S, t); if (v != null && v > fk) { fk = v; ft = t; } }
   fk = Math.round(fk);
-  if (k >= 5 && (k > (st.lvl || 0) || now - (st.t || 0) > 6 * 36e5)) { text = xText.storm(k); st.lvl = k; st.t = now; }
-  else if (fk >= 6 && k < 5 && (fk > (st.fc || 0) || now - (st.ft || 0) > 24 * 36e5)) { text = xText.watch(fk, new Date(ft).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' night'); st.fc = fk; st.ft = now; }
+  if (k >= 5 && (k > (st.lvl || 0) || now - (st.t || 0) > 6 * 36e5)) { text = xText.storm(k); st.lvl = k; st.t = now; if (k >= 6) adm = { title: `⚡ Tormenta ahora: Kp ${k}`, body: 'Es el momento de la nota de prensa y los grupos. Toca para abrir el kit.' }; }
+  else if (fk >= 6 && k < 5 && (fk > (st.fc || 0) || now - (st.ft || 0) > 24 * 36e5)) { text = xText.watch(fk, new Date(ft).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' night'); st.fc = fk; st.ft = now; adm = { title: `⚡ Tormenta prevista: Kp ${fk}`, body: `Para la noche del ${new Date(ft).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', timeZone: 'Europe/Madrid' })}. Prepara la nota de prensa y los grupos. Toca para abrir el kit.` }; }
   else {
     if (k < 5 && now - (st.t || 0) > 6 * 36e5) st.lvl = 0;
     if (fk < 6 && now - (st.ft || 0) > 24 * 36e5) st.fc = 0;
@@ -76,6 +76,8 @@ export async function socialTick(env, ctx) {
       if (pk >= 4.67) { text = xText.outlook(Math.round(pk * 10) / 10, new Date(pt).toISOString().slice(11, 16)); st.outlook = true; }
     }
   }
+  // aviso privado al móvil de Jesús (suscripción de administrador del panel)
+  if (adm && env.ALERTS) ctx.waitUntil(env.ALERTS.get(env.ALERTS.idFromName('global')).adminNotify({ ...adm, url: 'https://claude.ai/artifact/VpCd1YNN6foyijL7qirDEL', tag: 'storm-admin' }).catch(() => {}));
   if (text) {
     const out = await Promise.allSettled([hasX ? xPost(env, text) : null, hasB ? bskyPost(env, text) : null]);
     st.n++; st.last = now;
