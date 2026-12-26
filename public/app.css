@@ -507,3 +507,4 @@ table.dk.clim .hbar{width:44px;margin-right:6px}
 .storm{margin:0 auto;padding:.7rem 1rem;max-width:1200px;background:linear-gradient(90deg,#3b0d4a,#0f4d3a);color:#fff;font-size:.95rem;line-height:1.4;border-bottom:2px solid #39e6a0}
 .storm a{color:#7dffc8;font-weight:600;white-space:nowrap}
 .storm[hidden]{display:none}
+.gal.pgal{grid-template-columns:repeat(2,1fr)}.gal.pgal a{aspect-ratio:2540/1520}

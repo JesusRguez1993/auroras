@@ -1,5 +1,5 @@
 // Kit de prensa (plan de tráfico, estrategia 1): /prensa/, /en/press/, /it/stampa/.
-// Las citas son de Jesús: las revisa él antes de usarlas en notas de prensa.
+// Las citas son un borrador para Jesús: no se publican (quotesOk) hasta que él las apruebe o las reescriba.
 export const PRESS = {
   es: {
     path: '/prensa/', short: 'Prensa', title: 'Kit de prensa de NowAurora: datos, imágenes y contacto',
