@@ -62,7 +62,7 @@ export async function widgetRoute(req, env, ctx, url) {
     ? `<div class="nm"><b>${esc(name)}</b><small>${esc(T.h)}</small></div>${ok ? `${pc}<div class="side">${lv}${sub}</div>` : err}<em>NowAurora →</em>`
     : size === 'square'
       ? `<div class="top"><b>${esc(name)}</b><small>${esc(T.h)}</small></div>${ok ? `<div class="mid">${pc}${lv}${sub}</div>${bar}` : err}<div class="ft"><span>${esc(T.disc)}</span><em>NowAurora</em></div>`
-      : `<div class="top"><b>${esc(T.h)} · ${esc(name)}</b><small>${esc(T.disc)}</small></div>${ok ? `<div class="row">${pc}<div class="side">${lv}${sub}${nowS}</div></div>${bar}` : err}<div class="ft"><span>${esc(T.more)} →</span><em>NowAurora</em></div>`;
+      : `<div class="top"><b>${esc(name)}</b><small>${esc(T.h)}</small></div>${ok ? `<div class="row">${pc}<div class="side">${lv}${sub}${nowS}</div></div>${bar}` : err}<div class="ft"><span>${esc(T.disc)}</span><em>NowAurora →</em></div>`;
   const ink = light ? '#13203a' : '#e8eefc', line = light ? '#d8deea' : '#1d2c4a';
   const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(T.h)} · ${esc(name)} · NowAurora</title>
 <style>@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
@@ -74,10 +74,10 @@ a.w{display:flex;flex-direction:column;justify-content:space-between;gap:8px;hei
 .bar{height:6px;border-radius:3px;background:${light ? '#e9edf5' : '#1a2742'};overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
 .ft{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}.ft span{opacity:.75}em{font-style:normal;font-weight:700;color:${acc};white-space:nowrap}
 .err{opacity:.7;font-size:13px}a.w:hover .ft span{opacity:1;text-decoration:underline}
-.s-card{min-height:150px}
-.s-bar{flex-direction:row;align-items:center;gap:14px;padding:8px 14px;border-top-width:1px;border-left:4px solid ${acc}}.s-bar .nm{display:flex;flex-direction:column;min-width:0;flex:1}.s-bar .nm b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s-bar .nm small{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s-bar .pc{font-size:30px}.s-bar .pc small{font-size:16px}.s-bar .side{font-size:12px;white-space:nowrap}.s-bar .lv{font-size:13px}.s-bar em{font-size:12px}
+a.s-card{min-height:150px}
+a.s-bar{flex-direction:row;align-items:center;gap:14px;padding:8px 14px;border-top-width:1px;border-left:4px solid ${acc}}.s-bar .nm{display:flex;flex-direction:column;min-width:0;flex:1}.s-bar .nm b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s-bar .nm small{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s-bar .pc{font-size:30px}.s-bar .pc small{font-size:16px}.s-bar .side{font-size:12px;white-space:nowrap}.s-bar .lv{font-size:13px}.s-bar em{font-size:12px}
 @media(max-width:420px){.s-bar .side span+span,.s-bar em{display:none}}
-.s-square{text-align:center}.s-square .top{flex-direction:column;align-items:center;gap:0}.s-square .top b{max-width:100%}.s-square .mid{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}.s-square .pc{font-size:64px}.s-square .pc small{font-size:28px}.s-square .lv{font-size:17px}.s-square .ft span{font-size:11px}</style></head>
+a.s-square{text-align:center}.s-square .top{flex-direction:column;align-items:center;gap:0}.s-square .top b{max-width:100%}.s-square .mid{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}.s-square .pc{font-size:64px}.s-square .pc small{font-size:28px}.s-square .lv{font-size:17px}.s-square .ft span{font-size:11px}</style></head>
 <body><a class="w s-${size}" href="${esc(href)}" target="_blank" rel="noopener" title="Data: NOAA SWPC, GFZ, MET Norway, FMI">${inner}</a></body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600', 'content-security-policy': "frame-ancestors *; default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' } });
 }
