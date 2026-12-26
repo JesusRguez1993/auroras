@@ -14,7 +14,7 @@ const G = k => (k >= 9 ? 'G5 extreme storm' : k >= 8 ? 'G4 severe storm' : k >= 
 const pl = k => PLACES[Math.min(8, Math.max(5, k))];
 export const xText = {
   storm: k => `🟢 Kp ${k} right now (${G(k)}). Northern lights are possible tonight wherever it is dark and clear: ${pl(k)}.\n\nLive chance where you are 👉 nowaurora.com\n#NorthernLights #aurora`,
-  watch: (k, day) => `⚡ Storm watch: Kp ${k} forecast for ${day} (${G(k)}). If it holds, the northern lights could reach ${pl(k)}.\n\nWe'll track it live 👉 nowaurora.com\n#NorthernLights #aurora #SpaceWeather`,
+  watch: (k, day) => `⚡ Storm watch: Kp ${k} forecast for ${day} (${G(k)}). If it holds, the northern lights could reach ${pl(k)}.\n\nLive 👉 nowaurora.com\n#NorthernLights #aurora`,
   outlook: (k, hh) => `🌌 Tonight's aurora outlook: Kp ${k} forecast, peaking around ${hh} UTC. Best chances: ${pl(Math.round(k))}.\n\nCheck the live % for your spot 👉 nowaurora.com\n#NorthernLights #aurora`,
 };
 
