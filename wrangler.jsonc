@@ -10,8 +10,8 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    // las páginas de destino pasan por el Worker para escribir la frase «¿esta noche?» (src/tonight.js)
-    "run_worker_first": ["/", "/en/", "/fr/", "/it/", "/de/", "/zh/", "/api/*","/w/*", "/auroras/*", "/en/northern-lights/*", "/en/northern-lights-*", "/en/southern-lights/*", "/fr/aurores-boreales/*", "/fr/aurore-australe/*", "/it/aurora-boreale/*", "/it/aurora-australe/*", "/de/polarlichter/*", "/de/suedlicht/*", "/zh/jiguang/*"],
+    // todas las páginas pasan por el Worker: frase «¿esta noche?» y franja del modo tormenta (src/tonight.js); los archivos estáticos no
+    "run_worker_first": ["/*", "!/img/*", "!/fonts/*", "!/*.css", "!/*.js", "!/*.png", "!/*.jpg", "!/*.webp", "!/*.svg", "!/*.ico", "!/*.xml", "!/*.txt", "!/*.json", "!/*.webmanifest", "!/*.woff2"],
     "not_found_handling": "404-page"
   },
   // límites por IP y por minuto (src/worker.js, overLimit). Aproximados y por centro de datos.
