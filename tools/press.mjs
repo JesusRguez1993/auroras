@@ -1,5 +1,5 @@
 // Kit de prensa (plan de tráfico, estrategia 1): /prensa/, /en/press/, /it/stampa/.
-// Las citas son un borrador para Jesús: no se publican (quotesOk) hasta que él las apruebe o las reescriba.
+// Citas aprobadas por Jesús el 26 dic 2026 (quotesOk). Si se cambian, volver a pedirle el visto bueno.
 export const PRESS = {
   es: {
     path: '/prensa/', short: 'Prensa', title: 'Kit de prensa de NowAurora: datos, imágenes y contacto',
@@ -15,7 +15,7 @@ export const PRESS = {
     whoH: 'Quién está detrás',
     who: 'NowAurora la ha creado Jesús Rodríguez, ingeniero informático (antes ingeniero de datos) y coordinador de viajes en grupo. Ha coordinado unos 15 viajes, cada uno a un destino distinto, entre ellos la Laponia finlandesa y la sueca, donde vio de primera mano lo difícil que era saber si esa noche merecía la pena salir. Está disponible para entrevistas en español e inglés.',
     quotesH: 'Citas',
-    quotes: ['«En los viajes a Laponia, la pregunta de cada tarde era la misma: ¿salimos esta noche? Las webs daban un número de Kp y un mapa, pero nadie te decía si allí, a esa hora, con esas nubes, ibas a verla. NowAurora intenta responder eso.»', '«En España, Italia o Francia una aurora solo se ve unas pocas veces por ciclo solar. Cuando pasa, la clave es enterarse a tiempo, alejarse de las luces y mirar al norte con el móvil en modo noche.»'],
+    quotes: ['«En los viajes a Laponia, la pregunta de cada tarde era la misma: ¿salimos esta noche? Las webs daban un número de Kp y un mapa, pero nadie te decía si allí, a esa hora, con esas nubes, ibas a verla. NowAurora intenta responder eso.»', '«En España, Italia o Francia una aurora solo se ve unas pocas veces por ciclo solar. Cuando pasa, la clave es enterarse a tiempo, alejarse de las luces y mirar al norte con el móvil en modo noche.»'], quotesOk: true,
     imgH: 'Imágenes',
     imgP: 'Puedes usar estas imágenes en artículos sobre NowAurora citando la fuente («NowAurora»). Haz clic para descargar el tamaño completo.',
     imgs: [['1-tonight', 'Portada: ¿aurora esta noche?'], ['2-best-hour', 'Mejor hora de la noche'], ['3-map', 'Mapa de probabilidad'], ['4-spots', 'Mejores sitios'], ['5-trip-planner', 'Planificador de viaje']],
@@ -35,7 +35,7 @@ export const PRESS = {
     whoH: 'Who is behind it',
     who: 'NowAurora was created by Jesús Rodríguez, a computer engineer (formerly a data engineer) who coordinates group trips. He has led around 15 trips, each to a different destination, including Finnish and Swedish Lapland, where he saw first-hand how hard it was to know whether a night was worth going out. He is available for interviews in English and Spanish.',
     quotesH: 'Quotes',
-    quotes: ['"On trips to Lapland the question every evening was the same: do we go out tonight? Websites gave you a Kp number and a map, but nobody told you whether you would see it there, at that hour, with those clouds. NowAurora tries to answer that."', '"In the south of England, the Netherlands or Germany a good aurora comes only a few times a year. When it does, the trick is to hear about it in time, get away from the lights and point your phone north in night mode."'],
+    quotes: ['"On trips to Lapland the question every evening was the same: do we go out tonight? Websites gave you a Kp number and a map, but nobody told you whether you would see it there, at that hour, with those clouds. NowAurora tries to answer that."', '"In the south of England, the Netherlands or Germany a good aurora comes only a few times a year. When it does, the trick is to hear about it in time, get away from the lights and point your phone north in night mode."'], quotesOk: true,
     imgH: 'Images',
     imgP: 'You may use these images in articles about NowAurora, credited to "NowAurora". Click to download the full size.',
     imgs: [['1-tonight', 'Home: aurora tonight?'], ['2-best-hour', 'Best hour of the night'], ['3-map', 'Probability map'], ['4-spots', 'Best spots'], ['5-trip-planner', 'Trip planner']],
@@ -55,7 +55,7 @@ export const PRESS = {
     whoH: 'Chi c\'è dietro',
     who: 'NowAurora è stata creata da Jesús Rodríguez, ingegnere informatico (in passato data engineer) e coordinatore di viaggi di gruppo. Ha accompagnato una quindicina di viaggi, ognuno verso una destinazione diversa, tra cui la Lapponia finlandese e svedese, dove ha visto da vicino quanto fosse difficile sapere se valeva la pena uscire quella notte. È disponibile per interviste in inglese e spagnolo.',
     quotesH: 'Citazioni',
-    quotes: ['«Nei viaggi in Lapponia la domanda di ogni sera era la stessa: usciamo stanotte? I siti davano un numero di Kp e una mappa, ma nessuno ti diceva se lì, a quell\'ora, con quelle nuvole, l\'avresti vista. NowAurora prova a rispondere a questo.»', '«In Italia un\'aurora si vede solo poche volte per ciclo solare. Quando succede, la chiave è saperlo in tempo, allontanarsi dalle luci e guardare a nord con il telefono in modalità notte.»'],
+    quotes: ['«Nei viaggi in Lapponia la domanda di ogni sera era la stessa: usciamo stanotte? I siti davano un numero di Kp e una mappa, ma nessuno ti diceva se lì, a quell\'ora, con quelle nuvole, l\'avresti vista. NowAurora prova a rispondere a questo.»', '«In Italia un\'aurora si vede solo poche volte per ciclo solare. Quando succede, la chiave è saperlo in tempo, allontanarsi dalle luci e guardare a nord con il telefono in modalità notte.»'], quotesOk: true,
     imgH: 'Immagini',
     imgP: 'Potete usare queste immagini in articoli su NowAurora citando la fonte («NowAurora»). Clicca per scaricare la dimensione intera.',
     imgs: [['1-tonight', 'Home: aurora stanotte?'], ['2-best-hour', 'L\'ora migliore della notte'], ['3-map', 'Mappa di probabilità'], ['4-spots', 'I posti migliori'], ['5-trip-planner', 'Pianificatore di viaggio']],
