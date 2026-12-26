@@ -12,6 +12,7 @@ const TX = {
   fr: { disc: 'estimation, pas une garantie', h: 'Aurores ce soir', now: 'maintenant', best: 'le meilleur de la nuit', inH: h => `dans ~${h} h`, cl: 'nuages', more: 'Voir la prévision heure par heure', lv: ['Quasi nulles', 'Faibles', 'Possibles', 'Bonnes', 'Très bonnes'], err: 'Prévision indisponible pour le moment' },
   it: { disc: 'stima, non garanzia', h: 'Aurora stanotte', now: 'adesso', best: 'il meglio della notte', inH: h => `tra ~${h} h`, cl: 'nuvole', more: 'Vedi la previsione ora per ora', lv: ['Quasi nulle', 'Basse', 'Possibili', 'Buone', 'Ottime'], err: 'Previsione non disponibile al momento' },
   de: { disc: 'Schätzung, keine Garantie', h: 'Polarlichter heute Nacht', now: 'jetzt', best: 'bester Moment der Nacht', inH: h => `in ~${h} Std.`, cl: 'Wolken', more: 'Stündliche Vorhersage ansehen', lv: ['Kaum', 'Gering', 'Möglich', 'Gut', 'Sehr gut'], err: 'Vorhersage gerade nicht verfügbar' },
+  nl: { disc: 'Schatting, geen garantie', h: 'Noorderlicht vannacht', now: 'nu', best: 'beste moment van de nacht', inH: h => `over ~${h} u`, cl: 'wolken', more: 'Bekijk de verwachting per uur', lv: ['Nauwelijks', 'Laag', 'Mogelijk', 'Goed', 'Heel goed'], err: 'Verwachting nu niet beschikbaar' },
   zh: { disc: '仅为估计，不作保证', h: '今晚极光', now: '现在', best: '今晚最佳', inH: h => `约 ${h} 小时后`, cl: '云量', more: '查看逐小时预报', lv: ['几乎没有', '较低', '有可能', '不错', '很好'], err: '暂时无法获取预报' },
 };
 const lvl = p => (p < 3 ? 0 : p < 10 ? 1 : p < 25 ? 2 : p < 50 ? 3 : 4);

@@ -25,7 +25,7 @@ import { LOCAL_DE } from './local-de.mjs';
 import { LOCAL_ZH } from './local-zh.mjs';
 // guía local de los 10 destinos principales: LOCAL[slug][l] = { sec, faq }
 const LOCAL = Object.fromEntries(Object.keys(LOCAL_ES_EN).map(k => [k, { ...LOCAL_ES_EN[k], fr: LOCAL_FR[k], it: LOCAL_IT[k], de: LOCAL_DE[k], zh: LOCAL_ZH[k] }]));
-const LOCAL_H = { es: n => `Guía local de ${n}`, en: n => `${n} local guide`, fr: n => `Guide local de ${n}`, it: n => `Guida locale di ${n}`, de: n => `Vor-Ort-Ratgeber ${n}`, zh: n => `${n}当地指南` };
+const LOCAL_H = { es: n => `Guía local de ${n}`, en: n => `${n} local guide`, fr: n => `Guide local de ${n}`, it: n => `Guida locale di ${n}`, de: n => `Vor-Ort-Ratgeber ${n}`, nl: n => `Lokale gids ${n}`, zh: n => `${n}当地指南` };
 const localMarkup = (l, d, n) => { const G = LOCAL[d.slug] && LOCAL[d.slug][l]; return G ? `<div class="card prose cols local"><h2>${esc(LOCAL_H[l](n))}</h2>${G.sec.map(x => `<h3>${esc(x.h)}</h3>${x.p.map(y => `<p>${esc(y)}</p>`).join('')}`).join('')}</div>` : ''; };
 const ABOUT_ME = {
   es: 'Soy ingeniero informático y antes trabajé como ingeniero de datos. Hoy soy coordinador de viajes en grupo: he coordinado unos 15 viajes, cada uno a un destino distinto, entre ellos la Laponia finlandesa (Rovaniemi) y la sueca (Kiruna y Abisko). También he ido a ver auroras por mi cuenta a Noruega y como viajero a Siberia. NowAurora junta las dos cosas: los datos que miraba cada noche con un grupo esperando y lo que he aprendido sobre el terreno.',
@@ -33,6 +33,7 @@ const ABOUT_ME = {
   fr: 'Je suis ingénieur informaticien et j\'ai travaillé comme ingénieur de données. Aujourd\'hui je coordonne des voyages de groupe : j\'en ai accompagné une quinzaine, chacun vers une destination différente, dont la Laponie finlandaise (Rovaniemi) et suédoise (Kiruna et Abisko). Je suis aussi allé voir des aurores par mes propres moyens en Norvège et en tant que voyageur en Sibérie. NowAurora réunit les deux : les données que je consultais chaque nuit avec un groupe qui attendait, et ce que j\'ai appris sur le terrain.',
   it: 'Sono ingegnere informatico e ho lavorato come data engineer. Oggi coordino viaggi di gruppo: ne ho accompagnati una quindicina, ognuno verso una destinazione diversa, tra cui la Lapponia finlandese (Rovaniemi) e svedese (Kiruna e Abisko). Sono andato a vedere l\'aurora anche per conto mio in Norvegia e da viaggiatore in Siberia. NowAurora unisce le due cose: i dati che controllavo ogni notte con un gruppo in attesa e ciò che ho imparato sul campo.',
   de: 'Ich bin Informatikingenieur und habe früher als Data Engineer gearbeitet. Heute koordiniere ich Gruppenreisen: Rund 15 Reisen habe ich begleitet, jede an ein anderes Ziel, darunter das finnische (Rovaniemi) und das schwedische Lappland (Kiruna und Abisko). Polarlichter habe ich außerdem auf eigene Faust in Norwegen und als Reisender in Sibirien gesucht. NowAurora verbindet beides: die Daten, die ich jede Nacht mit einer wartenden Gruppe geprüft habe, und das, was ich vor Ort gelernt habe.',
+  nl: 'Ik ben computeringenieur en werkte eerder als data engineer. Nu ben ik coördinator van groepsreizen: ik heb zo\'n 15 reizen begeleid, elk naar een andere bestemming, waaronder Fins Lapland (Rovaniemi) en Zweeds Lapland (Kiruna en Abisko). Noorderlicht heb ik daarnaast op eigen houtje in Noorwegen gezocht en als reiziger in Siberië. NowAurora brengt beide samen: de gegevens die ik elke nacht met een wachtende groep checkte, en wat ik ter plekke heb geleerd.',
   zh: '我是计算机工程师，曾做过数据工程师。现在我担任团体旅行领队，已带过约15个团，每次去不同的目的地，其中包括芬兰拉普兰（罗瓦涅米）和瑞典拉普兰（基律纳和阿比斯库）。我还自己去挪威追过极光，也以游客身份去过西伯利亚。NowAurora把这两件事结合在一起：每晚带着等待的团员查看的数据，以及我在实地学到的经验。',
 };
 import { KP } from './kp.mjs';
@@ -79,6 +80,7 @@ const TONIGHT_FB = {
   fr: n => `Des aurores ce soir à ${n} ? Voici la probabilité de les voir maintenant et heure par heure, selon les nuages, l'activité solaire, l'obscurité et la Lune.`,
   it: n => `Aurora stanotte a ${n}? Ecco la probabilità di vederla adesso e ora per ora, con nuvole, attività solare, buio e Luna.`,
   de: n => `Polarlichter heute Nacht in ${n}? Hier ist deine Chance jetzt und Stunde für Stunde, aus Wolken, Sonnenaktivität, Dunkelheit und Mond.`,
+  nl: n => `Noorderlicht vannacht in ${n}? Hier is je kans nu en per uur, op basis van bewolking, zonneactiviteit, duisternis en de maan.`,
   zh: n => `今晚在${n}能看到极光吗？这里是现在和逐小时的概率，综合云量、太阳活动、天色和月亮。`,
 };
 // Bloque de excursiones (afiliado GetYourGuide) en cada destino
@@ -107,7 +109,7 @@ const sName = (l, s) => { if (s.t) return s.t[l][0]; const x = SPOT_X[s.id] || {
 const sDesc = (l, s) => (s.t ? s.t[l][1] : l === 'es' || l === 'en' ? s[l] : SPOT_X[s.id][l][1]);
 
 const ISO = { abisko: 'SE', siberia: 'RU', akureyri: 'IS', alta: 'NO', 'cabo-norte': 'NO', escocia: 'GB', fairbanks: 'US', groenlandia: 'GL', 'inari-saariselka': 'FI', 'islas-feroe': 'FO', kilpisjarvi: 'FI', kiruna: 'SE', levi: 'FI', lofoten: 'NO', lulea: 'SE', 'nueva-zelanda': 'NZ', reikiavik: 'IS', rovaniemi: 'FI', senja: 'NO', svalbard: 'SJ', tasmania: 'AU', tromso: 'NO', ushuaia: 'AR', whitehorse: 'CA', yellowknife: 'CA' };
-const CONTACT = { es: 'Contacto', en: 'Contact', fr: 'Contact', it: 'Contatti', de: 'Kontakt', zh: '联系我们' };
+const CONTACT = { es: 'Contacto', en: 'Contact', fr: 'Contact', it: 'Contatti', de: 'Kontakt', nl: 'Contact', zh: '联系我们' };
 const UI = {
   es: {
     brand: 'NowAurora', other: 'English', placeholder: 'Enlace de Google Maps, coordenadas (68.35, 18.83) o nombre de lugar',
@@ -257,7 +259,7 @@ function destLinks(l, current) {
 
 // ---------- datos propios de cada destino (se calculan al generar las páginas) ----------
 const MONTHS_N = [7, 8, 9, 10, 11, 0, 1, 2, 3]; // agosto → abril (en el sur, SOUTH_MONTHS)
-const AND = { es: ' y ', en: ' and ', fr: ' et ', it: ' e ', de: ' und ', zh: '和' };
+const AND = { es: ' y ', en: ' and ', fr: ' et ', it: ' e ', de: ' und ', nl: ' en ', zh: '和' };
 const mName = (l, m) => new Date(Date.UTC(2026, m, 15)).toLocaleDateString(LANG_META[l].loc.replace('_', '-'), { month: 'long', timeZone: 'UTC' });
 function darkHours(lat, lon, m) {
   const t0 = Date.UTC(m >= 7 ? 2026 : 2027, m, 15, 12) - lon / 15 * 36e5; // mediodía local aproximado
@@ -295,10 +297,11 @@ const CBEST = {
   fr: [n => `Quand partir : le meilleur mois pour chaque destination (${n})`, 'D\'après le climat moyen de chaque mois (NASA POWER) et notre modèle : chances de voir au moins une aurore en 5 nuits le meilleur mois.', 'Pour vos dates exactes, utilisez le', 'planificateur de voyage'],
   it: [n => `Quando andare: il mese migliore per ogni destinazione (${n})`, 'Dal clima medio di ogni mese (NASA POWER) e dal nostro modello: probabilità di vedere almeno un\'aurora in 5 notti nel mese migliore.', 'Per le tue date esatte, usa il', 'pianificatore di viaggio'],
   de: [n => `Wann reisen: der beste Monat für jedes Reiseziel (${n})`, 'Aus dem mittleren Klima jedes Monats (NASA POWER) und unserem Modell: Chance auf mindestens ein Polarlicht in 5 Nächten im besten Monat.', 'Für deine genauen Daten nutze den', 'Reiseplaner'],
+  nl: [n => `Wanneer gaan: de beste maand voor elke bestemming (${n})`, 'Op basis van het gemiddelde klimaat van elke maand (NASA POWER) en ons model: de kans op minstens één keer noorderlicht in 5 nachten in de beste maand.', 'Gebruik voor je precieze data de', 'reisplanner'],
   zh: [n => `何时去：${n}各目的地的最佳月份`, '根据每月平均气候（NASA POWER）和我们的模型：最佳月份中 5 晚内至少看到一次极光的机会。', '想按具体日期估算，请用', '旅行规划工具'],
 };
 // curiosidades relacionadas (revisión 25 dic): enlaces cruzados desde guías, destinos y páginas de país
-const CUR_H = { es: 'Curiosidades relacionadas', en: 'Related aurora facts', fr: 'Curiosités liées', it: 'Curiosità correlate', de: 'Passendes Wissenswertes', zh: '相关极光趣闻' };
+const CUR_H = { es: 'Curiosidades relacionadas', en: 'Related aurora facts', fr: 'Curiosités liées', it: 'Curiosità correlate', de: 'Passendes Wissenswertes', nl: 'Verwante weetjes', zh: '相关极光趣闻' };
 const CUR_BY_GUIDE = { foto: ['camara', 'colores', 'espacio'], kp: ['carrington', 'mayo2024', 'apagones', 'steve'], epoca: ['falsos', 'historia', 'mayo2024'], nubes: ['falsos', 'espacio', 'camara'],
   ropa: ['falsos', 'supersticiones'], noches: ['falsos', 'camara'], excursion: ['camara', 'colores'], ninos: ['mitos', 'supersticiones', 'sonido'], 'tromso-rovaniemi': ['mitos', 'sonido'],
   'tromso-abisko': ['mitos', 'colores'], 'islandia-laponia': ['mitos', 'sonido'], austral: ['planetas', 'raros', 'espacio'], 'ruta-rovaniemi': ['mitos', 'supersticiones'], 'ruta-abisko': ['mitos', 'sonido'], 'ruta-islandia': ['mitos', 'colores'] };
@@ -308,7 +311,7 @@ const CUR_BY_DEST = { siberia: ['supersticiones', 'mitos', 'historia'], rovaniem
   fairbanks: ['sonido', 'mitos', 'apagones'], yellowknife: ['mitos', 'steve'], whitehorse: ['mitos', 'steve'], tasmania: ['planetas', 'raros'], 'nueva-zelanda': ['planetas', 'mitos'], ushuaia: ['planetas', 'raros'] };
 const curioMini = (l, ids) => { const C = CURIO_INDEX[l]; if (!C || !ids || !ids.length) return ''; const cs = ids.map(id => CURIOS.find(c => c.id === id)).filter(c => c && c[l]); if (!cs.length) return '';
   return `<div class="card prose"><h2>${esc(CUR_H[l])}</h2><ul class="guides">${cs.map(c => `<li><a href="${C.path_(c.slug[l])}">${esc(c[l].short)}</a></li>`).join('')}<li><a href="${C.path}">${esc(C.allNav)}</a></li></ul></div>`; };
-const TOC_H = { es: 'En esta guía', en: 'In this guide', fr: 'Dans ce guide', it: 'In questa guida', de: 'In diesem Ratgeber', zh: '本指南内容' };
+const TOC_H = { es: 'En esta guía', en: 'In this guide', fr: 'Dans ce guide', it: 'In questa guida', de: 'In diesem Ratgeber', nl: 'In deze gids', zh: '本指南内容' };
 const guidesMini = (l, d) => GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].guidesH)}</h2><ul class="guides">${(d ? [...GUIDES.filter(g => (g.dests || []).includes(d.slug)), ...GUIDES.filter(g => !(g.dests || []).includes(d.slug))] : GUIDES).map(g => `<li${d && (g.dests || []).includes(d.slug) ? ' class="rel"' : ''}><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${COUNTRY[l] ? `<li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].short)}</a></li>` : ''}</ul></div>` : '';
 
 function sugDialog(l) {
@@ -577,10 +580,10 @@ ${(() => { const gs = GUIDES.filter(g => g[l] && (CUR_BY_GUIDE[g.id] || []).incl
   }
   // páginas «¿auroras esta noche en <país>?» de latitud media (tools/midlat.mjs): España, Italia, Reino Unido, Alemania, Francia, Países Bajos
   for (const M of MIDLAT.filter(x => x.l === l)) {
-    const U = ML_UI[l], ca = { [l]: M.path }, [rn, rla, rlo] = M.ref;
+    const U = ML_UI[l], ca = { [l]: M.path, ...(M.alt || {}) }, [rn, rla, rlo] = M.ref;
     const gl = id => { const g = GUIDES.find(x => x.id === id); return g && GUIDE_INDEX[l] && g.slug[l] ? GUIDE_INDEX[l].path_(g.slug[l]) : url.home(l); };
     const fill = x => x.replace(/\{guide:([\w-]+)\}/g, (m, id) => gl(id));
-    const tn = M.id === 'uk' ? 'UK' : M.id === 'nl' ? 'Netherlands' : M.name;
+    const tn = M.tn || (M.id === 'uk' ? 'UK' : M.id === 'nl' ? 'Netherlands' : M.name);
     const att = ` data-k="${M.k}" data-kn="${M.kn}" data-tz="${M.tz}" data-n="${esc(M.name)}" data-tn="${esc(tn)}" data-np="${esc(M.np)}" data-ref="${esc(rn)}" data-l="${l}"`;
     const FB = {
       es: `¿Auroras esta noche en ${M.name}? En el norte suele hacer falta Kp ${M.kn} y en ${rn} Kp ${M.k}. La probabilidad en directo para ${rn}, con la actividad solar, las nubes y la oscuridad, está justo debajo.`,
@@ -588,12 +591,13 @@ ${(() => { const gs = GUIDES.filter(g => g[l] && (CUR_BY_GUIDE[g.id] || []).incl
       it: `Aurora stanotte in ${M.name}? Al Nord di solito serve Kp ${M.kn} e a ${rn} Kp ${M.k}. La probabilità in diretta per ${rn}, con attività solare, nuvole e buio, è qui sotto.`,
       fr: `Des aurores cette nuit en ${M.name} ? Dans ${M.np}, il faut en général Kp ${M.kn}, et à ${rn} Kp ${M.k}. La probabilité en direct pour ${rn}, avec l'activité solaire, les nuages et l'obscurité, est juste en dessous.`,
       de: `Polarlichter heute Nacht in ${M.name}? An ${M.np} braucht es meist Kp ${M.kn}, in ${rn} Kp ${M.k}. Die Live-Chance für ${rn}, aus Sonnenaktivität, Wolken und Dunkelheit, steht direkt darunter.`,
+      nl: `Noorderlicht vannacht in ${M.name}? In ${M.np} is meestal Kp ${M.kn} nodig en rond ${rn} Kp ${M.k}. De live kans voor ${rn}, op basis van zonneactiviteit, bewolking en duisternis, staat hieronder.`,
     }[l];
     const tt = `<div class="tscroll"><table class="dk"><thead><tr>${U.th.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${M.cities.map(([n, , , k, note]) => `<tr><td>${esc(n)}${note ? ` <span class="mute">· ${esc(note)}</span>` : ''}</td><td>Kp ${k}</td><td>${esc(U.often(k))}</td></tr>`).join('')}</tbody></table></div>`;
     const hist = `<ul class="hist">${M.hist.map(([d, x]) => `<li><b>${esc(d)}.</b> ${esc(x)}</li>`).join('')}</ul>`;
     const pl = M.places.map(([n, la, lo, x]) => `<h3>${esc(n)}</h3><p>${esc(x)} <a href="${M.path}?lat=${la}&amp;lon=${lo}#hero">${esc(U.live)}</a></p>`).join('');
     const cl = M.clim.map(([slug, n]) => { const c = M.cities.find(x => x[0] === n) || [n, rla, rlo]; return climBlock(l, { slug, lat: c[1], lon: c[2] }, n, MONTHS_N, mName, LANG_META[l].loc.replace('_', '-'), m => darkHours(c[1], c[2], m).h); }).filter(Boolean);
-    const others = MIDLAT.filter(x => x !== M);
+    const others = MIDLAT.filter(x => x !== M && x.path !== (M.alt || {})[x.l]);
     const body = `<div class="card prose"><p><b>${esc(M.lead)}</b></p>${M.intro.map(x => `<p>${esc(x)}</p>`).join('')}</div>
 <div class="card prose"><h2>${esc(U.kpH(M.nameIn))}</h2><p>${esc(U.kpP)}</p>${tt}<p>${U.kpMore(KP[l].path)}</p></div>
 <div class="card prose"><h2>${esc(U.histH(M.nameIn))}</h2>${hist}</div>

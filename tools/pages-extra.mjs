@@ -98,3 +98,17 @@ export const SITE_L = {
   de: { home: 'Die Live-Vorhersage', kp: 'Kp-Index aktuell', planner: 'Der Reiseplaner', acc: 'Das Trefferprotokoll', method: 'wie wir die Chance berechnen', guides: 'Ratgeber', curios: 'Wissenswertes', widget: 'Widget' },
   zh: { home: '实时预报', kp: '今日 Kp 指数', planner: '旅行规划工具', acc: '准确率记录', method: '我们如何计算概率', guides: '指南', curios: '趣闻', widget: '小组件' },
 };
+ACC_FAQ.nl = [
+  ['Wat telt als "zichtbaar noorderlicht"?', 'Onze live schatting, met echte gegevens over activiteit, bewolking en duisternis, lag die nacht minstens een uur boven 25 %, of iemand meldde een waarneming binnen 75 km bij heldere lucht op de bestemming.'],
+  ['Waarom publiceren jullie ook de missers?', 'Omdat een verwachting alleen nuttig is als je weet hoeveel je erop kunt vertrouwen. Hier zie je elke nacht op elke bestemming wat we \'s middags zeiden en wat er gebeurde, zonder iets weg te laten.'],
+  ['Hoe vaak wordt dit bijgewerkt?', 'Elke 30 minuten bewaren we de schatting voor elke bestemming. Elke nacht wordt de volgende ochtend afgesloten en telt mee in de cijfers op deze pagina.'],
+];
+SITE_MAP.nl = ['Wat je op NowAurora vindt', [
+  '{home}: de kans op noorderlicht per uur voor elke plek, met wolkenkaart en meldingen op je telefoon.',
+  'Pagina\'s voor 25 bestemmingen (Lapland, Noorwegen, IJsland, Canada, Alaska…) met de beste plekken, het klimaat maand voor maand en de live verwachting.',
+  '{kp}: de geomagnetische activiteit nu en de komende 3 dagen, en welke Kp op elke plek genoeg is.',
+  '{planner}: welke weken het best zijn voor je reis en hoeveel nachten je nodig hebt.',
+  '{acc}: elke nacht wat we zeiden en wat er gebeurde. En {method}, stap voor stap.',
+  'Een gratis {widget} om de verwachting van een bestemming op een andere website te tonen.',
+]];
+SITE_L.nl = { home: 'De live verwachting', kp: 'Kp-index nu', planner: 'De reisplanner', acc: 'Het trefferslogboek', method: 'hoe we de kans berekenen', guides: 'Gidsen', curios: 'Weetjes', widget: 'widget' };

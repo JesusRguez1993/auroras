@@ -55,6 +55,17 @@ export const ABOUT = {
     legalH: 'Impressum', owner: 'Verantwortlich', contact: 'Kontakt', nif: 'Steuernummer (NIF)',
     legal: 'Die Prozentwerte sind Schätzungen auf Basis öffentlicher Daten und garantieren keine Polarlichter. Prüfe vor dem Losfahren immer Straßenzustand und Sicherheit. Die Daten jeder Quelle gehören ihren Urhebern und werden gemäß ihren Lizenzen genutzt, siehe Quellenangaben am Ende jeder Seite.',
   },
+  nl: {
+    path: '/nl/over-ons/', nav: 'Over ons', title: 'Over NowAurora en colofon', h1: 'Over NowAurora',
+    desc: 'Wie er achter NowAurora zit, waarom de site bestaat en hoe je ons bereikt. Colofon.',
+    p: o => [
+      `NowAurora is gemaakt door ${o}. Ik reis voor mijn werk, en op reizen naar het noorden stelt elke avond iemand dezelfde vraag: „Zien we vannacht noorderlicht?"`,
+      'Ik heb deze site gebouwd om die vraag te beantwoorden. Hij bundelt realtime zonneactiviteit, wolkenverwachtingen, duisternis en de maan tot een kans per uur voor elke plek, met de beste plekken van elke bestemming en meldingen op je telefoon.',
+      'Hij is gratis en zonder registratie. Voor suggesties, tips over goede plekken of foutmeldingen gebruik je de ideeënbus of schrijf je me.',
+    ],
+    legalH: 'Colofon', owner: 'Verantwoordelijke', contact: 'Contact', nif: 'Fiscaal nummer (NIF)',
+    legal: 'De percentages zijn schattingen op basis van openbare gegevens en garanderen geen noorderlicht. Controleer altijd de wegen en de veiligheid voordat je vertrekt. De gegevens van elke bron zijn van hun makers en worden gebruikt volgens hun licenties; zie de bronvermelding onderaan elke pagina.',
+  },
   zh: {
     path: '/zh/about/', nav: '关于我们', title: '关于 NowAurora 与法律声明', h1: '关于 NowAurora',
     desc: 'NowAurora 的创建者、创建原因和联系方式，以及法律声明。',

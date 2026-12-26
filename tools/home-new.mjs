@@ -165,3 +165,30 @@ export const SEO_HOME = {
     ],
   },
 };
+HOME_NEW.nl = {
+  live: 'Live', h1: 'Noorderlicht vannacht?',
+  gaugeLbl: 'Kp-index nu', calm: 'rustig', storm: 'storm', bz: 'Bz (nT)', bzNeg: '✓', bzPos: '✗', speed: 'Wind km/s', max24: 'max 24 u',
+  where: 'noorderlicht boven', reach: 'tot', strip: '^(plus|ook|zelfs)\\s+', nowL: 'nu', geo: 'Mijn locatie', alert: 'Waarschuw me',
+  lookH: 'Waar je vannacht kijkt', all: 'Alle', need: 'Kp genoeg:', tonight: 'best om', loading: 'Wordt berekend…', free: 'Gratis, zonder account, niets te downloaden', none: 'geen gegevens',
+  mapH: 'Noorderlichtkaart', tabs: [['Europa', 64, 15, 3], ['Noord-Amerika', 60, -110, 2], ['Noord-Atlantisch', 64, -25, 3]],
+  yourH: 'Verwachting per uur voor', kpNow: 'nu',
+  kpH: 'Kp in de komende 48 uur', kpLeg: ['gemeten', 'verwachting'],
+  seenH: 'Waarnemingen van de community', seenEmpty: 'In de afgelopen 24 uur is nog niets gemeld. Wees de eerste!',
+  seenBtn: 'Zie je het nu? Laat het weten', ago: ['', 'min geleden', 'u geleden'],
+  lv: [['Bewolkt, niets te zien', 'De lucht is bedekt'], ['Zwak', 'Een witachtige boog of vaag groen'], ['Duidelijk', 'Fel groen, zichtbare banden'], ['Heel actief', 'Snelle beweging, kleuren, corona']],
+  dlgH: 'Wat zie je nu?', dlgP: 'Je melding verschijnt hier en helpt andere reizigers te beslissen of het de moeite is om naar buiten te gaan.',
+  intensity: 'Sterkte', place: 'Waar', useLoc: 'Mijn locatie gebruiken', locOk: 'Locatie klaar', locAsk: 'Tik om je locatie te delen',
+  send: 'Waarneming versturen', close: 'Sluiten', note: 'Zonder account. We bewaren alleen het ongeveer gebied (zo\'n 5 km) en de tijd.',
+  ok: 'Bedankt! Je waarneming staat nu in de lijst.', err: 'Versturen mislukt. Probeer het opnieuw.', limitMsg: 'Je hebt dit uur al meerdere meldingen gestuurd. Probeer het later.', needLoc: 'We hebben je locatie nodig voor de melding.',
+  planH: 'Plan je nacht', plan: [['Bekijk de activiteit', 'Kp en Bz hierboven laten zien of er energie is.'], ['Kies plek en tijd', 'Zoek je bestemming: we tonen het % met bewolking, duisternis en maan.'], ['Zet een melding aan', 'Je krijgt een bericht als de kans stijgt.']],
+};
+SEO_HOME.nl = {
+  title: 'Noorderlicht nu en vannacht: live verwachting en waar je het ziet',
+  desc: 'Is er nu noorderlicht? Live Kp-index en je kans op noorderlicht vannacht in Lapland, Noorwegen, IJsland of op je eigen plek, met bewolking, duisternis en kaart.',
+  faq: [
+    ['Is er nu noorderlicht?', 'Bovenaan de pagina zie je de live Kp-index, elke paar minuten bijgewerkt met gegevens van NOAA. Is de balk lichtgroen of hoger (Kp 3+), dan is er noorderlicht boven Lapland, Noord-Noorwegen en IJsland als de lucht helder en donker is. Tik op "Mijn locatie" voor je precieze plek.'],
+    ['Waar kun je vannacht noorderlicht zien?', '"Waar je vannacht kijkt" sorteert de bestemmingen op echte kans, op basis van zonneactiviteit, bewolking, duisternis en maan. Meestal het best: Tromsø, Alta en de Lofoten in Noorwegen, Abisko en Kiruna in Zweden, Rovaniemi, Levi en Inari in Finland, IJsland en Noord-Canada.'],
+    ['Hoe weet ik of er vannacht noorderlicht is?', 'Bekijk de Kp-verwachting voor de komende 48 uur, de bewolking per uur op je bestemming en de donkerste uren. Of zet een melding aan voor als de kans stijgt.'],
+    ['Kun je noorderlicht zien in Nederland?', 'Ja, maar alleen bij sterke geomagnetische stormen (meestal Kp 6 of meer), zoals in mei en oktober 2024. Kijk dan na middernacht laag naar het noorden, ver van stadslicht, bijvoorbeeld op de Waddeneilanden of in Drenthe. Onze pagina over Nederland legt uit wanneer en waar.'],
+  ],
+};

@@ -386,3 +386,73 @@ export const MIDLAT = [
     ],
   },
 ];
+
+// ---------------- Nederlands ----------------
+ML_UI.nl = {
+  kpH: n => `Welke Kp je nodig hebt in ${n}, stad voor stad`,
+  kpP: 'De Kp waarbij het noorderlicht meestal laag boven de noordelijke horizon verschijnt, gezien vanaf een donkere plek bij de stad, vooral op foto\'s. Met 1 of 2 punten meer komt het hoger en zie je het met het blote oog. De frequentie is een grove richtlijn voor een actief jaar zoals 2024 tot 2026; in rustige jaren minder vaak.',
+  th: ['Stad', 'Benodigde Kp', 'Hoeveel nachten per jaar (actief jaar)'],
+  often: k => k >= 9 ? 'een paar keer per zonnecyclus' : k >= 8 ? '1 of 2 nachten per jaar' : `ongeveer 1 op de ${every(k)} nachten`,
+  kpMore: p => `De Kp van nu en de verwachting voor 3 dagen zie je op de pagina <a href="${p}">Kp-index nu</a>.`,
+  histH: n => `Wanneer het noorderlicht in ${n} te zien was`,
+  placesH: n => `Waar je noorderlicht ziet in ${n}`,
+  placesP: 'Donkere plekken met vrij zicht op het noorden. Elke link opent de live kans voor precies dat punt, met de bewolking en duisternis van vannacht.',
+  live: 'Live kans hier',
+  climH: 'Bewolking en temperatuur maand voor maand',
+  lookH: 'Hoe het noorderlicht er hier uitziet',
+  dayH: 'Wat te doen als er een zonnestorm wordt verwacht',
+  day: [
+    'Sterke stormen worden 1 tot 3 dagen vooraf aangekondigd, als de zon een coronale massa-ejectie uitstoot. Zet op deze pagina een melding aan met een lage drempel (10 %): stijgt de kans, dan krijg je een bericht.',
+    'Kijk \'s middags naar de wolkenverwachting en de satellietbeelden. Zonder heldere lucht naar het noorden is er niets te zien, en boven vlak land schuiven de gaten snel: een half uur rijden kan het verschil maken.',
+    'Ga na het donker weg van de lichten en van kassengebieden, kijk naar het noorden en maak een testfoto in de nachtmodus. Het beste moment duurt meestal 20 minuten tot 2 uur en kan op elk uur van de nacht komen.',
+    'Neem warme kleren, een zaklamp met rood licht en een opgeladen telefoon mee. Zet de nachtmodus aan, leg de telefoon stil neer en laat hem 3 tot 10 seconden belichten.',
+  ],
+  moreH: 'Andere landen',
+  seeAlso: (kp, acc, met) => `Hoe we de kans berekenen: <a href="${met}">berekening</a>. Hoe vaak we gelijk hebben: <a href="${acc}">trefferslogboek</a>. Wat elke Kp betekent: <a href="${kp}">Kp-index</a>.`,
+};
+MIDLAT.find(x => x.id === 'nl').alt = { nl: '/nl/noorderlicht-nederland/' };
+MIDLAT.push({
+  id: 'nl-nl', l: 'nl', path: '/nl/noorderlicht-nederland/', name: 'Nederland', nameIn: 'Nederland', tn: 'Nederland', tz: 'Europe/Amsterdam', alt: { en: '/en/northern-lights-netherlands/' },
+  ref: ['Amsterdam', 52.37, 4.90], kn: 6, k: 7, np: 'Friesland en Groningen', isNew: true,
+  title: 'Noorderlicht in Nederland vannacht? Live verwachting en waar je kijkt',
+  desc: 'Is het noorderlicht vannacht in Nederland te zien? Live kans, de Kp die je per stad nodig hebt, de laatste keren (2024 tot 2026), de donkerste plekken en wat je doet als er een zonnestorm komt.',
+  h1: 'Noorderlicht in Nederland vannacht?', short: 'Noorderlicht in Nederland',
+  lead: 'Noorderlicht in Nederland is geen sprookje meer: in mei 2024 kleurde de lucht tot in Zuid-Limburg roze en groen, en in november 2025 en januari 2026 was het weer in grote delen van het land te zien.',
+  intro: [
+    'Nederland ligt ver van de poolcirkel, maar het is vlak, en dat helpt: vanaf de dijk, het strand of een weiland in Friesland heb je de hele noordelijke horizon voor je. In de actieve jaren rond het zonnemaximum is een sterke storm genoeg om het noorderlicht laag in het noorden te zien, en bij de zwaarste stormen staat het recht boven je hoofd.',
+    'Het grootste obstakel is niet de breedtegraad, maar het weer en het licht. Een heldere avond is belangrijker dan een punt Kp meer, en een donkere plek zonder kassen in de buurt maakt het verschil tussen een vage gloed en echte kleuren.',
+    'Op deze pagina zie je live of er vannacht kans is, welke Kp jouw stad nodig heeft en waar je naartoe kunt. Zet een melding aan, dan laat je telefoon het weten als de kans stijgt.',
+  ],
+  cities: [['Schiermonnikoog', 53.48, 6.17, 6, 'Waddeneiland'], ['Groningen', 53.22, 6.57, 6, ''], ['Leeuwarden', 53.20, 5.80, 6, 'Friesland'], ['Den Helder', 52.96, 4.76, 6, 'Noord-Holland'], ['Amsterdam', 52.37, 4.90, 7, 'beter vanaf het IJsselmeer'], ['Utrecht', 52.09, 5.12, 7, ''], ['Rotterdam', 51.92, 4.48, 7, 'beter vanaf de kust'], ['Eindhoven', 51.44, 5.48, 7, 'beter vanuit De Peel'], ['Middelburg', 51.50, 3.61, 7, 'Zeeland'], ['Maastricht', 50.85, 5.69, 8, 'Zuid-Limburg']],
+  hist: [
+    ['10-11 mei 2024', 'De sterkste storm in meer dan 20 jaar (Kp 9). Het noorderlicht was in het hele land te zien, tot in Zuid-Limburg, vaak recht boven je hoofd en met het blote oog roze.'],
+    ['10 oktober 2024', 'Weer een extreme storm, met dansende lichten boven een groot deel van Nederland.'],
+    ['11-12 november 2025', 'Een zware G4-storm. Op veel plekken gezien en gefotografeerd waar de wolken het toelieten.'],
+    ['19-20 januari 2026', 'Volgens het KNMI was het noorderlicht in grote delen van het land zichtbaar, met een felgroene band boven je hoofd en rood en groen licht in het noorden.'],
+  ],
+  places: [
+    ['Nationaal Park Lauwersmeer', 53.38, 6.22, 'Internationaal erkend Dark Sky Park op de grens van Friesland en Groningen, met open water richting het noorden. Een van de beste plekken van het land.'],
+    ['Schiermonnikoog', 53.48, 6.17, 'Autovrij Waddeneiland met Waddenzee en Noordzee om je heen en bijna geen licht. Kijk vanaf het strand aan de noordkant.'],
+    ['Boschplaat, Terschelling', 53.43, 5.50, 'Het lege oostelijke deel van Terschelling, een Dark Sky Park en een van de donkerste plekken van Nederland.'],
+    ['Afsluitdijk', 53.05, 5.10, 'Water aan beide kanten en een eindeloze horizon. Makkelijk te bereiken vanuit Noord-Holland en Friesland.'],
+    ['Drents-Friese Wold', 52.92, 6.25, 'Nationaal park met heide en bos, ver van grote steden. Goed voor wie in het midden of oosten van het land woont.'],
+    ['Brouwersdam, Zeeland', 51.76, 3.85, 'Een lange dam tussen zee en Grevelingen, de beste keuze in het zuidwesten.'],
+  ],
+  clim: [['r-leeuwarden', 'Leeuwarden'], ['r-maastricht', 'Maastricht']],
+  weather: [
+    'Bewolking is de grote vijand. In Leeuwarden is de lucht in november en december meer dan 4 van de 5 nachten bewolkt, en Maastricht doet het maar een beetje beter. Maart en april zijn de helderste donkere maanden, en rond de equinoxen is er vaak ook meer activiteit.',
+    'Kijk op een stormavond naar de satellietbeelden en de buienradar: gaten in de wolken trekken snel over vlak land. Langs de kust klaart het \'s nachts vaak eerder op dan in het binnenland.',
+  ],
+  look: [
+    'Vanuit het noorden van het land zie je bij een goede storm een groene boog laag in het noorden met rode of roze stralen erboven. Verder naar het zuiden zie je vooral het rode bovenste deel, als een gloed boven de horizon.',
+    'Pas op voor kassen: hun oranje of roze licht weerkaatst tegen de wolken en lijkt op noorderlicht. Kassenlicht staat stil boven een vaste plek, vaak in het Westland of rond Venlo. Noorderlicht staat in het noorden, verandert van vorm en helderheid en wordt groen of rood op een foto in de nachtmodus.',
+    'Zwak noorderlicht lijkt op een grijze boog of een dunne wolk die niet met de wind meebeweegt. Richt je telefoon erop: kleurt hij groen of roze, dan is het noorderlicht.',
+  ],
+  faq: [
+    ['Hoe vaak kun je noorderlicht zien in Nederland?', 'In actieve jaren een paar keer per jaar in het noorden (vanaf ongeveer Kp 6) en een paar keer per jaar in de rest van het land (Kp 7). In Zuid-Limburg is een heel sterke storm nodig (Kp 8).'],
+    ['Waar zie je het noorderlicht het best in Nederland?', 'Op de Waddeneilanden en in het noorden: Schiermonnikoog, Terschelling, het Lauwersmeer en het platteland van Friesland en Groningen, met een donker en vrij zicht op het noorden.'],
+    ['Is die roze gloed noorderlicht of een kas?', 'Kassenlicht geeft een oranje of roze gloed die stil boven een vaste plek hangt, vaak in het zuiden of westen. Noorderlicht staat in het noorden, beweegt en verandert, en wordt groen of rood op een foto in de nachtmodus.'],
+    ['Hoe laat is het noorderlicht te zien?', 'Meestal tussen 22 en 2 uur, maar bij een sterke storm kan het al direct na het donker beginnen. Gebruik de kans per uur op deze pagina om het moment te kiezen.'],
+    ['Moet ik naar Lapland om het echt goed te zien?', 'Voor een bijna zekere kans wel: in Lapland, Noord-Noorwegen of IJsland zie je het op de meeste heldere nachten, ook bij weinig activiteit. In Nederland heb je een storm nodig, maar als die komt, is het dichtbij en gratis.'],
+  ],
+});

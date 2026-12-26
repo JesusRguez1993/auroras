@@ -89,3 +89,15 @@ export const GUIDE_GROUPS = [
   { ids: ['tromso-rovaniemi', 'tromso-abisko', 'islandia-laponia'], h: { es: 'Elegir destino', en: 'Choosing where to go', fr: 'Choisir sa destination', it: 'Scegliere la meta', de: 'Das Ziel wählen', zh: '选择目的地' } },
   { ids: ['ruta-rovaniemi', 'ruta-abisko', 'ruta-islandia'], h: { es: 'Rutas día a día', en: 'Day-by-day itineraries', fr: 'Itinéraires jour par jour', it: 'Itinerari giorno per giorno', de: 'Reiserouten Tag für Tag', zh: '每日行程' } },
 ];
+PH_TAG.nl = 'Eigen foto';
+PHC.nl = { h: n => `Foto's van de community uit ${n}`, p: 'Noorderlicht dat reizigers en wij hier hebben gezien. Stuur de jouwe: we bekijken hem voor publicatie en vermelden je naam.', btn: n => `📷 Stuur je foto uit ${n}`, own: 'NowAurora',
+  t: 'Stuur je noorderlichtfoto', intro: 'Alleen foto\'s die je zelf hebt gemaakt. We kiezen de beste voor de website.', pick: 'Kies een foto', change: 'Wijzigen', dest: 'Bestemming', name: 'Naam voor de vermelding', date: 'Datum', dateAuto: 'lezen we zo mogelijk uit de foto',
+  ok: 'De foto is van mij en ik geef NowAurora toestemming om hem met mijn naam op de website te publiceren. Verwijderen kan via hola@nowaurora.com.', send: 'Foto versturen', close: 'Sluiten', sending: 'Bezig met versturen…',
+  done: 'Bedankt! We bekijken hem snel.', err: 'Versturen mislukt. Probeer het opnieuw.', limit: 'Je hebt vandaag veel foto\'s gestuurd. Probeer het morgen opnieuw.', need: 'Kies een foto, vul je naam in en vink het vakje aan.', bad: 'Deze foto kunnen we niet lezen. Probeer een andere (JPG of PNG).' };
+PRIV_PHOTO.nl = 'Als je ons een foto stuurt, bewaren we de verkleinde afbeelding (zonder gps of andere verborgen gegevens), de naam en datum die je invult, en een versleutelde code van je IP-adres alleen om spam te beperken (5 per dag). Hij wordt alleen gepubliceerd als we hem goedkeuren, en we halen hem weg wanneer je dat vraagt.';
+PHOTOS.rovaniemi.alt.nl = 'Noorderlicht boven een bevroren meer bij Rovaniemi'; PHOTOS.rovaniemi.cap.nl = 'bevroren meer, Rovaniemi';
+PHOTOS.abisko.alt.nl = 'Twee mensen zitten in de sneeuw en kijken naar het noorderlicht in Abisko'; PHOTOS.abisko.cap.nl = 'Abisko';
+PHOTOS.siberia.alt.nl = 'Noorderlicht boven een Nenetsen-tsjoem op het schiereiland Jamal, Siberië'; PHOTOS.siberia.cap.nl = 'Nenetsenkamp, Jamal';
+ABOUT_PH.hero.alt.nl = 'Jesús met gespreide armen onder het noorderlicht in een kamp in Siberië';
+ABOUT_PH.tag.nl = 'Coördinator van groepsreizen, die groepen heeft begeleid in Fins en Zweeds Lapland.';
+ABOUT_PH.galH.nl = 'Een paar nachten in het noorden';

@@ -33,6 +33,12 @@ export const SOUTH_UI = {
     q1: n => `Wann ist die beste Zeit für Südlichter in ${n}?`,
     homeH: 'Südlicht (Aurora australis)', homeP: 'Von März bis September, mit Blick nach Süden.',
   },
+  nl: {
+    title: n => `Zuiderlicht in ${n} vannacht: live verwachting van de aurora australis`,
+    seeH: n => `Zuiderlicht zien in ${n}`, spotsH: n => `De beste plekken voor zuiderlicht in ${n}`,
+    q1: n => `Wanneer is de beste tijd voor zuiderlicht in ${n}?`,
+    homeH: 'Zuiderlicht (aurora australis)', homeP: 'Van maart tot september, kijkend naar het zuiden.',
+  },
   zh: {
     title: n => `今晚${n}南极光预报：实时概率与热力图`,
     seeH: n => `在${n}看南极光`, spotsH: n => `${n}最佳南极光观测点`,

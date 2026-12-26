@@ -27,3 +27,6 @@ export const TOURS = {
     a: ['极光团', '夜间小巴或徒步出发，有向导'], b: ['全部活动', '哈士奇、驯鹿、雪地摩托等'],
     disc: '联盟链接：如果你预订，NowAurora 会获得少量佣金，你不需要多付钱。', worth: '还在犹豫？看看', aurora: 'northern lights', south: 'aurora australis' },
 };
+TOURS.nl = { via: 'Ook op Viator', h: n => `Noorderlichttours in ${n}`, p: 'Geen auto of weinig tijd? Een tour brengt je weg van de lichten, met een gids die weet waar je moet kijken. Bekijk voor het boeken eerst hierboven de kans voor vannacht.',
+  a: ['Noorderlichttours', 'Nachtelijke tochten per minibus of te voet, met gids'], b: ['Alle activiteiten', 'Husky\'s, rendieren, sneeuwscooters en meer'],
+  disc: 'Affiliatelinks: als je boekt, krijgt NowAurora een kleine commissie, zonder extra kosten voor jou.', worth: 'Twijfel je? Lees', aurora: 'noorderlicht', south: 'zuiderlicht' };

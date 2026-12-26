@@ -61,6 +61,18 @@ export const DEST_DATA = {
     a3: () => 'Schau auf die Prozentzahl oben: Sie kombiniert Sonnenaktivität in Echtzeit, Wolken, Dunkelheit und Mond und wird alle paar Minuten aktualisiert. Aktiviere eine Benachrichtigung, dann meldet sich die Seite, wenn sie steigt.',
     guidesH: 'Nützliche Ratgeber', countryH: 'Polarlichter bei dir',
   },
+  nl: {
+    darkH: n => `Uren donkere nacht in ${n} per maand`,
+    darkIntro: 'Uren waarin de zon op de 15e van elke maand meer dan 12° onder de horizon staat: de lucht is dan donker genoeg voor noorderlicht.',
+    th: ['Maand', 'Uren donkere nacht'], none: 'nooit donker', polar: 'poolnacht',
+    q1: n => `Wanneer is de beste tijd voor noorderlicht in ${n}?`,
+    a1: (n, a, b, best) => `Van ${a} tot ${b}, als de nachten donker genoeg zijn. De donkerste maanden zijn ${best}. De activiteit is meestal het sterkst tussen 21 en 1 uur lokale tijd.`,
+    q2: n => `Welke Kp-index is nodig voor noorderlicht in ${n}?`,
+    a2: (n, k, ml) => `Vanaf ongeveer Kp ${k} bij heldere lucht. ${n} ligt op ${ml}° geomagnetische breedte; bij een hogere Kp komt het noorderlicht hoger aan de hemel en wordt het helderder. Dit is een vuistregel: het percentage bovenaan houdt al rekening met de echte activiteit.`,
+    q3: n => `Hoe weet ik of er vannacht noorderlicht is in ${n}?`,
+    a3: () => 'Kijk naar het percentage bovenaan: het combineert realtime zonneactiviteit, bewolking, duisternis en de maan en wordt om de paar minuten bijgewerkt. Zet een melding aan, dan laat de pagina het weten als het stijgt.',
+    guidesH: 'Handige gidsen', countryH: 'Noorderlicht bij jou',
+  },
   zh: {
     darkH: n => `${n}每月黑夜时长`,
     darkIntro: '每月 15 日太阳位于地平线以下 12° 以上的小时数：此时天空足够暗，可以看到极光。',
@@ -145,3 +157,7 @@ export const COUNTRY = {
     faq: [['Wann gab es zuletzt Polarlichter in ganz Deutschland?', 'Die bekanntesten jüngsten Ereignisse waren am 10.-11. Mai 2024 und am 10. Oktober 2024, bei extremen geomagnetischen Stürmen.'], ['Warum sind sie in Deutschland oft rot?', 'So weit im Süden sieht man nur den oberen Teil des Polarlichts, wo Sauerstoff rot leuchtet. Das Grün bleibt unter dem Horizont.']],
   },
 };
+COUNTRY.nl = { path: '/nl/noorderlicht-nederland/', lat: 52.37, lon: 4.90, place: 'Amsterdam, Nederland', kp: 7,
+  title: 'Noorderlicht in Nederland vannacht? Live verwachting en waar je kijkt',
+  desc: 'Noorderlicht in Nederland: live kans, de Kp per stad, de laatste keren en de donkerste plekken.',
+  h1: 'Noorderlicht in Nederland vannacht?', short: 'Noorderlicht in Nederland', lead: '', sec: [], faq: [] };

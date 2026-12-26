@@ -85,6 +85,17 @@ export const CLIM = {
     qN: n => `Wie viele Nächte brauche ich in ${n} für Polarlichter?`,
     aN: (n, b3, b5, best) => `Mit dem durchschnittlichen Klima von ${n} geben 3 Nächte im ${best} rund ${b3} % Chance auf mindestens ein Polarlicht, 5 Nächte etwa ${b5} %. Mehr Nächte bedeuten mehr Spielraum, bis klarer Himmel und Aktivität zusammenpassen.`,
   },
+  nl: {
+    cl:(n,a,b)=>`De minst bewolkte maand in ${n} is meestal ${a.m} (${a.v} % gemiddelde bewolking), de meest bewolkte ${b.m} (${b.v} %).`, flat:(n,a,b)=>`In ${n} verandert de gemiddelde bewolking nauwelijks over het seizoen (${a}-${b} %): de verwachting per nacht telt, niet de maand.`, cold:c=>`De koudste nachten vallen in ${c.m}, met ongeveer ${c.v} °C.`, pr:(b3,b5)=>`Met 3 nachten geeft de beste maand zo'n ${b3.v} % kans op minstens één keer noorderlicht (${b3.m}); met 5 nachten ongeveer ${b5.v} %.`, low:'Vanaf hier zie je noorderlicht alleen bij sterke stormen, die geen kalender volgen: een kans per maand heeft geen zin.',
+    h: n => `${n} maand voor maand: duisternis, wolken, kou en kansen`,
+    intro: n => `Eigen berekening voor ${n} op basis van het gemiddelde klimaat van elke maand (gemiddelde bewolking en nachttemperatuur van NASA POWER, gemiddelde over zo'n 20 jaar) en hetzelfde model als onze reisplanner. Het helpt bij het kiezen van de reisperiode, maar zegt niet wat er in een bepaalde nacht gebeurt.`,
+    th: ['Maand', 'Donkere nacht', 'Gem. bewolking', 'Temp. \'s nachts', 'In 3 nachten', 'In 5 nachten'],
+    sum: (n, clr, cld, cold, b3, b5, m1) => `De helderste maand 's nachts in ${n} is meestal ${clr.m} (${clr.v} % bewolking), de meest bewolkte ${cld.m} (${cld.v} %). De koudste nachten vallen in ${cold.m}, met ongeveer ${cold.v} °C. Met 3 nachten geeft de beste maand zo'n ${b3.v} % kans op minstens één keer noorderlicht (${b3.m}); met 5 nachten ongeveer ${b5.v} %.${m1 ? ' ' + m1 : ''}`,
+    noDark: m => `In ${m} is er nog niet genoeg donkere nacht.`,
+    note: '"In 3 nachten" en "In 5 nachten" is de kans om in zoveel nachten achter elkaar minstens één keer noorderlicht te zien, gemiddeld over de maand. De echte verwachting voor elke nacht staat bovenaan de pagina.',
+    qN: n => `Hoeveel nachten heb ik nodig voor noorderlicht in ${n}?`,
+    aN: (n, b3, b5, best) => `Met het gemiddelde klimaat van ${n} geven 3 nachten in ${best} zo'n ${b3} % kans op minstens één keer noorderlicht, 5 nachten ongeveer ${b5} %. Meer nachten betekent meer speelruimte tot heldere lucht en activiteit samenvallen.`,
+  },
   zh: {
     cl:(n,a,b)=>`${n}云最少的月份通常是${a.m}（平均云量 ${a.v}%），最多的是${b.m}（${b.v}%）。`, flat:(n,a,b)=>`${n}整个季节的平均云量变化不大（${a}-${b}%）：关键是每晚的预报，而不是月份。`, cold:c=>`平均最冷的夜晚在${c.m}，约 ${c.v} °C。`, pr:(b3,b5)=>`住 3 晚时，最佳月份（${b3.m}）至少看到一次极光的概率约 ${b3.v}%；住 5 晚约 ${b5.v}%。`, low:'这里只有强烈的地磁暴才能看到极光，而地磁暴不按月份出现，所以按月计算概率没有意义。',
     h: n => `${n}逐月数据：黑夜、云量、气温和概率`,

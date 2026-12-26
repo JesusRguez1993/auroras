@@ -10,16 +10,17 @@ const SUBJECT = 'https://github.com/JesusRguez1993/auroras';
 const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
 const COOLDOWN = 10 * 36e5; // como mucho un aviso cada 10 h por suscripción
 const LOC_PER_RUN = 10, SEND_PER_RUN = 15, AHEAD_H = 3;
-const LANGS = ['es', 'en', 'fr', 'it', 'de', 'zh'];
+const LANGS = ['es', 'en', 'fr', 'it', 'de', 'nl', 'zh'];
 const T = {
   es: { now: (p, n) => `Ahora hay un ${p} % de probabilidad de ver auroras en ${n}. ¡Sal y mira al norte!`, soon: (p, n, h) => `Hasta un ${p} % hacia las ${h} en ${n}. Ve preparándote.` },
   en: { now: (p, n) => `There is a ${p}% chance of seeing the aurora in ${n} right now. Go out and look north!`, soon: (p, n, h) => `Up to ${p}% around ${h} in ${n}. Get ready.` },
   fr: { now: (p, n) => `${p} % de chances de voir des aurores à ${n} en ce moment. Sortez et regardez vers le nord !`, soon: (p, n, h) => `Jusqu'à ${p} % vers ${h} à ${n}. Préparez-vous.` },
   it: { now: (p, n) => `In questo momento c'è il ${p}% di probabilità di vedere l'aurora a ${n}. Esci e guarda a nord!`, soon: (p, n, h) => `Fino al ${p}% verso le ${h} a ${n}. Preparati.` },
   de: { now: (p, n) => `Gerade ${p} % Chance auf Polarlichter in ${n}. Raus und nach Norden schauen!`, soon: (p, n, h) => `Bis zu ${p} % gegen ${h} Uhr in ${n}. Mach dich bereit.` },
+  nl: { now: (p, n) => `Op dit moment ${p} % kans op noorderlicht in ${n}. Ga naar buiten en kijk naar het noorden!`, soon: (p, n, h) => `Tot ${p} % rond ${h} uur in ${n}. Maak je klaar.` },
   zh: { now: (p, n) => `${n}现在看到极光的概率为 ${p}%。快出门朝北看！`, soon: (p, n, h) => `${n}约 ${h} 概率最高可达 ${p}%。做好准备。` },
 };
-const LOCALE = { es: 'es-ES', en: 'en-GB', fr: 'fr-FR', it: 'it-IT', de: 'de-DE', zh: 'zh-CN' };
+const LOCALE = { es: 'es-ES', en: 'en-GB', fr: 'fr-FR', it: 'it-IT', de: 'de-DE', nl: 'nl-NL', zh: 'zh-CN' };
 const r2 = x => Math.round(x * 2) / 2; // los lugares se agrupan en una rejilla de 0,5° (~50 km)
 
 export class Alerts extends DurableObject {

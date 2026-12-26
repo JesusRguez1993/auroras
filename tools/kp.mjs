@@ -99,7 +99,27 @@ export const KP = {
       ['Was bedeuten G1, G2 … G5?', 'Das ist die NOAA-Skala für geomagnetische Stürme: G1 = Kp 5, G2 = Kp 6, G3 = Kp 7, G4 = Kp 8, G5 = Kp 9.'],
     ],
     cta: 'Wahrscheinlichkeit für meinen Ort',
+  },  nl: {
+    path: '/nl/kp-index/', nav: 'Kp-index nu', short: 'Kp-index nu',
+    title: 'Kp-index nu: live noorderlichtactiviteit en verwachting voor 3 dagen',
+    desc: 'De actuele Kp-index, Hp30, zonnewind en Bz in realtime, plus de Kp-verwachting voor 3 dagen en waar bij elke waarde noorderlicht te zien zou zijn.',
+    h1: 'Kp-index nu', lead: 'Live geomagnetische activiteit en de verwachting voor de komende 3 dagen. Wordt om de paar minuten bijgewerkt met gegevens van NOAA en GFZ Potsdam.',
+    live: { now: 'Kp nu (geschat)', hp30: 'Hp30 (laatste halfuur)', max24: 'Max. Kp komende 24 u', bz: 'Bz (nT)', speed: 'Zonnewind (km/s)', dens: 'Dichtheid (p/cm³)', chartH: 'Kp in blokken van 3 uur (lokale tijd, tik op een balk)', nowL: 'nu', past: 'gemeten', fut: 'verwachting', updated: 'Bijgewerkt', err: 'De gegevens konden niet worden geladen. Probeer het zo opnieuw.', where: 'Bij deze waarde is noorderlicht mogelijk in', bzNeg: 'Bz negatief: goed voor noorderlicht', bzPos: 'Bz positief: remt het noorderlicht', level: ['Rustig', 'Onrustig', 'Actief', 'Storm G1', 'Storm G2', 'Storm G3', 'Storm G4', 'Storm G5'] },
+    regions: [[0, 'Lapland, Noord-Noorwegen, IJsland en Spitsbergen'], [3, 'plus Midden-Finland en -Zweden, de Faeröer en Noord-Schotland'], [4, 'plus Zuid-Noorwegen en -Zweden, Schotland en Estland'], [5, 'plus Denemarken, Noord-Engeland en Ierland'], [6, 'plus Engeland, Noord-Duitsland en het noorden van Nederland'], [7, 'plus heel Nederland, België, Duitsland en Noord-Frankrijk'], [8, 'plus Oostenrijk, Zwitserland, Frankrijk en Noord-Italië'], [9, 'zelfs Spanje en Italië, laag aan de noordhorizon']],
+    sec: [
+      ['Wat is de Kp-index?', ['De Kp meet van 0 tot 9 hoe sterk het aardmagnetisch veld verstoord is, in blokken van 3 uur. GFZ Potsdam berekent hem uit magnetometers over de hele wereld en NOAA publiceert elke minuut een schatting. Hoe hoger hij is, hoe verder naar het zuiden de poollichtovaal komt.', 'Hp30 volgt hetzelfde idee elke 30 minuten en reageert daardoor eerder.']],
+      ['Welke Kp is genoeg voor noorderlicht?', ['Dat hangt van de plek af. In Lapland, Noord-Noorwegen of IJsland is Kp 1–3 genoeg bij een heldere, donkere lucht. In Schotland is Kp 4–5 nodig, in het noorden van Nederland Kp 6 en in het zuiden Kp 7–8, wat maar een paar keer per zonnecyclus gebeurt.']],
+      ['Bz en zonnewind', ['Bz is de richting van het magnetisch veld in de zonnewind. Wijst het een tijd naar het zuiden (negatief), dan koppelt het aan het aardmagnetisch veld en gaat het noorderlicht aan. Snelle (boven 500 km/s) en dichte zonnewind helpt nog meer.']],
+      ['Kp is geen kans', ['Een hoge Kp heeft geen zin bij bewolking of daglicht. Open de verwachting voor je bestemming: die combineert Kp met bewolking, duisternis en de maan.']],
+    ],
+    faq: [
+      ['Hoe vaak wordt de Kp bijgewerkt?', 'De officiële Kp verschijnt elke 3 uur. Hier zie je daarnaast de NOAA-schatting per minuut en Hp30 elke 30 minuten; de pagina ververst zichzelf elke 5 minuten.'],
+      ['Hoe betrouwbaar is de verwachting voor 3 dagen?', 'Het is een richtwaarde. Stormen hangen af van uitbarstingen op de zon, die 1–3 dagen nodig hebben om de aarde te bereiken, en de aankomsttijd kan uren afwijken.'],
+      ['Wat betekenen G1, G2 … G5?', 'Dat is de NOAA-schaal voor geomagnetische stormen: G1 = Kp 5, G2 = Kp 6, G3 = Kp 7, G4 = Kp 8, G5 = Kp 9.'],
+    ],
+    cta: 'Kans voor mijn plek',
   },
+
   zh: {
     path: '/zh/kp-index/', nav: 'Kp 指数实时', short: 'Kp 指数实时',
     title: 'Kp 指数实时：极光活动与未来 3 天预报',

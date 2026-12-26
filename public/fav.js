@@ -3,7 +3,7 @@
   const slug = document.body.dataset.dest, t = document.querySelector('p.tonight');
   if (!slug || !t) return;
   const L = { es: ['☆ Guardar en mis destinos', '★ En mis destinos'], en: ['☆ Save to my places', '★ In my places'], fr: ['☆ Ajouter à mes destinations', '★ Dans mes destinations'],
-    it: ['☆ Salva tra le mie mete', '★ Tra le mie mete'], de: ['☆ Zu meinen Orten', '★ In meinen Orten'], zh: ['☆ 收藏这个地点', '★ 已收藏'] }[document.documentElement.lang] || ['☆ Save', '★ Saved'];
+    it: ['☆ Salva tra le mie mete', '★ Tra le mie mete'], de: ['☆ Zu meinen Orten', '★ In meinen Orten'], nl: ['☆ Bewaar bij mijn plekken', '★ In mijn plekken'], zh: ['☆ 收藏这个地点', '★ 已收藏'] }[document.documentElement.lang] || ['☆ Save', '★ Saved'];
   const get = () => { try { return JSON.parse(localStorage.getItem('aur-fav') || '[]'); } catch (e) { return []; } };
   const b = document.createElement('button'); b.type = 'button'; b.className = 'fav';
   const paint = () => { const on = get().includes(slug); b.textContent = L[on ? 1 : 0]; b.setAttribute('aria-pressed', on); };

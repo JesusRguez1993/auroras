@@ -4,7 +4,7 @@ import { DESTINATIONS, SPOTS } from '../tools/destinations.mjs';
 
 const inbox = env => env.INBOX.get(env.INBOX.idFromName('global'));
 const alerts = env => env.ALERTS.get(env.ALERTS.idFromName('global'));
-const LANGS = ['es', 'en', 'fr', 'it', 'de', 'zh'];
+const LANGS = ['es', 'en', 'fr', 'it', 'de', 'nl', 'zh'];
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 
 async function whoId(req) {

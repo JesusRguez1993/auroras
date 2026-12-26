@@ -180,3 +180,7 @@ export const DEST2 = [
     ],
   },
 ];
+
+// Nederlands (tools/dest2-nl.mjs)
+import { DEST2_NL } from './dest2-nl.mjs';
+for (const d of DEST2) { const x = DEST2_NL[d.slug]; if (!x) continue; d.t.nl = x.t; for (const s of d.spots) if (x.s[s[0]]) s[2].nl = x.s[s[0]]; }

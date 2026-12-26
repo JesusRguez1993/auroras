@@ -24,3 +24,7 @@ export const TIPS = {
     de: 'Komm mit dem Auto und ohne Eile: im Dorf zu Abend essen, dann einen Ort ohne Licht suchen, etwa den Rastplatz am See Vuoskojaure, und im warmen Auto warten. Hier reißt der Himmel oft auf, selbst wenn es ringsum bewölkt ist.',
     zh: '开车来，别着急：在村里吃完晚饭，再找个没有灯光的地方，比如 Vuoskojaure 湖边的休息区，开着暖气在车里等。周围阴天时，这里的天空也常常会放晴。' },
 };
+TIP_H.nl = 'Tip van Jesús, reisbegeleider in Lapland'; TIP_R.nl = 'Bekijk zijn route dag voor dag';
+TIPS.rovaniemi.nl = 'Wacht niet in het centrum: daar is te veel licht. Op zo\'n 20 minuten rijden liggen bevroren meren waar je kunt parkeren en voor foto\'s het ijs op kunt (de plekken met stemmen op deze pagina). Gaat de verwachting omhoog, pak dan de auto en ga.';
+TIPS.kiruna.nl = 'Slaap als het kan buiten de stad, aan een meer: dan zie je het noorderlicht vanaf de deur zonder te rijden. En is het in Kiruna bewolkt, kijk dan naar Abisko: 1 u 40 min rijden en vaak helder.';
+TIPS.abisko.nl = 'Kom met de auto en zonder haast: eet in het dorp en zoek daarna een plek zonder licht, zoals de parkeerplaats bij het meer Vuoskojaure, en wacht in de warme auto. De lucht breekt hier vaak open, ook als het eromheen bewolkt is.';

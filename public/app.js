@@ -1,7 +1,7 @@
 {
 const $=id=>document.getElementById(id), R=Math.PI/180;
 const LANG=document.documentElement.lang||'es',tx=(es,en)=>LANG==='es'?es:LANG==='en'?en:((window.I18N&&I18N[LANG]&&I18N[LANG][en])??en),
-  LOC={es:'es-ES',en:'en-GB',it:'it-IT',de:'de-DE',fr:'fr-FR',zh:'zh-CN'}[LANG]||'en-GB';
+  LOC={es:'es-ES',en:'en-GB',it:'it-IT',de:'de-DE',fr:'fr-FR',nl:'nl-NL',zh:'zh-CN'}[LANG]||'en-GB';
 const CFG=document.body.dataset;
 const SW='https://services.swpc.noaa.gov/';
 const API='/api/';
@@ -467,7 +467,7 @@ async function paintAlert(){
   const a=JSON.parse(localStorage.getItem('aur-ask')||'null'),d=new Date(),today=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
   const no=+(localStorage.getItem('aur-ask-no')||0),box=$('askBox');
   if(!box||!a||a.day!==today||a.path!==location.pathname||!pushOK()||Notification.permission==='denied'||localStorage.getItem('aur-alerted')||Date.now()-no<14*864e5)return;
-  const pc=['es','fr','de'].includes(LANG)?a.p+' %':a.p+'%';
+  const pc=['es','fr','de','nl'].includes(LANG)?a.p+' %':a.p+'%';
   box.innerHTML='<p>'+esc(tx('Ayer viste un {p} en {n}. ¿Te avisamos la próxima vez que suba así?','Yesterday you saw {p} for {n}. Want an alert next time it gets that high?')).replace('{p}','<b>'+esc(pc)+'</b>').replace('{n}',esc(a.n))+'</p>'+
     '<div class="row"><button type="button" id="askYes">'+(($('alert')&&$('alert').querySelector('svg')||{}).outerHTML||'')+esc(tx('Avisarme','Alert me'))+'</button><button type="button" class="alt" id="askNo">'+esc(tx('Ahora no','Not now'))+'</button></div>';
   box.hidden=false;window.nowEv&&nowEv('alert_ask_show');

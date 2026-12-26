@@ -29,6 +29,10 @@ const V = {
     why: { cloud: 'es gibt Aktivität, aber Wolken verdecken den Himmel', light: 'es wird nicht dunkel genug', act: 'die Sonnenaktivität ist zu gering' },
     yes: (n, v, a, b, p, k, w) => `Polarlichter heute Nacht in ${n}? ${v}: am besten ${w} zwischen ${a} und ${b} Uhr (Ortszeit), mit ${p} % und ${k}.`,
     no: (n, v, w, now) => `Polarlichter heute Nacht in ${n}? ${v}: ${w}. Gerade ${now} %. Aktiviere die Hinweise, dann melden wir uns, wenn es sich ändert.` },
+  nl: { cv: ['Lastig door de wolken', 'er is activiteit, dus als het opklaart kan er iets te zien zijn'], v: ['Vannacht kun je beter slapen', 'Lastig, maar niet onmogelijk', 'Misschien, het is de moeite om te kijken', 'Ja, het is de moeite om naar buiten te gaan'], sky: ['heldere lucht', 'wat wolken', 'flink wat wolken'],
+    why: { cloud: 'er is activiteit, maar wolken bedekken de lucht', light: 'het wordt niet donker genoeg', act: 'de zonneactiviteit is te laag' },
+    yes: (n, v, a, b, p, k, w) => `Noorderlicht vannacht in ${n}? ${v}: het best ${w}, tussen ${a} en ${b} uur (lokale tijd), met ${p} % en ${k}.`,
+    no: (n, v, w, now) => `Noorderlicht vannacht in ${n}? ${v}: ${w}. Op dit moment ${now} %. Zet meldingen aan, dan laten we het weten als het verandert.` },
   zh: { cv: ['云比较麻烦', '会有极光活动，如果云散开就可能看到'], v: ['今晚还是睡觉吧', '机会不大，但不是没可能', '也许有，值得留意', '值得出门看'], sky: ['晴朗', '有些云', '云比较多'],
     why: { cloud: '会有活动，但云会遮住天空', light: '天不够黑', act: '太阳活动太弱' },
     yes: (n, v, a, b, p, k, w) => `今晚在${n}能看到极光吗？${v}：最佳时段${w} ${a}–${b}（当地时间），概率 ${p}%，${k}。`,
@@ -41,9 +45,10 @@ const WHEN = {
   fr: (d, e, d0) => e ? `dans la nuit de ${d0} à ${d}` : `${d} soir`,
   it: (d, e, d0) => e ? `nella notte tra ${d0} e ${d}` : `${d} sera`,
   de: (d, e, d0) => e ? `in der Nacht von ${d0} auf ${d}` : `${d}abend`,
+  nl: (d, e, d0) => e ? `in de nacht van ${d0} op ${d}` : `${d}avond`,
   zh: (d, e, d0) => e ? `${d0}夜里到${d}凌晨` : `${d}晚上`,
 };
-const LOC = { es: 'es-ES', en: 'en-GB', fr: 'fr-FR', it: 'it-IT', de: 'de-DE', zh: 'zh-CN' };
+const LOC = { es: 'es-ES', en: 'en-GB', fr: 'fr-FR', it: 'it-IT', de: 'de-DE', nl: 'nl-NL', zh: 'zh-CN' };
 function whenText(l, t, tz) {
   try {
     const h = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: tz }).format(new Date(t)) % 24;
@@ -59,6 +64,7 @@ const TT = {
   fr: (n, p) => `Aurores à ${n} ce soir : ${p} % · prévisions en direct | NowAurora`,
   it: (n, p) => `Aurora a ${n} stanotte: ${p}% · previsioni in tempo reale | NowAurora`,
   de: (n, p) => `Polarlichter in ${n} heute Nacht: ${p} % · Live-Vorhersage | NowAurora`,
+  nl: (n, p) => `Noorderlicht in ${n} vannacht: ${p} % · live verwachting | NowAurora`,
   zh: (n, p) => `今晚${n}极光概率 ${p}% · 实时预报 | NowAurora`,
 };
 
@@ -149,6 +155,7 @@ const RV = ['Unlikely', 'Unlikely (watch the north)', 'Possible in the north', '
 const RQ = {
   en: n => `Northern lights in ${n} tonight?`, es: n => `¿Auroras esta noche en ${n}?`, it: n => `Aurora stanotte in ${n}?`,
   fr: n => `Des aurores cette nuit en ${n} ?`, de: n => `Polarlichter heute Nacht in ${n}?`,
+  nl: n => `Noorderlicht vannacht in ${n}?`,
 };
 const RL = {
   en: (n, np, ref, r, w) => [['Unlikely tonight', 'Unlikely, but keep an eye on the north', `Possible in the north${np ? ` (around ${np})` : ''}`, `Yes, it is possible across much of ${n}`][r.lv], `the forecast peaks at Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, and ${n} needs about Kp ${r.kn} in the north${ref ? ` and Kp ${r.k} around ${ref}` : ''}.`, r.cur != null ? `Right now, Kp ${r.r1(r.cur)}.` : '', r.lv < 2 ? 'Turn on alerts and we will tell you if it changes.' : 'You also need clear skies and a dark view to the north.'],
@@ -156,6 +163,7 @@ const RL = {
   it: (n, np, ref, r, w) => [['Poco probabile', 'Poco probabile, ma tenete d\'occhio il nord', `Possibile al Nord${np ? ` (${np})` : ''}`, `Sì, è possibile in gran parte d\'${n}`][r.lv], `la previsione arriva a Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, e serve Kp ${r.kn} al Nord${ref ? ` e Kp ${r.k} a ${ref}` : ''}.`, r.cur != null ? `In questo momento, Kp ${r.r1(r.cur)}.` : '', r.lv < 2 ? 'Attiva un avviso e ti diremo se cambia.' : 'Serve anche cielo sereno e un posto buio con vista a nord.'],
   fr: (n, np, ref, r, w) => [['Peu probable', 'Peu probable, mais surveillez le nord', `Possible dans le nord${np ? ` (${np})` : ''}`, `Oui, c'est possible dans une grande partie de la ${n}`][r.lv], `la prévision atteint Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, et il faut Kp ${r.kn} dans le nord${ref ? ` et Kp ${r.k} à ${ref}` : ''}.`, r.cur != null ? `En ce moment, Kp ${r.r1(r.cur)}.` : '', r.lv < 2 ? 'Activez une alerte et nous vous préviendrons si ça change.' : 'Il faut aussi un ciel dégagé et un lieu sombre face au nord.'],
   de: (n, np, ref, r, w) => [['Unwahrscheinlich', 'Unwahrscheinlich, aber den Norden im Blick behalten', `Möglich im Norden${np ? ` (an ${np})` : ''}`, `Ja, in weiten Teilen ${n === 'Deutschland' ? 'Deutschlands' : n} möglich`][r.lv], `die Vorhersage erreicht Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, nötig sind Kp ${r.kn} im Norden${ref ? ` und Kp ${r.k} in ${ref}` : ''}.`, r.cur != null ? `Gerade jetzt: Kp ${r.r1(r.cur)}.` : '', r.lv < 2 ? 'Aktiviere eine Benachrichtigung, dann sagen wir dir, wenn sich etwas ändert.' : 'Außerdem braucht es klaren Himmel und einen dunklen Ort mit Blick nach Norden.'],
+  nl: (n, np, ref, r, w) => [['Onwaarschijnlijk', 'Onwaarschijnlijk, maar houd het noorden in de gaten', `Mogelijk in het noorden${np ? ` (${np})` : ''}`, `Ja, mogelijk in een groot deel van ${n}`][r.lv], `de verwachting komt tot Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, en in het noorden is Kp ${r.kn} nodig${ref ? ` en rond ${ref} Kp ${r.k}` : ''}.`, r.cur != null ? `Op dit moment Kp ${r.r1(r.cur)}.` : '', r.lv < 2 ? 'Zet een melding aan, dan laten we het weten als het verandert.' : 'Je hebt ook een heldere lucht en een donkere plek met zicht op het noorden nodig.'],
 };
 const RTT = {
   en: (n, k) => `Northern lights ${n} tonight: Kp ${k} forecast · live | NowAurora`,
@@ -163,6 +171,7 @@ const RTT = {
   it: (n, k) => `Aurora boreale ${n} stanotte: Kp ${k} · previsione in diretta | NowAurora`,
   fr: (n, k) => `Aurores boréales ${n} cette nuit : Kp ${k} · prévision en direct | NowAurora`,
   de: (n, k) => `Polarlichter ${n} heute Nacht: Kp ${k} · Live-Vorhersage | NowAurora`,
+  nl: (n, k) => `Noorderlicht ${n} vannacht: Kp ${k} · live verwachting | NowAurora`,
 };
 export function regionRewriter(ctx) {
   return {
@@ -196,15 +205,16 @@ export function regionRowRewriter(ctx) {
 // Páginas por país (Noruega, Finlandia, Suecia, Islandia, Canadá): el mejor destino del país esta noche (data-ds), en los 6 idiomas.
 const CQ = {
   es: n => `¿Auroras hoy en ${n}?`, en: n => `Northern lights in ${n} tonight?`, fr: n => `Des aurores ce soir ${n === 'Canada' ? 'au' : 'en'} ${n} ?`,
-  it: n => `Aurora stanotte in ${n}?`, de: n => `Polarlichter heute Nacht in ${n}?`, zh: n => `今晚${n}能看到极光吗？`,
+  it: n => `Aurora stanotte in ${n}?`, de: n => `Polarlichter heute Nacht in ${n}?`, nl: n => `Noorderlicht vannacht in ${n}?`, zh: n => `今晚${n}能看到极光吗？`,
 };
-const CBEST = { es: 'El mejor sitio esta noche: ', en: 'Best place tonight: ', fr: 'Meilleur endroit ce soir : ', it: 'Il posto migliore stanotte: ', de: 'Bester Ort heute Nacht: ', zh: '今晚最佳地点：' };
+const CBEST = { es: 'El mejor sitio esta noche: ', en: 'Best place tonight: ', fr: 'Meilleur endroit ce soir : ', it: 'Il posto migliore stanotte: ', de: 'Bester Ort heute Nacht: ', nl: 'Beste plek vannacht: ', zh: '今晚最佳地点：' };
 const CTT = {
   es: (n, p) => `¿Auroras hoy en ${n}? ${p} % esta noche · previsión en directo | NowAurora`,
   en: (n, p) => `Northern lights in ${n} tonight? ${p}% · live forecast | NowAurora`,
   fr: (n, p) => `Aurores ce soir ${n === 'Canada' ? 'au' : 'en'} ${n} ? ${p} % · prévisions en direct | NowAurora`,
   it: (n, p) => `Aurora stanotte in ${n}? ${p}% · previsioni in diretta | NowAurora`,
   de: (n, p) => `Polarlichter heute Nacht in ${n}? ${p} % · Live-Vorhersage | NowAurora`,
+  nl: (n, p) => `Noorderlicht vannacht in ${n}? ${p} % · live verwachting | NowAurora`,
   zh: (n, p) => `今晚${n}极光概率 ${p}% · 实时预报 | NowAurora`,
 };
 async function countryData(ctx, e) {
@@ -232,19 +242,20 @@ export function countryTitleRewriter(ctx) {
 }
 
 // Modo tormenta: franja arriba en todas las páginas cuando la Kp de ahora o la prevista en 48 h llega a 6 (G2) o más.
-const STZ = { es: 'Europe/Madrid', en: 'Europe/London', fr: 'Europe/Paris', it: 'Europe/Rome', de: 'Europe/Berlin', zh: 'Asia/Shanghai' };
+const STZ = { es: 'Europe/Madrid', en: 'Europe/London', fr: 'Europe/Paris', it: 'Europe/Rome', de: 'Europe/Berlin', nl: 'Europe/Amsterdam', zh: 'Asia/Shanghai' };
 const SWHERE = {
   es: ['el norte de Europa: Escocia, Escandinavia y el norte de Alemania', 'el Reino Unido, Alemania, los Países Bajos y el norte de Francia', 'gran parte de Europa, también el norte de España y de Italia', 'casi toda Europa, también España e Italia'],
   en: ['Scotland, Ireland, northern England and the north of Germany and the Netherlands', 'most of the UK and Ireland, Germany, the Netherlands and northern France', 'much of Europe, even France, northern Spain and northern Italy', 'almost all of Europe, even Spain and Italy'],
   fr: ['le nord de l\'Europe : Écosse, Scandinavie, nord de l\'Allemagne', 'le Royaume-Uni, l\'Allemagne, les Pays-Bas et le nord de la France', 'une grande partie de l\'Europe, y compris la France', 'presque toute l\'Europe, même le sud de la France'],
   it: ['il Nord Europa: Scozia, Scandinavia, Germania del nord', 'il Regno Unito, la Germania, i Paesi Bassi e il nord della Francia', 'gran parte d\'Europa, anche le Alpi e il Nord Italia', 'quasi tutta l\'Europa, anche il Centro-Sud Italia'],
   de: ['Nordeuropa: Schottland, Skandinavien und die deutsche Küste', 'ganz Norddeutschland, die Niederlande, Großbritannien und Nordfrankreich', 'große Teile Europas, auch Süddeutschland', 'fast ganz Europa, auch Süddeutschland und die Alpen'],
+  nl: ['Noord-Europa: Schotland, Scandinavië en het noorden van Nederland en Duitsland', 'heel Nederland, het VK, Duitsland en Noord-Frankrijk', 'een groot deel van Europa, ook België en Frankrijk', 'bijna heel Europa, tot in Spanje en Italië'],
   zh: ['北欧、苏格兰和德国北部', '英国、德国、荷兰和法国北部', '欧洲大部分地区，包括法国和意大利北部', '几乎整个欧洲'],
 };
 const SLINK = {
   es: ['/auroras-en-espana/', '¿Se verá desde España?'], en: ['/en/northern-lights-uk/', 'UK and Netherlands: will it be visible?'],
   fr: ['/fr/aurores-boreales-france/', 'Visible en France ?'], it: ['/it/aurora-boreale-italia/', 'Si vedrà in Italia?'],
-  de: ['/de/polarlichter-deutschland/', 'Sichtbar in Deutschland?'], zh: ['/zh/', '查看实时概率'],
+  de: ['/de/polarlichter-deutschland/', 'Sichtbar in Deutschland?'], nl: ['/nl/noorderlicht-nederland/', 'Te zien in Nederland?'], zh: ['/zh/', '查看实时概率'],
 };
 const SMSG = {
   es: (k, w, now, wh) => now ? `Tormenta solar en marcha: Kp ${k} ahora mismo. Podría verse en ${wh}.` : `Aviso de tormenta solar: se espera Kp ${k} ${w}. Podría verse en ${wh}.`,
@@ -252,6 +263,7 @@ const SMSG = {
   fr: (k, w, now, wh) => now ? `Orage solaire en cours : Kp ${k} en ce moment. Aurores possibles sur ${wh}.` : `Alerte orage solaire : Kp ${k} attendu ${w}. Aurores possibles sur ${wh}.`,
   it: (k, w, now, wh) => now ? `Tempesta solare in corso: Kp ${k} adesso. L'aurora potrebbe vedersi in ${wh}.` : `Allerta tempesta solare: previsto Kp ${k} ${w}. L'aurora potrebbe vedersi in ${wh}.`,
   de: (k, w, now, wh) => now ? `Sonnensturm im Gange: gerade Kp ${k}. Polarlichter möglich über ${wh}.` : `Sonnensturm-Warnung: Kp ${k} erwartet ${w}. Polarlichter möglich über ${wh}.`,
+  nl: (k, w, now, wh) => now ? `Zonnestorm bezig: nu Kp ${k}. Noorderlicht mogelijk boven ${wh}.` : `Waarschuwing zonnestorm: Kp ${k} verwacht ${w}. Noorderlicht mogelijk boven ${wh}.`,
   zh: (k, w, now, wh) => now ? `太阳风暴进行中：当前 Kp ${k}。${wh}可能看到极光。` : `太阳风暴预警：预计${w} Kp ${k}。${wh}可能看到极光。`,
 };
 export async function stormData(ctx) {

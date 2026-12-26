@@ -112,7 +112,7 @@
     $('plCal').onclick = e => { e.preventDefault(); window.nowEv && nowEv('plan_cal'); ics(d, t0, end); };
     $('plShare').onclick = async e => { e.preventDefault(); window.nowEv && nowEv('plan_share'); const u = location.href; try { if (navigator.share) await navigator.share({ title: U.calT(d.n), url: u }); else { await navigator.clipboard.writeText(u); e.target.textContent = '✓ ' + U.copied; } } catch (_) {} };
   }
-  const PLTH = { es: ['Destino', 'Opciones', 'Despejado', 'Noche'], en: ['Destination', 'Chance', 'Clear', 'Night'], fr: ['Destination', 'Chances', 'Dégagé', 'Nuit'], it: ['Destinazione', 'Possibilità', 'Sereno', 'Notte'], de: ['Reiseziel', 'Chance', 'Klar', 'Nacht'], zh: ['目的地', '机会', '晴夜', '夜间'] };
+  const PLTH = { es: ['Destino', 'Opciones', 'Despejado', 'Noche'], en: ['Destination', 'Chance', 'Clear', 'Night'], fr: ['Destination', 'Chances', 'Dégagé', 'Nuit'], it: ['Destinazione', 'Possibilità', 'Sereno', 'Notte'], de: ['Reiseziel', 'Chance', 'Klar', 'Nacht'], nl: ['Bestemming', 'Kans', 'Helder', 'Nacht'], zh: ['目的地', '机会', '晴夜', '夜间'] };
   function ics(d, a, b) {
     const f = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
     const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NowAurora//Planner//EN', 'BEGIN:VEVENT', 'UID:' + d.s + f(a) + '@nowaurora.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + f(a), 'DTEND;VALUE=DATE:' + f(b), 'SUMMARY:' + U.calT(d.n), 'URL:' + location.origin + d.p, 'DESCRIPTION:' + location.href, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');

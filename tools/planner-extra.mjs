@@ -98,3 +98,19 @@ export const PLAN_X = {
     ],
   },
 };
+PLAN_X.nl = {
+  tabH: 'De beste maand voor elke bestemming', tabP: 'Eigen berekening op basis van het gemiddelde klimaat van elke maand (NASA POWER) met hetzelfde model als de reisplanner. Gesorteerd op de kans om in 5 nachten in de beste maand minstens één keer noorderlicht te zien.',
+  th: ['Bestemming', 'Beste maand', 'Gem. bewolking', 'In 5 nachten'],
+  tipsH: 'Zo kies je je reisdata',
+  tips: [
+    ['Tel nachten, geen dagen.', 'Eén nacht hangt bijna alleen af van of het die nacht helder is. Met 3 nachten stijgen de kansen flink, met 5 zit er bijna altijd minstens één goede bij. Heb je maar een weekend, kies dan de beste maand van de bestemming.'],
+    ['Let op de maan, maar niet te veel.', 'In de week van nieuwe maan zie je ook zwakker noorderlicht en worden de foto\'s beter. Sterk noorderlicht zie je ook bij volle maan, en het besneeuwde landschap is dan licht. Lijken twee weken op elkaar, neem dan die met minder maan.'],
+    ['De maanden rond de equinoxen brengen vaak meer.', 'September-oktober en februari-maart combineren lange nachten, gemiddeld meer geomagnetische activiteit en op veel plekken een iets helderdere lucht dan hartje winter.'],
+    ['Houd speelruimte.', 'Met een auto of tour kun je elke nacht naar de plek rijden waar het helder is, soms 50 of 100 km verder. Dat is meer waard dan een Kp-punt extra.'],
+  ],
+  faq: [
+    ['Hoeveel nachten heb ik nodig om noorderlicht te zien?', 'Dat hangt af van plek en maand, maar op de beste bestemmingen (Lapland, Noord-Canada, Alaska) zien de meeste reizigers met 4 of 5 nachten in het seizoen het minstens één keer. De planner hierboven geeft de precieze schatting voor jouw data.'],
+    ['Welke maand is het best voor noorderlicht?', 'Op het noordelijk halfrond van eind augustus tot begin april. Februari en maart zijn in Lapland, Alaska en Canada vaak het best; september is een goede tijd aan de Noorse kust en in IJsland. De tabel hierboven laat het per bestemming zien.'],
+    ['Voorspelt de planner de precieze nacht?', 'Nee. Hij gebruikt gemiddeld klimaat en typische zonneactiviteit om weken en bestemmingen te vergelijken. De verwachting voor elke nacht, met echte wolken en echte activiteit, staat op de pagina van elke bestemming en is maar een tot twee dagen vooruit betrouwbaar.'],
+  ],
+};

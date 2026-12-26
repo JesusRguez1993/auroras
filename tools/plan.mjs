@@ -31,3 +31,6 @@ export const PLAN = {
     moon: '满月不会让你看不到极光，但会盖住较弱的极光。如果可以选日期，尽量安排在新月那一周。',
     th: ['新月（最佳）', '满月'], note: '日期为大致时间（±1 天）。', more: '更多内容见' },
 };
+PLAN.nl = { h: n => `Plan je reis naar ${n}`, nights: 'Hoeveel nachten: met 3 nachten heb je een goede kans op heldere lucht, met 4 of 5 een heel goede. Wolken bepalen meer dan de zonneactiviteit.',
+  moon: 'Volle maan houdt noorderlicht niet tegen, maar overstraalt het zwakke. Kun je de data kiezen, ga dan in de week van nieuwe maan.',
+  th: ['Nieuwe maan (beste)', 'Volle maan'], note: 'Datums bij benadering (±1 dag).', more: 'Meer in de' };

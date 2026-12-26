@@ -135,6 +135,33 @@ export const METHOD = {
     by: 'Entwickelt und gepflegt von Jesús, Informatikingenieur und Reisekoordinator, der Gruppen durch das finnische und schwedische Lappland begleitet hat. Mehr über ihn unter {about}.',
     accL: 'Trefferquote', kpL: 'Kp-Index', aboutL: 'Über NowAurora',
   },
+  nl: {
+    path: '/nl/berekening/', nav: 'Zo rekenen we', title: 'Zo berekenen we de kans op noorderlicht · NowAurora', h1: 'Zo berekenen we de kans',
+    desc: 'Welke gegevens NowAurora gebruikt (NOAA, GFZ, MET Norway, FMI), hoe zonneactiviteit, bewolking, duisternis en maan een percentage worden en waar de grenzen liggen.',
+    lead: 'Het percentage voor elke plek komt niet uit één bron. Het combineert vier dingen die tegelijk moeten kloppen: er is noorderlicht, het is donker, het is onbewolkt en de maan stoort niet.',
+    sec: [
+      { h: 'De formule in één regel', p: ['Kans = noorderlicht dat vanaf daar zichtbaar is × duisternis × heldere lucht × invloed van de maan. Is een van de vier waarden nul, dan is de uitkomst nul: een enorme storm onder een gesloten wolkendek levert niets op, en dat is precies wat de pagina laat zien.'] },
+      { h: '1. Is er noorderlicht? De zonneactiviteit', p: [
+        'Voor het komende uur gebruiken we het OVATION-model van NOAA, dat uit de door satellieten gemeten zonnewind schat waar de poollichtovaal nu ligt. Omdat noorderlicht op 100 tot 300 km hoogte oplicht, is het van ver te zien: we zoeken activiteit binnen zo\'n 1.000 km en laten die zwaarder meetellen naarmate ze dichterbij is.',
+        'Na het komende uur gebruiken we de Kp-verwachting voor 3 dagen van NOAA, en voor het huidige moment de realtime Kp van NOAA en de Hp30-index van GFZ Potsdam. Uit de Kp en de magnetische breedte van de plek (niet de geografische: de magnetische pool ligt richting Canada verschoven) berekenen we of de ovaal tot daar reikt. Voor de komende drie uur kijken we ook naar het magnetisch veld van de zonnewind (Bz): wijst het naar het zuiden, dan ontstaat noorderlicht makkelijker.',
+        'De meestal benodigde Kp staat op elke bestemmingspagina; de actuele waarde en de verwachting op de pagina over de {kp}.'] },
+      { h: '2. Is het donker? De duisternis', p: ['We berekenen hoe diep de zon op die plek en op dat moment onder de horizon staat. Minder dan 6° eronder is het nog te licht; vanaf 12° is de lucht helemaal donker, en daartussen loopt de kans geleidelijk op. Daarom is de waarde in de arctische zomer met middernachtszon nul, zelfs bij een storm.'] },
+      { h: '3. Zijn er wolken? Meerdere modellen en een waarneming', p: [
+        'Wolken zijn bij elke noorderlichtverwachting de grootste bron van fouten, daarom vertrouwen we niet op één model. We halen de bewolking uit meerdere weermodellen (MET Norway, de fijnmazige MEPS-verwachting en gegevens van het Fins Meteorologisch Instituut) en combineren ze.',
+        'Lage en middelhoge wolken tellen volledig, omdat ze het noorderlicht bedekken; dunne hoge wolken tellen maar deels. Bij het combineren blijven we dichter bij het bewolktste dan bij het optimistischste model: we zeggen liever dat het lastig wordt en je wordt positief verrast, dan andersom. Is er voor het huidige uur een station binnen 60 km met waargenomen bewolking, dan telt die waarneming zwaarder dan de modellen. En antwoordt een bron niet, dan nemen we iets meer wolken aan dan de andere aangeven.'] },
+      { h: '4. De maan', p: ['De volle maan verlicht de hemel en overstraalt zwak noorderlicht, maar sterk noorderlicht blijft goed zichtbaar. We trekken bij volle maan tot 25 % af en bij nieuwe maan niets, afhankelijk van de maanfase van die nacht.'] },
+      { h: 'Wat de percentages betekenen', id: 'pct', p: ['30 % betekent: in nachten met vergelijkbare omstandigheden zie je het noorderlicht ongeveer 3 op de 10 keer. Het getal zegt niet hoeveel van de hemel oplicht of hoe helder het wordt, alleen hoe waarschijnlijk het is dat je het vanaf die plek met het blote oog of je telefoon ziet. Of dat klopt, kun je controleren in het logboek.'], ul: ['Onder 10 %: heel onwaarschijnlijk. Alleen de moeite als je toch al buiten bent.', '10 % tot 25 %: met geluk mogelijk, vooral midden in de nacht.', '25 % tot 50 %: een goede nacht. Rij naar een donkere plek met uitzicht op het noorden.', 'Boven 50 %: heel goed. Zulke nachten zijn zeldzaam.'] },
+      { h: 'Hoe we controleren of het klopt', p: ['Elke nacht slaan we op wat de verwachting voor 22 referentiebestemmingen zei, en vergelijken dat later met wat er echt gebeurde: het model voor het komende uur en waarnemingen die mensen tot 75 km afstand melden, alleen bij heldere lucht daar. We publiceren dat zonder opsmuk, treffers en missers, in het {acc}.'] },
+      { h: 'Grenzen om te kennen', ul: ['Het is een schatting op basis van openbare gegevens, geen garantie. Geen enkele website kan je noorderlicht beloven.', 'Substormen, uitbarstingen van een paar minuten, zijn niet uren van tevoren te voorspellen.', 'Kp-verwachtingen voor meer dan een dag zitten er vaak naast: uitbarstingen van de zon komen eerder, later of helemaal niet.', 'We weten niet hoe donker jouw precieze plek is: een lantaarnpaal of een stad in de buurt kost veel.', 'Wolken kunnen binnen een uur veranderen. Controleer de waarde nog eens voordat je vertrekt.'] },
+    ],
+    faq: [
+      ['Waarom stond er 30 % en zag ik niets?', '30 % betekent dat er in vergelijkbare nachten ongeveer één op de drie keer noorderlicht te zien is. Meestal komt het door wolken die de modellen niet zagen, of door noorderlicht dat verder naar het noorden bleef dan verwacht.'],
+      ['Waarom tonen andere sites andere getallen?', 'Veel sites tonen alleen de Kp of de ovaal van NOAA en houden geen rekening met bewolking, duisternis en de maan op jouw plek. Wij combineren alles voor dat punt en dat uur, daarom zijn onze waarden meestal lager en realistischer.'],
+      ['Hoe vaak wordt het bijgewerkt?', 'De realtime zonneactiviteit om de paar minuten; de bewolking zodra de modellen een nieuwe run publiceren, meestal elk uur.'],
+    ],
+    by: 'Ontwikkeld en bijgehouden door Jesús, computeringenieur en reiscoördinator die groepen door Fins en Zweeds Lapland heeft begeleid. Meer over hem op {about}.',
+    accL: 'logboek', kpL: 'Kp-index', aboutL: 'Over NowAurora',
+  },
   zh: {
     path: '/zh/how-it-works/', nav: '计算方法', title: '我们如何计算看到极光的概率 · NowAurora', h1: '我们如何计算概率',
     desc: 'NowAurora使用哪些数据（NOAA、GFZ、MET Norway、FMI），如何把太阳活动、云量、黑暗程度和月亮合成一个百分比，以及它的局限。',

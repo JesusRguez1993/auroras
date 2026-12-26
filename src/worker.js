@@ -128,12 +128,12 @@ export default {
           return await cached(ctx, `/api/tile?s=${s}&i=${i}&j=${j}`, 3600, () => tile(s, i, j));
         }
         case '/api/geocode': {
-          const name = (q.get('q') || '').trim().slice(0, 120), lang = ['es', 'en', 'it', 'de', 'fr', 'zh'].includes(q.get('lang')) ? q.get('lang') : 'en';
+          const name = (q.get('q') || '').trim().slice(0, 120), lang = ['es', 'en', 'it', 'de', 'fr', 'nl', 'zh'].includes(q.get('lang')) ? q.get('lang') : 'en';
           if (!name) throw bad('falta el nombre');
           return await cached(ctx, `/api/geocode?lang=${lang}&q=` + encodeURIComponent(name.toLowerCase()), 7 * 86400, () => geocode(name, lang));
         }
         case '/api/revgeo': {
-          const lat = num(q.get('lat'), -90, 90).toFixed(2), lon = num(q.get('lon'), -180, 180).toFixed(2), lang = ['es', 'en', 'it', 'de', 'fr', 'zh'].includes(q.get('lang')) ? q.get('lang') : 'en';
+          const lat = num(q.get('lat'), -90, 90).toFixed(2), lon = num(q.get('lon'), -180, 180).toFixed(2), lang = ['es', 'en', 'it', 'de', 'fr', 'nl', 'zh'].includes(q.get('lang')) ? q.get('lang') : 'en';
           return await cached(ctx, `/api/revgeo?lang=${lang}&lat=${lat}&lon=${lon}`, 30 * 86400, () => revgeo(lat, lon, lang));
         }
         case '/api/summary': {
