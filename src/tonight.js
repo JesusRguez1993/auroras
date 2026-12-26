@@ -230,3 +230,49 @@ export function countryRewriter(ctx) {
 export function countryTitleRewriter(ctx) {
   return { async element(e) { try { const r = await countryData(ctx, e); if (r) e.setInnerContent(CTT[r.l](r.n, r.v)); } catch (err) { /* título fijo */ } } };
 }
+
+// Modo tormenta: franja arriba en todas las páginas cuando la Kp de ahora o la prevista en 48 h llega a 6 (G2) o más.
+const STZ = { es: 'Europe/Madrid', en: 'Europe/London', fr: 'Europe/Paris', it: 'Europe/Rome', de: 'Europe/Berlin', zh: 'Asia/Shanghai' };
+const SWHERE = {
+  es: ['el norte de Europa: Escocia, Escandinavia y el norte de Alemania', 'el Reino Unido, Alemania, los Países Bajos y el norte de Francia', 'gran parte de Europa, también el norte de España y de Italia', 'casi toda Europa, también España e Italia'],
+  en: ['Scotland, Ireland, northern England and the north of Germany and the Netherlands', 'most of the UK and Ireland, Germany, the Netherlands and northern France', 'much of Europe, even France, northern Spain and northern Italy', 'almost all of Europe, even Spain and Italy'],
+  fr: ['le nord de l\'Europe : Écosse, Scandinavie, nord de l\'Allemagne', 'le Royaume-Uni, l\'Allemagne, les Pays-Bas et le nord de la France', 'une grande partie de l\'Europe, y compris la France', 'presque toute l\'Europe, même le sud de la France'],
+  it: ['il Nord Europa: Scozia, Scandinavia, Germania del nord', 'il Regno Unito, la Germania, i Paesi Bassi e il nord della Francia', 'gran parte d\'Europa, anche le Alpi e il Nord Italia', 'quasi tutta l\'Europa, anche il Centro-Sud Italia'],
+  de: ['Nordeuropa: Schottland, Skandinavien und die deutsche Küste', 'ganz Norddeutschland, die Niederlande, Großbritannien und Nordfrankreich', 'große Teile Europas, auch Süddeutschland', 'fast ganz Europa, auch Süddeutschland und die Alpen'],
+  zh: ['北欧、苏格兰和德国北部', '英国、德国、荷兰和法国北部', '欧洲大部分地区，包括法国和意大利北部', '几乎整个欧洲'],
+};
+const SLINK = {
+  es: ['/auroras-en-espana/', '¿Se verá desde España?'], en: ['/en/northern-lights-uk/', 'UK and Netherlands: will it be visible?'],
+  fr: ['/fr/aurores-boreales-france/', 'Visible en France ?'], it: ['/it/aurora-boreale-italia/', 'Si vedrà in Italia?'],
+  de: ['/de/polarlichter-deutschland/', 'Sichtbar in Deutschland?'], zh: ['/zh/', '查看实时概率'],
+};
+const SMSG = {
+  es: (k, w, now, wh) => now ? `Tormenta solar en marcha: Kp ${k} ahora mismo. Podría verse en ${wh}.` : `Aviso de tormenta solar: se espera Kp ${k} ${w}. Podría verse en ${wh}.`,
+  en: (k, w, now, wh) => now ? `Solar storm under way: Kp ${k} right now. The aurora could be seen over ${wh}.` : `Solar storm watch: Kp ${k} expected ${w}. The aurora could be seen over ${wh}.`,
+  fr: (k, w, now, wh) => now ? `Orage solaire en cours : Kp ${k} en ce moment. Aurores possibles sur ${wh}.` : `Alerte orage solaire : Kp ${k} attendu ${w}. Aurores possibles sur ${wh}.`,
+  it: (k, w, now, wh) => now ? `Tempesta solare in corso: Kp ${k} adesso. L'aurora potrebbe vedersi in ${wh}.` : `Allerta tempesta solare: previsto Kp ${k} ${w}. L'aurora potrebbe vedersi in ${wh}.`,
+  de: (k, w, now, wh) => now ? `Sonnensturm im Gange: gerade Kp ${k}. Polarlichter möglich über ${wh}.` : `Sonnensturm-Warnung: Kp ${k} erwartet ${w}. Polarlichter möglich über ${wh}.`,
+  zh: (k, w, now, wh) => now ? `太阳风暴进行中：当前 Kp ${k}。${wh}可能看到极光。` : `太阳风暴预警：预计${w} Kp ${k}。${wh}可能看到极光。`,
+};
+export async function stormData(ctx) {
+  const S = await getData(ctx, '/api/space', 180, space), AM = globalThis.AuroraModel, now = Date.now();
+  if (!S || !S.kp || !S.kp.length) return null;
+  const cur = AM.kpAt(S, now) ?? 0; let pk = 0, pt = now;
+  for (let t = now; t < now + 48 * 36e5; t += 36e5) { const v = AM.kpAt(S, t); if (v != null && v > pk) { pk = v; pt = t; } }
+  const k = Math.round(Math.max(cur, pk));
+  return k >= 6 ? { k, cur: Math.round(cur) >= 6, pt } : null;
+}
+export function stormRewriter(ctx, test) {
+  return {
+    async element(e) {
+      try {
+        const r = test ? { k: Math.min(9, Math.max(6, +test || 7)), cur: false, pt: Date.now() + 20 * 36e5 } : await stormData(ctx); if (!r) { e.remove(); return; }
+        const l = SMSG[e.getAttribute('data-storm')] ? e.getAttribute('data-storm') : 'en';
+        const wh = SWHERE[l][Math.min(3, r.k - 6)], [href, lab] = SLINK[l];
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        e.setInnerContent(`<b>⚡ ${esc(SMSG[l](r.k, whenText(l, r.pt, STZ[l]), r.cur, wh))}</b> <a href="${href}">${esc(lab)}</a>`, { html: true });
+        e.removeAttribute('hidden'); e.setAttribute('data-k', String(r.k));
+      } catch (err) { e.remove(); }
+    },
+  };
+}

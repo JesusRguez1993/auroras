@@ -14,6 +14,7 @@ const G = k => (k >= 9 ? 'G5 extreme storm' : k >= 8 ? 'G4 severe storm' : k >= 
 const pl = k => PLACES[Math.min(8, Math.max(5, k))];
 export const xText = {
   storm: k => `🟢 Kp ${k} right now (${G(k)}). Northern lights are possible tonight wherever it is dark and clear: ${pl(k)}.\n\nLive chance where you are 👉 nowaurora.com\n#NorthernLights #aurora`,
+  watch: (k, day) => `⚡ Storm watch: Kp ${k} forecast for ${day} (${G(k)}). If it holds, the northern lights could reach ${pl(k)}.\n\nWe'll track it live 👉 nowaurora.com\n#NorthernLights #aurora #SpaceWeather`,
   outlook: (k, hh) => `🌌 Tonight's aurora outlook: Kp ${k} forecast, peaking around ${hh} UTC. Best chances: ${pl(Math.round(k))}.\n\nCheck the live % for your spot 👉 nowaurora.com\n#NorthernLights #aurora`,
 };
 
@@ -61,9 +62,14 @@ export async function socialTick(env, ctx) {
   if (st.n >= 4) return;
   let text = null;
   const k = Math.round(AM.kpAt(S, now) ?? 0);
+  // aviso anticipado (modo tormenta): previsión de Kp ≥ 6 en las próximas 72 h, una vez por nivel o cada 24 h
+  let fk = 0, ft = now; for (let t = now + 3 * 36e5; t < now + 72 * 36e5; t += 36e5) { const v = AM.kpAt(S, t); if (v != null && v > fk) { fk = v; ft = t; } }
+  fk = Math.round(fk);
   if (k >= 5 && (k > (st.lvl || 0) || now - (st.t || 0) > 6 * 36e5)) { text = xText.storm(k); st.lvl = k; st.t = now; }
+  else if (fk >= 6 && k < 5 && (fk > (st.fc || 0) || now - (st.ft || 0) > 24 * 36e5)) { text = xText.watch(fk, new Date(ft).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' night'); st.fc = fk; st.ft = now; }
   else {
     if (k < 5 && now - (st.t || 0) > 6 * 36e5) st.lvl = 0;
+    if (fk < 6 && now - (st.ft || 0) > 24 * 36e5) st.fc = 0;
     const h = new Date(now).getUTCHours();
     if (!st.outlook && h >= 17 && h < 19) {
       let pk = 0, pt = now; for (let t = now; t < now + 14 * 36e5; t += 36e5) { const v = AM.kpAt(S, t); if (v > pk) { pk = v; pt = t; } }

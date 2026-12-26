@@ -169,7 +169,7 @@ export const MIDLAT = [
   // ---------------- Italia ----------------
   {
     id: 'it', l: 'it', path: '/it/aurora-boreale-italia/', name: 'Italia', nameIn: 'Italia', tz: 'Europe/Rome',
-    ref: ['Milano', 45.4642, 9.19], kn: 8, k: 8, np: 'le Alpi',
+    ref: ['Roma', 41.9028, 12.4964], kn: 8, k: 9, np: 'le Alpi',
     title: 'Aurora boreale in Italia: si vedrà stanotte? Previsione in diretta',
     desc: 'Previsione in diretta dell\'aurora boreale in Italia: il Kp che serve in ogni città, quando si è vista (2024, 2025), i cieli più bui e cosa fare il giorno in cui annunciano una tempesta solare.',
     h1: 'Aurora boreale stanotte in Italia?', short: 'Aurora in Italia',

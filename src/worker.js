@@ -14,7 +14,7 @@ import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode
 import { pushRoute } from './alerts.js';
 import { socialTick } from './social.js';
 import { botRoute } from './bskybot.js';
-import { tonightRewriter, titleRewriter, homeCardRewriter, homeKpRewriter, regionRewriter, regionTitleRewriter, regionRowRewriter, countryRewriter, countryTitleRewriter } from './tonight.js';
+import { tonightRewriter, titleRewriter, homeCardRewriter, homeKpRewriter, regionRewriter, regionTitleRewriter, regionRowRewriter, countryRewriter, countryTitleRewriter, stormRewriter } from './tonight.js';
 import { widgetRoute } from './widget.js';
 import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError, evRoute } from './admin.js';
 export { Votes } from './votes.js';
@@ -67,7 +67,7 @@ export default {
       const r = await (env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req));
       // Páginas de destino: la primera frase lleva las cifras de esta noche
       if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('text/html')) return r;
-      return new HTMLRewriter().on('title[data-d]', titleRewriter(ctx)).on('p.tonight[data-d]', tonightRewriter(ctx)).on('#hxCards span.hx-p[data-s]', homeCardRewriter(ctx)).on('b#hxKp', homeKpRewriter(ctx)).on('title[data-k]', regionTitleRewriter(ctx)).on('p.tonight[data-k]', regionRewriter(ctx)).on('span.rv[data-k]', regionRowRewriter(ctx)).on('title[data-c]', countryTitleRewriter(ctx)).on('p.tonight[data-c]', countryRewriter(ctx)).transform(r);
+      return new HTMLRewriter().on('div.storm[data-storm]', stormRewriter(ctx, env.DEV && url.searchParams.get('storm'))).on('title[data-d]', titleRewriter(ctx)).on('p.tonight[data-d]', tonightRewriter(ctx)).on('#hxCards span.hx-p[data-s]', homeCardRewriter(ctx)).on('b#hxKp', homeKpRewriter(ctx)).on('title[data-k]', regionTitleRewriter(ctx)).on('p.tonight[data-k]', regionRewriter(ctx)).on('span.rv[data-k]', regionRowRewriter(ctx)).on('title[data-c]', countryTitleRewriter(ctx)).on('p.tonight[data-c]', countryRewriter(ctx)).transform(r);
     }
     if (await overLimit(req, env, url.pathname)) return tooMany();
     // Web de prueba: el panel privado lee y escribe los datos reales de nowaurora.com (la clave la comprueba la web real).

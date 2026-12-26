@@ -378,6 +378,7 @@ ${LD.map(x => `<script type="application/ld+json">${JSON.stringify({ '@context':
 <button type="button" class="alt wide" data-sug>${esc(SUG[l].btn)}</button>
 <button type="button" class="alt wide" id="install" hidden>${esc(u.install)}</button>
 </div></details></header>
+<div class="storm" data-storm="${l}" hidden></div>
 <main${side ? ' class="wside"' : !app ? ' class="narrow"' : ''}>
 ${hero ? `<div class="phero"><img src="/img/fotos/${hero.img}-1200.jpg" srcset="/img/fotos/${hero.img}-600.jpg 600w, /img/fotos/${hero.img}-1200.jpg 1200w" sizes="(min-width:1120px) 1088px, 100vw" alt="${esc(hero.alt[l])}" style="object-position:${hero.pos}" fetchpriority="high">${hero.cap ? `<span class="phero-cr">📷 ${esc(PH_TAG[l])} · ${esc(hero.cap[l])}</span>` : ''}` : ''}
 ${crumbs ? `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map(([n, h]) => h ? `<a href="${h}">${esc(n)}</a>` : esc(n)).join(' › ')}</nav>` : ''}
