@@ -10,7 +10,7 @@
 //   /api/votes?d          votos de los spots de un destino · POST /api/vote {d, spot, v: 1|-1|0}
 
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
-import { STEPS, TN, bad, num, json, cached, getData, space, point, tile, geocode, revgeo, summary, summaryParts } from './data.js';
+import { STEPS, TN, bad, num, json, cached, getData, space, outlook27, point, tile, geocode, revgeo, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
 import { socialTick } from './social.js';
 import { botRoute } from './bskybot.js';
@@ -110,6 +110,8 @@ export default {
       switch (url.pathname) {
         case '/api/space':
           return await cached(ctx, '/api/space', 180, space);
+        case '/api/outlook27':
+          return await cached(ctx, '/api/outlook27', 3600, outlook27);
         case '/api/kp': { // versión ligera para la página del índice Kp (sin la malla OVATION)
           const { ov, ...k } = await getData(ctx, '/api/space', 180, space);
           return json(k, 200, 180);

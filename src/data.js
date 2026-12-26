@@ -74,6 +74,17 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 // nubes que tapan: bajas y medias cuentan enteras; solo se descuenta un poco si es nube alta sola
 export const effCloud = (t, l, m, h) => { if (t == null) return null; const lm = Math.max(l ?? 0, m ?? 0); return clamp(Math.max(lm, t - 0.3 * Math.max(0, (h ?? 0) - lm)), 0, 100); };
 
+// ---------- previsión a 27 días (NOAA, recurrencia por la rotación solar) ----------
+const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+export async function outlook27() {
+  const t = await get(SW + 'text/27-day-outlook.txt', 3600, 'text', 8000);
+  const issued = (t.match(/:Issued:\s*(.+)/) || [])[1] || null, days = [];
+  for (const m of t.matchAll(/^(\d{4})\s+([A-Z][a-z]{2})\s+(\d{1,2})\s+(\d+)\s+(\d+)\s+(\d+)/gm))
+    days.push({ d: new Date(Date.UTC(+m[1], MON[m[2]], +m[3])).toISOString().slice(0, 10), f107: +m[4], ap: +m[5], kp: +m[6] });
+  if (days.length < 10) throw new Error('27 días: formato inesperado');
+  return { issued, days };
+}
+
 // ---------- clima espacial ----------
 export async function space() {
   const iso = d => new Date(d).toISOString().slice(0, 19) + 'Z';
