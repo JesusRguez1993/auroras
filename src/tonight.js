@@ -171,8 +171,8 @@ export function regionRewriter(ctx) {
         const r = await regionData(ctx, e); if (!r) return;
         const l = RL[e.getAttribute('data-l')] ? e.getAttribute('data-l') : 'en';
         const n = e.getAttribute('data-n') || '', np = e.getAttribute('data-np') || '', ref = e.getAttribute('data-ref') || '', w = whenText(l, r.pt, r.tz);
-        const [v, a, c, d] = RL[l](n, np, ref, r, w);
-        e.setInnerContent([`${RQ[l](n)} ${v}: ${a}`, c, d].filter(Boolean).join(' '));
+        const [v, a, c, d] = RL[l](n, np, r.k !== r.kn ? ref : '', r, w);
+        e.setInnerContent([`${RQ[l](n)} ${v}${l === 'fr' ? ' :' : ':'} ${a}`, c, d].filter(Boolean).join(' '));
         e.setAttribute('data-lv', String(r.lv));
       } catch (err) { /* se queda la frase fija */ }
     },
