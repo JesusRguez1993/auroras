@@ -9,7 +9,7 @@ export const MARKS_ES = {
   '/sobre-nosotros/': { h: 'NowAurora', b: ['«¿veremos auroras?»', 'una probabilidad hora a hora para cualquier lugar', 'gratuita y no pide registro'] },
   '/aciertos/': { h: '¿Acertamos?', b: ['No borramos nada', 'la mejor probabilidad que da la previsión para esa noche', 'cada 30 minutos mientras es de noche', 'pasa del 25 % durante al menos una hora seguida', 'No borramos ni retocamos nada.'] },
   '/widget/': { h: 'en tu web', b: ['Gratis, sin registro y sin anuncios'] },
-  '/auroras-en-espana/': { h: 'en España', b: ['tormentas solares muy fuertes', 'Kp 8 o 9', 'sobre el horizonte norte', 'un sitio alto y oscuro', 'el sensor capta el color mucho antes que tus ojos', 'te llega una notificación al móvil'] },
+  '/auroras-en-espana/': { h: 'en España', b: ['tres cosas poco habituales', 'Kp 8 o 9', 'sobre el horizonte norte', 'un resplandor rojizo bajo sobre el norte', 'un cielo despejado en Teruel gana a un cielo cubierto en Asturias', 'si sale roja, es la aurora'] },
 
   '/guias/': { h: 'ver auroras' },
   '/guias/aurora-austral/': { h: 'austral', b: ['el mismo fenómeno, al mismo tiempo', 'de marzo a septiembre', 'Kp 5 o más', 'Kp 7 o más', 'Mira hacia el sur', 'antes que el ojo'] },

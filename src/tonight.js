@@ -145,14 +145,34 @@ async function regionData(ctx, e) {
   return { k, kn, tz, pk, pt, cur, r1, lv: pk >= k ? 3 : pk >= kn ? 2 : pk >= kn - 1 ? 1 : 0 };
 }
 const RV = ['Unlikely', 'Unlikely (watch the north)', 'Possible in the north', 'Possible'];
+// Frase de esta noche para páginas de estado/país con Kp fijo (data-k, data-kn). data-l elige idioma (por defecto inglés).
+const RQ = {
+  en: n => `Northern lights in ${n} tonight?`, es: n => `¿Auroras esta noche en ${n}?`, it: n => `Aurora stanotte in ${n}?`,
+  fr: n => `Des aurores cette nuit en ${n} ?`, de: n => `Polarlichter heute Nacht in ${n}?`,
+};
+const RL = {
+  en: (n, np, ref, r, w) => [['Unlikely tonight', 'Unlikely, but keep an eye on the north', `Possible in the north${np ? ` (around ${np})` : ''}`, `Yes, it is possible across much of ${n}`][r.lv], `the forecast peaks at Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, and ${n} needs about Kp ${r.kn} in the north${ref ? ` and Kp ${r.k} around ${ref}` : ''}.`, r.cur != null ? `Right now, Kp ${r.r1(r.cur)}.` : '', r.lv < 2 ? 'Turn on alerts and we will tell you if it changes.' : 'You also need clear skies and a dark view to the north.'],
+  es: (n, np, ref, r, w) => [['Poco probable', 'Poco probable, pero atentos al norte', `Posible en el norte${np ? ` (${np})` : ''}`, `Sí, es posible en buena parte de ${n}`][r.lv], `la previsión llega a Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, y hace falta Kp ${r.kn} en el norte${ref ? ` y Kp ${r.k} en ${ref}` : ''}.`, r.cur != null ? `Ahora mismo, Kp ${r.r1(r.cur)}.` : '', r.lv < 2 ? 'Activa un aviso y te diremos si cambia.' : 'Además hace falta cielo despejado y un sitio oscuro mirando al norte.'],
+  it: (n, np, ref, r, w) => [['Poco probabile', 'Poco probabile, ma tenete d\'occhio il nord', `Possibile al Nord${np ? ` (${np})` : ''}`, `Sì, è possibile in gran parte d\'${n}`][r.lv], `la previsione arriva a Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, e serve Kp ${r.kn} al Nord${ref ? ` e Kp ${r.k} a ${ref}` : ''}.`, r.cur != null ? `In questo momento, Kp ${r.r1(r.cur)}.` : '', r.lv < 2 ? 'Attiva un avviso e ti diremo se cambia.' : 'Serve anche cielo sereno e un posto buio con vista a nord.'],
+  fr: (n, np, ref, r, w) => [['Peu probable', 'Peu probable, mais surveillez le nord', `Possible dans le nord${np ? ` (${np})` : ''}`, `Oui, c'est possible dans une grande partie de la ${n}`][r.lv], `la prévision atteint Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, et il faut Kp ${r.kn} dans le nord${ref ? ` et Kp ${r.k} à ${ref}` : ''}.`, r.cur != null ? `En ce moment, Kp ${r.r1(r.cur)}.` : '', r.lv < 2 ? 'Activez une alerte et nous vous préviendrons si ça change.' : 'Il faut aussi un ciel dégagé et un lieu sombre face au nord.'],
+  de: (n, np, ref, r, w) => [['Unwahrscheinlich', 'Unwahrscheinlich, aber den Norden im Blick behalten', `Möglich im Norden${np ? ` (an ${np})` : ''}`, `Ja, in weiten Teilen ${n === 'Deutschland' ? 'Deutschlands' : n} möglich`][r.lv], `die Vorhersage erreicht Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, nötig sind Kp ${r.kn} im Norden${ref ? ` und Kp ${r.k} in ${ref}` : ''}.`, r.cur != null ? `Gerade jetzt: Kp ${r.r1(r.cur)}.` : '', r.lv < 2 ? 'Aktiviere eine Benachrichtigung, dann sagen wir dir, wenn sich etwas ändert.' : 'Außerdem braucht es klaren Himmel und einen dunklen Ort mit Blick nach Norden.'],
+};
+const RTT = {
+  en: (n, k) => `Northern lights ${n} tonight: Kp ${k} forecast · live | NowAurora`,
+  es: (n, k) => `¿Auroras hoy en ${n}? Kp ${k} esta noche · previsión en directo | NowAurora`,
+  it: (n, k) => `Aurora boreale ${n} stanotte: Kp ${k} · previsione in diretta | NowAurora`,
+  fr: (n, k) => `Aurores boréales ${n} cette nuit : Kp ${k} · prévision en direct | NowAurora`,
+  de: (n, k) => `Polarlichter ${n} heute Nacht: Kp ${k} · Live-Vorhersage | NowAurora`,
+};
 export function regionRewriter(ctx) {
   return {
     async element(e) {
       try {
         const r = await regionData(ctx, e); if (!r) return;
-        const n = e.getAttribute('data-n') || '', np = e.getAttribute('data-np') || '', ref = e.getAttribute('data-ref') || '', w = whenText('en', r.pt, r.tz);
-        const v = ['Unlikely tonight', 'Unlikely, but keep an eye on the north', `Possible in the north${np ? ` (around ${np})` : ''}`, `Yes, it is possible across much of ${n}`][r.lv];
-        e.setInnerContent(`Northern lights in ${n} tonight? ${v}: the forecast peaks at Kp ${r.r1(r.pk)}${w ? ` ${w}` : ''}, and ${n} needs about Kp ${r.kn} in the north${ref ? ` and Kp ${r.k} around ${ref}` : ''}.${r.cur != null ? ` Right now, Kp ${r.r1(r.cur)}.` : ''}${r.lv < 2 ? ' Turn on alerts and we will tell you if it changes.' : ' You also need clear skies and a dark view to the north.'}`);
+        const l = RL[e.getAttribute('data-l')] ? e.getAttribute('data-l') : 'en';
+        const n = e.getAttribute('data-n') || '', np = e.getAttribute('data-np') || '', ref = e.getAttribute('data-ref') || '', w = whenText(l, r.pt, r.tz);
+        const [v, a, c, d] = RL[l](n, np, ref, r, w);
+        e.setInnerContent([`${RQ[l](n)} ${v}: ${a}`, c, d].filter(Boolean).join(' '));
         e.setAttribute('data-lv', String(r.lv));
       } catch (err) { /* se queda la frase fija */ }
     },
@@ -161,7 +181,7 @@ export function regionRewriter(ctx) {
 export function regionTitleRewriter(ctx) {
   return {
     async element(e) {
-      try { const r = await regionData(ctx, e); if (r) e.setInnerContent(`Northern lights ${e.getAttribute('data-n')} tonight: Kp ${r.r1(r.pk)} forecast · live | NowAurora`); } catch (err) { /* título fijo */ }
+      try { const r = await regionData(ctx, e); const l = RTT[e.getAttribute('data-l')] ? e.getAttribute('data-l') : 'en'; if (r) e.setInnerContent(RTT[l](e.getAttribute('data-tn') || e.getAttribute('data-n'), r.r1(r.pk))); } catch (err) { /* título fijo */ }
     },
   };
 }

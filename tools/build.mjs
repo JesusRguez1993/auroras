@@ -10,6 +10,7 @@ import { GUIDES, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
 import { CURIOS, CURIO_GROUPS, CURIO_INDEX } from './curios.mjs';
 import { CFIGS } from './curio-figs.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
+import { MIDLAT, ML_UI } from './midlat.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
 import { METHOD } from './method.mjs';
@@ -572,21 +573,46 @@ ${(() => { const gs = GUIDES.filter(g => g[l] && (CUR_BY_GUIDE[g.id] || []).incl
       pages.push([cp, ca]);
     }
   }
-  // página "¿auroras esta noche en <país>?"
-  if (COUNTRY[l]) {
-    const C = COUNTRY[l], ca = { [l]: C.path };
-    write(C.path, page({
-      l, path: C.path, alts: ca, title: C.title, desc: C.desc, h1: C.h1, lead: C.lead, og: 'country-' + l,
-      crumbs: [[UI2[l].home, url.home(l)], [C.short]],
-      data: { lat: C.lat, lon: C.lon, place: C.place },
-      body: `<div class="card prose">${C.sec.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(x => `<p>${esc(x).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(y => y.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; })}</p>`).join('')}`).join('')}</div>${faqHtml(l, C.faq)}${curioMini(l, ['mayo2024', 'raros', 'carrington'])}${l === 'en' ? `<div class="card prose"><h2>More countries</h2><p class="ctry"><a href="/en/northern-lights-ireland/">Ireland</a> · ${Object.values(HUBS).map(H => `<a href="${H.path}">${esc(H.short)}</a>`).join(' · ')}</p></div>` : ''}${guidesMini(l)}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`,
+  // páginas «¿auroras esta noche en <país>?» de latitud media (tools/midlat.mjs): España, Italia, Reino Unido, Alemania, Francia, Países Bajos
+  for (const M of MIDLAT.filter(x => x.l === l)) {
+    const U = ML_UI[l], ca = { [l]: M.path }, [rn, rla, rlo] = M.ref;
+    const gl = id => { const g = GUIDES.find(x => x.id === id); return g && GUIDE_INDEX[l] && g.slug[l] ? GUIDE_INDEX[l].path_(g.slug[l]) : url.home(l); };
+    const fill = x => x.replace(/\{guide:([\w-]+)\}/g, (m, id) => gl(id));
+    const tn = M.id === 'uk' ? 'UK' : M.id === 'nl' ? 'Netherlands' : M.name;
+    const att = ` data-k="${M.k}" data-kn="${M.kn}" data-tz="${M.tz}" data-n="${esc(M.name)}" data-tn="${esc(tn)}" data-np="${esc(M.np)}" data-ref="${esc(rn)}" data-l="${l}"`;
+    const FB = {
+      es: `¿Auroras esta noche en ${M.name}? En el norte suele hacer falta Kp ${M.kn} y en ${rn} Kp ${M.k}. La probabilidad en directo para ${rn}, con la actividad solar, las nubes y la oscuridad, está justo debajo.`,
+      en: `Northern lights in ${M.name} tonight? Around ${M.np} you usually need Kp ${M.kn}, and around ${rn} Kp ${M.k}. The live chance for ${rn}, from solar activity, clouds and darkness, is right below.`,
+      it: `Aurora stanotte in ${M.name}? Al Nord di solito serve Kp ${M.kn} e a ${rn} Kp ${M.k}. La probabilità in diretta per ${rn}, con attività solare, nuvole e buio, è qui sotto.`,
+      fr: `Des aurores cette nuit en ${M.name} ? Dans ${M.np}, il faut en général Kp ${M.kn}, et à ${rn} Kp ${M.k}. La probabilité en direct pour ${rn}, avec l'activité solaire, les nuages et l'obscurité, est juste en dessous.`,
+      de: `Polarlichter heute Nacht in ${M.name}? An ${M.np} braucht es meist Kp ${M.kn}, in ${rn} Kp ${M.k}. Die Live-Chance für ${rn}, aus Sonnenaktivität, Wolken und Dunkelheit, steht direkt darunter.`,
+    }[l];
+    const tt = `<div class="tscroll"><table class="dk"><thead><tr>${U.th.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${M.cities.map(([n, , , k, note]) => `<tr><td>${esc(n)}${note ? ` <span class="mute">· ${esc(note)}</span>` : ''}</td><td>Kp ${k}</td><td>${esc(U.often(k))}</td></tr>`).join('')}</tbody></table></div>`;
+    const hist = `<ul class="hist">${M.hist.map(([d, x]) => `<li><b>${esc(d)}.</b> ${esc(x)}</li>`).join('')}</ul>`;
+    const pl = M.places.map(([n, la, lo, x]) => `<h3>${esc(n)}</h3><p>${esc(x)} <a href="${M.path}?lat=${la}&amp;lon=${lo}#hero">${esc(U.live)}</a></p>`).join('');
+    const cl = M.clim.map(([slug, n]) => { const c = M.cities.find(x => x[0] === n) || [n, rla, rlo]; return climBlock(l, { slug, lat: c[1], lon: c[2] }, n, MONTHS_N, mName, LANG_META[l].loc.replace('_', '-'), m => darkHours(c[1], c[2], m).h); }).filter(Boolean);
+    const others = MIDLAT.filter(x => x !== M);
+    const body = `<div class="card prose"><p><b>${esc(M.lead)}</b></p>${M.intro.map(x => `<p>${esc(x)}</p>`).join('')}</div>
+<div class="card prose"><h2>${esc(U.kpH(M.nameIn))}</h2><p>${esc(U.kpP)}</p>${tt}<p>${U.kpMore(KP[l].path)}</p></div>
+<div class="card prose"><h2>${esc(U.histH(M.nameIn))}</h2>${hist}</div>
+<div class="card prose"><h2>${esc(U.placesH(M.nameIn))}</h2><p>${esc(U.placesP)}</p>${pl}</div>
+<div class="card prose"><h2>${esc(U.climH)}</h2>${M.weather.map(x => `<p>${esc(x)}</p>`).join('')}${cl.map(c => c.table).join('')}</div>
+<div class="card prose"><h2>${esc(U.lookH)}</h2>${M.look.map(x => `<p>${esc(x)}</p>`).join('')}</div>
+<div class="card prose"><h2>${esc(U.dayH)}</h2><ol>${U.day.map(x => `<li>${fill(x)}</li>`).join('')}</ol><p class="mute">${U.seeAlso(KP[l].path, ACC[l].path, METHOD[l].path)}</p></div>
+${faqHtml(l, M.faq)}<div class="card prose"><h2>${esc(U.moreH)}</h2><p class="ctry">${others.map(x => `<a href="${x.path}" hreflang="${x.l}">${esc(x.short)}</a>`).join(' · ')}${l === 'en' ? ` · <a href="/en/northern-lights-ireland/">Ireland</a> · ${Object.values(HUBS).map(H => `<a href="${H.path}">${esc(H.short)}</a>`).join(' · ')}` : ''}</p></div>${curioMini(l, ['mayo2024', 'raros', 'carrington'])}${guidesMini(l)}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
+    write(M.path, page({
+      l, path: M.path, alts: ca, title: M.title, desc: M.desc, h1: M.h1, lead: '', og: 'country-' + l,
+      leadHtml: `<p class="lead tonight"${att}>${esc(FB)}</p>`, titleD: att,
+      crumbs: [[UI2[l].home, url.home(l)], [M.short]],
+      data: { lat: rla, lon: rlo, place: `${rn}, ${M.name}` },
+      body,
       jsonld: [
-        { '@type': 'WebPage', name: C.title, url: SITE + C.path, inLanguage: l },
-        faqLD(C.faq),
-        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: C.short, item: SITE + C.path }] },
+        { '@type': 'WebPage', name: M.title, url: SITE + M.path, inLanguage: l, dateModified: today, about: { '@type': 'Country', name: M.name } },
+        faqLD(M.faq),
+        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: M.short, item: SITE + M.path }] },
       ],
     }));
-    pages.push([C.path, ca]);
+    pages.push([M.path, ca]);
   }
   // EE. UU., Canadá e Irlanda: «¿auroras esta noche en <estado/provincia>?» (solo inglés; frase de esta noche en src/tonight.js)
   let provTable = '';
