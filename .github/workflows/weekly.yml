@@ -1,0 +1,60 @@
+name: Resumen semanal de auroras
+
+# Cada lunes guarda los datos de la semana (tools/weekly-fetch.mjs), regenera la web y la publica.
+# Va primero a la rama cloudflare (web real) y luego se mezcla en dev para que dev siga conteniendo a cloudflare.
+on:
+  schedule:
+    - cron: "30 18 * * 1"   # lunes 19:30 en Madrid (invierno): ya han terminado las noches de Alaska y Canadá
+  workflow_dispatch:
+    inputs:
+      week:
+        description: "Semana AAAA-SS (vacío = la última terminada)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cloudflare
+          fetch-depth: 0
+      - name: Datos de la semana
+        env:
+          WEEK: ${{ inputs.week }}
+        run: |
+          if [ ! -f tools/weekly-fetch.mjs ]; then echo "::notice::La web real aún no tiene el resumen semanal"; exit 0; fi
+          case "$WEEK" in ""|[0-9][0-9][0-9][0-9]-[0-9][0-9]) ;; *) echo "semana no válida"; exit 1;; esac
+          node tools/weekly-fetch.mjs $WEEK
+      - name: Publicar en la web real y en dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(git status --porcelain --untracked-files=all tools/weekly | awk '{print $2}' | head -1)
+          if [ -z "$f" ]; then echo "Nada nuevo"; exit 0; fi
+          wk=$(basename "$f" .json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node tools/build.mjs
+          git add -A tools/weekly public src/widget-dests.js
+          git commit -q -m "Resumen semanal $wk"
+          git push origin HEAD:cloudflare
+          gh workflow run deploy.yml --ref cloudflare
+          # dev: mezclar cloudflare (si hay choques en archivos generados gana dev) y regenerar
+          git fetch -q origin dev cloudflare
+          git checkout -q -B dev origin/dev
+          git merge -q -X ours --no-edit origin/cloudflare
+          node tools/build.mjs
+          git add -A public src/widget-dests.js
+          git diff --cached --quiet || git commit -q -m "Regenerar tras resumen semanal $wk"
+          git push origin HEAD:dev
+          gh workflow run deploy-dev.yml --ref dev
