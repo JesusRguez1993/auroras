@@ -11,6 +11,7 @@ import { CURIOS, CURIO_GROUPS, CURIO_INDEX } from './curios.mjs';
 import { CFIGS } from './curio-figs.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { MIDLAT, ML_UI } from './midlat.mjs';
+import { WEEKS, WK, WK_LANGS, weekStats, kpBars, G as GSC, LV as WLV, f1, moons as wkMoons } from './weekly.mjs';
 import { PRESS } from './press.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
 import { ABOUT } from './about.mjs';
@@ -400,7 +401,7 @@ ${app ? '<p id="st"></p>' : ''}
 </details>
 ${side ? `<aside class="side">${side}</aside>` : ''}
 </main>
-<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
+<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${WK[l] ? ` · <a href="${WK[l].path}">${esc(WK[l].nav)}</a>` : ''}${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 <script defer src="/ev.js?v=${V}"></script><script defer src="/fav.js?v=${V}"></script>
@@ -619,6 +620,47 @@ ${faqHtml(l, M.faq)}<div class="card prose"><h2>${esc(U.moreH)}</h2><p class="ct
       ],
     }));
     pages.push([M.path, ca]);
+  }
+
+  // resumen semanal (tools/weekly.mjs + tools/weekly/*.json)
+  if (WK[l]) {
+    const T = WK[l], loc = LANG_META[l].loc.replace('_', '-');
+    const dm = (d, y) => new Date(d + 'T12:00:00Z').toLocaleDateString(loc, { day: 'numeric', month: 'long', ...(y ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+    const dw = d => { const x = new Date(d + 'T12:00:00Z').toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); return l === 'de' ? x : x.replace(',', ''); };
+    const span = W => W.from.slice(0, 7) === W.to.slice(0, 7) ? [String(+W.from.slice(8)) + (l === 'de' ? '.' : ''), dm(W.to, true)] : [dm(W.from), dm(W.to, true)];
+    const wAlts = Object.fromEntries(WK_LANGS.map(x => [x, WK[x].path]));
+    const dl = slug => { const d = DESTINATIONS.find(x => x.slug === slug); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : esc(slug); };
+    const dn = slug => { const d = DESTINATIONS.find(x => x.slug === slug); return d ? dName(l, d) : slug; };
+    const sum = W => { const S = weekStats(W, LOG_DESTS); const [a, b] = span(W); return { S, a, b, k: f1(S.peak.k, l), lead: T.lead1(T.kind[WLV(S.peak.k)], f1(S.peak.k, l), dw(S.peak.d), GSC(S.peak.k)) }; };
+    const links = `<p class="ctry"><a href="${KP[l].path}">${esc(T.kpL)}</a> · <a href="${PLANNER[l].path}">${esc(T.planL)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a></p>`;
+    WEEKS.forEach((W, i) => {
+      const { S, a, b, k, lead } = sum(W), wp = T.path + W.id + '/', wa = Object.fromEntries(WK_LANGS.map(x => [x, WK[x].path + W.id + '/']));
+      const peakH = S.peak.t ? ` ${new Date(S.peak.t).toISOString().slice(11, 16)} UTC` : '';
+      const seen = S.dests.filter(x => x.seen);
+      const seenHtml = seen.length ? `<ul class="hist">${seen.map(x => `<li><b>${dl(x.slug)}:</b> ${esc(T.nights(x.seen, x.n))}</li>`).join('')}</ul>${S.best && S.best.maxp ? `<p>${esc(T.bestN(dn(S.best.slug), dw(S.best.night), S.best.maxp))}</p>` : ''}` : `<p>${esc(T.none)}</p>`;
+      const [y, yt, nn, nt] = S.acc, accTxt = T.acc(y, yt, nn, nt);
+      const N = W.next, t0 = Date.parse(W.to + 'T23:59:00Z'), lim = t0 + 10 * 864e5, MS = wkMoons(t0 - 20 * 864e5, 2).flatMap(m => [['n', m.nw], ['f', m.fu]]).filter(([, t]) => t > t0 && t <= lim);
+      const moonTxt = MS.map(([w, t]) => (w === 'n' ? T.moonNew : T.moonFull)(dw(new Date(t).toISOString().slice(0, 10)))).join(' ');
+      const nextTxt = N && N.k != null ? `${T.next(f1(N.k, l), dw(new Date(N.t).toISOString().slice(0, 10)))} ${N.k >= 6 ? T.nextStorm : T.nextCalm}` : T.nextCalm;
+      const note = W.note && W.note[l];
+      const prev = WEEKS.slice(i + 1, i + 9);
+      const body = `<div class="card prose"><p><b>${esc(lead)}</b>${esc(T.days4(S.days4))}</p></div>
+${note ? `<div class="card prose"><h2>${esc(T.noteH)}</h2>${[].concat(note).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
+<div class="card prose"><h2>${esc(T.actH)}</h2><p>${esc(T.actP)}</p>${kpBars(S, l, loc)}<p class="mute">Kp ${k}${peakH} · ${esc(dw(S.peak.d))}${GSC(S.peak.k) ? ` · ${T.g(GSC(S.peak.k))}` : ''}</p></div>
+${S.tracked ? `<div class="card prose"><h2>${esc(T.seenH)}</h2><p>${esc(T.seenP(S.seenN, S.tracked))}</p>${seenHtml}</div>` : ''}
+${accTxt ? `<div class="card prose"><h2>${esc(T.accH)}</h2><p>${esc(accTxt)} ${esc(T.accMore)} <a href="${ACC[l].path}">${esc(T.accL)}</a>.</p></div>` : ''}
+<div class="card prose"><h2>${esc(T.nextH)}</h2><p>${esc(nextTxt)}</p>${moonTxt ? `<p>${esc(moonTxt)}</p>` : ''}</div>
+<div class="card prose"><h2>${esc(prev.length ? T.archH : T.more)}</h2>${prev.length ? `<ul class="guides">${prev.map(P => { const x = sum(P); return `<li><a href="${T.path}${P.id}/">${esc(T.wH1(x.a, x.b))}</a><span>${esc(x.lead)}</span></li>`; }).join('')}</ul>` : ''}<p><a href="${T.path}">${esc(T.h1)}</a></p>${links}</div>`;
+      write(wp, page({ l, path: wp, alts: wa, title: T.wTitle(a, b), desc: T.wDesc(a, b, k, S.seenN, S.tracked), h1: T.wH1(a, b), lead: '', app: false,
+        crumbs: [[UI2[l].home, url.home(l)], [T.h1, T.path], [W.id]], body,
+        jsonld: [{ '@type': 'Article', headline: T.wH1(a, b), description: T.wDesc(a, b, k, S.seenN, S.tracked), inLanguage: l, url: SITE + wp, datePublished: W.pub || W.to, dateModified: W.pub || W.to, author: { '@type': 'Organization', name: 'NowAurora' } }] }));
+      pages.push([wp, wa]);
+    });
+    const list = WEEKS.length ? `<ul class="guides">${WEEKS.map(W => { const x = sum(W); return `<li><a href="${T.path}${W.id}/">${esc(T.wH1(x.a, x.b))}</a><span>${esc(x.lead)}</span></li>`; }).join('')}</ul>` : `<p>${esc(T.empty)}</p>`;
+    write(T.path, page({ l, path: T.path, alts: wAlts, title: T.title, desc: T.desc, h1: T.h1, lead: T.lead, app: false,
+      crumbs: [[UI2[l].home, url.home(l)], [T.h1]], body: `<div class="card prose">${list}${links}</div>`,
+      jsonld: [{ '@type': 'CollectionPage', name: T.h1, url: SITE + T.path, inLanguage: l }] }));
+    pages.push([T.path, wAlts]);
   }
   // kit de prensa (tools/press.mjs)
   if (PRESS[l]) {

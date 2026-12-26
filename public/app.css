@@ -508,3 +508,4 @@ table.dk.clim .hbar{width:44px;margin-right:6px}
 .storm a{color:#7dffc8;font-weight:600;white-space:nowrap}
 .storm[hidden]{display:none}
 .gal.pgal{grid-template-columns:repeat(2,1fr)}.gal.pgal a{aspect-ratio:2540/1520}
+.kpbars{width:100%;max-width:520px;height:auto;display:block;margin:.6rem auto}.kpbars .kb{font-size:12px;font-weight:700;fill:var(--ink,#e8eef7)}.kpbars .kd{font-size:11px;fill:var(--mute,#9aa8bd)}.kpbars .k4{stroke:var(--mute,#9aa8bd);stroke-dasharray:3 4;opacity:.6}
