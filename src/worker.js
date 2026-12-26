@@ -62,7 +62,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     // Widget para otras webs (iframe)
-    if (url.pathname.startsWith('/w/')) return widgetRoute(req, env, ctx, url);
+    if (url.pathname.startsWith('/w/')) { if (url.pathname.startsWith('/w/spot') && await overLimit(req, env, '/api/point')) return tooMany(); return widgetRoute(req, env, ctx, url); }
     if (!url.pathname.startsWith('/api/')) {
       const r = await (env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req));
       // barra final e index.html: Workers Assets redirige con 307 (temporal); para Google, 301 (permanente)
