@@ -48,6 +48,7 @@ import { LOG_DESTS } from '../src/ledger-dests.js';
 import { ROUTES } from './routes.mjs';
 import { TIPS, TIP_H, TIP_R } from './tips.mjs';
 import { TZ } from '../src/tz.js';
+import { OL } from './outlook.mjs';
 const CLIMATE = JSON.parse(fs.readFileSync(new URL('./climate.json', import.meta.url), 'utf8'));
 import { FIGS } from './figures.mjs';
 import { PLAN, moons } from './plan.mjs';
@@ -285,6 +286,21 @@ function destData(l, d) {
   return { faq, table };
 }
 const faqHtml = (l, faq, id) => `<div class="card prose"${id ? ` id="${id}"` : ''}><h2>${UI[l].faqH}</h2>${faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
+// previsión a 3 semanas (public/outlook.js rellena la rejilla y las ventanas)
+function outlookMarkup(l, d, n) {
+  const O = OL[l]; if (!O) return { html: '', js: '' };
+  const cl = CLIMATE[d.slug];
+  const t = { days: O.days, lv: O.lv, kp: O.kp('{k}'), hi: O.hi, mid: O.mid, moon: O.moon, noBest: O.noBest, noDark: O.noDark, err: O.err, loc: O.loc, sep: O.sep };
+  const cfg = { t, k: kpNeed(d.lat, d.lon).k, tz: TZ[d.slug], dk: Array.from({ length: 12 }, (_, m) => darkHours(d.lat, d.lon, m).h) };
+  const mo = new Date().getUTCMonth(), cloud = cl ? `<p class="olcl" data-c="${cl.c.join(',')}" data-t="${esc(O.cloud(n, '{m}', '{c}'))}" data-m="${esc(O.months.join('|'))}">${esc(O.cloud(n, O.months[mo], cl.c[mo]))}</p>` : '';
+  const html = `<section class="card olk" id="olk"><h2>${esc(O.h(n))}</h2><p class="mute">${esc(O.sub)}</p>
+<div class="olg"></div><div class="ollg"></div>
+<div class="olbest"><h3>${esc(O.bestH)}</h3><div class="olb"></div></div>
+<h3>${esc(O.confH)}</h3><div class="olbar"></div><div class="olk3"><span>${esc(O.c[0])}</span><span>${esc(O.c[1])}</span><span>${esc(O.c[2])}</span></div>
+<p>${esc(O.conf)}</p>${cloud}<p class="mute sm">${esc(O.src)}</p></section>`;
+  const js = `<script type="application/json" id="olData">${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>\n<script defer src="/outlook.js?v=${V}"></script>`;
+  return { html, js };
+}
 const faqLD = faq => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 // mejor mes por destino (planificador y páginas de país): misma cuenta que la tabla mes a mes
 const bestRow = d => { const r = climRows(d, d.south ? SOUTH_MONTHS : MONTHS_N).filter(x => x.dark >= 2); return r.length ? r.sort((a, b) => b.p5 - a.p5)[0] : null; };
@@ -486,7 +502,8 @@ for (const l of LANGS) {
   for (const d of DESTINATIONS) {
     const t = UId(l, d), n = dName(l, d), c = dCountry(l, d), title = t.title(n), DD = destData(l, d);
     const tip = TIPS[d.slug] && TIPS[d.slug][l] ? (() => { const g = GUIDES.find(x => x.id === TIPS[d.slug].route); return `<aside class="card prose tip"><b>💬 ${esc(TIP_H[l])}</b><p>${esc(TIPS[d.slug][l])}</p>${g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(TIP_R[l])} →</a>` : ''}</aside>`; })() : '';
-    const body = `${tip}<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
+    const OLK = outlookMarkup(l, d, n);
+    const body = `${OLK.html}${tip}<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <div class="tblk">${DD.table}</div></div>
 ${localMarkup(l, d, n)}${spotsMarkup(l, d)}
@@ -499,7 +516,7 @@ ${guidesMini(l, d)}${curioMini(l, CUR_BY_DEST[d.slug] || ['mitos', 'colores'])}
     write(url.dest(l, d), page({
       l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', leadHtml: `<p class="lead tonight" data-d="${d.slug}" data-n="${esc(n)}" data-l="${l}">${esc(TONIGHT_FB[l](n))}</p>`, body, titleD: ` data-d="${d.slug}" data-n="${esc(n)}" data-l="${l}"`, og: d.slug + '-' + l, hero: PHOTOS[d.slug] || null,
       crumbs: [[UI2[l].home, url.home(l)], ...(cOf(d) ? [[cOf(d).t[l][0], cPath(l, cOf(d))]] : []), [n]],
-      data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug, tz: TZ[d.slug] },
+      data: { lat: d.lat, lon: d.lon, place: `${n}, ${c}`, dest: d.slug, tz: TZ[d.slug] }, scripts: OLK.js,
       jsonld: [
         { '@type': 'WebPage', name: title, url: SITE + url.dest(l, d), inLanguage: l, about: { '@type': 'Place', name: n, address: { '@type': 'PostalAddress', addressRegion: c, addressCountry: ISO[d.slug] }, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lon } } },
         { '@type': 'BreadcrumbList', itemListElement: [[t.brand, url.home(l)], ...(cOf(d) ? [[cOf(d).t[l][0], cPath(l, cOf(d))]] : []), [n, url.dest(l, d)]].map(([nm, u], i) => ({ '@type': 'ListItem', position: i + 1, name: nm, item: SITE + u })) },
