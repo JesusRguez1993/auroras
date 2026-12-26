@@ -293,7 +293,7 @@ function outlookMarkup(l, d, n) {
   const t = { days: O.days, lv: O.lv, kp: O.kp('{k}'), hi: O.hi, mid: O.mid, moon: O.moon, noBest: O.noBest, noDark: O.noDark, err: O.err, loc: O.loc, sep: O.sep };
   const cfg = { t, k: kpNeed(d.lat, d.lon).k, tz: TZ[d.slug], dk: Array.from({ length: 12 }, (_, m) => darkHours(d.lat, d.lon, m).h) };
   const mo = new Date().getUTCMonth(), cloud = cl ? `<p class="olcl" data-c="${cl.c.join(',')}" data-t="${esc(O.cloud(n, '{m}', '{c}'))}" data-m="${esc(O.months.join('|'))}">${esc(O.cloud(n, O.months[mo], cl.c[mo]))}</p>` : '';
-  const html = `<section class="card olk" id="olk"><h2>${esc(O.h(n))}</h2><p class="mute">${esc(O.sub)}</p>
+  const html = `<section class="card prose olk" id="olk"><h2>${esc(O.h(n))}</h2><p class="mute">${esc(O.sub)}</p>
 <div class="olg"></div><div class="ollg"></div>
 <div class="olbest"><h3>${esc(O.bestH)}</h3><div class="olb"></div></div>
 <h3>${esc(O.confH)}</h3><div class="olbar"></div><div class="olk3"><span>${esc(O.c[0])}</span><span>${esc(O.c[1])}</span><span>${esc(O.c[2])}</span></div>

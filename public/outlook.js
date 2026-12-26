@@ -22,7 +22,7 @@
   const fd = d => new Date(d + 'T12:00Z').toLocaleDateString(T.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   Promise.all([fetch('/api/outlook27').then(r => r.ok ? r.json() : Promise.reject(r.status)), fetch('/api/kp').then(r => r.ok ? r.json() : null).catch(() => null)])
     .then(([O, K]) => {
-      const now = Date.now(), today = ymd(now - 12 * 36e5, C.tz); // la «noche de hoy» sigue siendo hoy hasta el mediodía
+      const now = Date.now(), today = ymd(now - 8 * 36e5, C.tz); // de madrugada, «esta noche» es aún la que empezó ayer
       const real = {};
       if (K && Array.isArray(K.kp)) for (const e of K.kp) {
         const t = typeof e.t === 'number' ? e.t : Date.parse(e.t); if (!(t > now - 6 * 36e5) || e.kp == null) continue;
