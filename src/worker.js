@@ -22,6 +22,8 @@ export { Alerts } from './alerts.js';
 export { Inbox } from './inbox.js';
 export { Ledger } from './ledger.js';
 export { Limiter } from './limiter.js';
+export { Pass } from './pass.js';
+import { passRoute } from './pass.js';
 import { ledgerTick, ledgerRoute } from './ledger.js';
 
 // Web de prueba (wrangler --env dev): no se indexa, no cuenta en la analítica y lleva un aviso arriba.
@@ -94,6 +96,7 @@ export default {
     if (url.pathname === '/api/photo' || url.pathname === '/api/photos') {
       try { return await photoRoute(req, env, url); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
+    if (url.pathname === '/api/pass') { try { return await passRoute(req, env, url); } catch (e) { return json({ error: 'pass' }, 500); } }
     if (url.pathname === '/api/vote' && req.method === 'POST') {
       try { return json(await vote(req, env)); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
@@ -115,7 +118,7 @@ export default {
         case '/api/expert':
           return await cached(ctx, '/api/expert?v3', 900, expert);
         case '/api/mag':
-          return await cached(ctx, '/api/mag?v3', 300, mag);
+          return await cached(ctx, '/api/mag?v4', 300, mag);
         case '/api/sun':
           return await cached(ctx, '/api/sun', 600, sun);
         case '/api/kp': { // versión ligera para la página del índice Kp (sin la malla OVATION)

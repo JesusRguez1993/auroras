@@ -906,7 +906,7 @@ ${faqHtml(l, K.faq)}
       jsonld: [{ '@type': 'WebPage', name: W.title, url: SITE + W.path, inLanguage: l }] }));
     pages.push([W.path, wAlts]); }
   // privacidad
-  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), ...(CONF.cfBeacon ? [PRIV_STATS[l]] : []), PRIV_PUSH[l], PRIV_SUG[l], PRIV_PHOTO[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
+  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), ...(CONF.cfBeacon ? [PRIV_STATS[l]] : []), PRIV_PUSH[l], PRIV_SUG[l], PRIV_PHOTO[l], ...(PASS[l] ? [PASS[l].priv] : []), PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
   // sobre nosotros + aviso legal
   { const A = ABOUT[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ABOUT[x].path]));
     const rows = [[A.owner, esc(CONF.owner)], [A.contact, `<a href="mailto:${esc(CONF.contact)}">${esc(CONF.contact)}</a>`], ...(CONF.nif ? [[A.nif, esc(CONF.nif)]] : [])];

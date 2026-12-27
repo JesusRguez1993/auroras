@@ -28,7 +28,8 @@
       { "name": "ALERTS", "class_name": "Alerts" },
       { "name": "INBOX", "class_name": "Inbox" },
       { "name": "LEDGER", "class_name": "Ledger" },
-      { "name": "LIMITER", "class_name": "Limiter" }
+      { "name": "LIMITER", "class_name": "Limiter" },
+          { "name": "PASS", "class_name": "Pass" }
     ]
   },
   "migrations": [
@@ -36,7 +37,8 @@
     { "tag": "v2", "new_sqlite_classes": ["Alerts"] },
     { "tag": "v3", "new_sqlite_classes": ["Inbox"] },
     { "tag": "v4", "new_sqlite_classes": ["Ledger"] },
-    { "tag": "v5", "new_sqlite_classes": ["Limiter"] }
+    { "tag": "v5", "new_sqlite_classes": ["Limiter"] },
+        { "tag": "v6", "new_sqlite_classes": ["Pass"] }
   ],
   // avisos de auroras: se revisan cada 30 minutos
   "triggers": { "crons": ["*/30 * * * *"] },
@@ -66,7 +68,8 @@
           { "name": "ALERTS", "class_name": "Alerts" },
           { "name": "INBOX", "class_name": "Inbox" },
       { "name": "LEDGER", "class_name": "Ledger" },
-          { "name": "LIMITER", "class_name": "Limiter" }
+          { "name": "LIMITER", "class_name": "Limiter" },
+          { "name": "PASS", "class_name": "Pass" }
         ]
       },
       "migrations": [
@@ -74,7 +77,8 @@
         { "tag": "v2", "new_sqlite_classes": ["Alerts"] },
         { "tag": "v3", "new_sqlite_classes": ["Inbox"] },
     { "tag": "v4", "new_sqlite_classes": ["Ledger"] },
-        { "tag": "v5", "new_sqlite_classes": ["Limiter"] }
+        { "tag": "v5", "new_sqlite_classes": ["Limiter"] },
+        { "tag": "v6", "new_sqlite_classes": ["Pass"] }
       ]
     }
   }
