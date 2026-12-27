@@ -1,5 +1,5 @@
 // Monta las páginas de tools/compare.mjs. Se llama desde build.mjs dentro del bucle de idiomas.
-import { CHECKED, CMP_LANGS, ROWS, APPS, RIVALS, SRC, VS, CU, BEST, SELL, BEST_X, SHOTS } from './compare.mjs';
+import { CHECKED, CMP_LANGS, ROWS, APPS, RIVALS, SRC, VS, CU, BEST, SELL, BEST_X, SHOTS, BEST_KW } from './compare.mjs';
 
 export const cmpPaths = l => CMP_LANGS.includes(l) ? { hub: CU[l].hub.path, vs: id => CU[l].hub.path + APPS[id].slug[l] + '/', best: k => BEST[k][l].path } : null;
 
@@ -37,7 +37,7 @@ ${faqHtml(l, X.faq)}<div class="card prose"><h2>${esc(C.h.more)}</h2>${vsLinks(i
   // mejor app / gratis / web
   const S = SELL[l], sh = SHOTS(l);
   for (const k of Object.keys(BEST)) {
-    const B = BEST[k][l], p = B.path, alts = alt(x => BEST[k][x].path), X = BEST_X[k] && BEST_X[k][l];
+    const B = BEST[k][l], p = B.path, alts = alt(x => BEST[k][x].path), X = BEST_X[k] && BEST_X[k][l], KW = BEST_KW[k][l], FQ = [...KW.faq, ...S.faq];
     const body = `<section class="sell-hero card"><p class="kick">${esc(B.kicker)}</p><div class="sell-ctas"><a class="cta" href="${url.home(l)}">${esc(S.cta1)}</a><a class="cta ghost" href="#instalar">${esc(S.cta2)}</a></div>
 <p class="mute s">${esc(S.live)}</p><iframe class="sell-live" src="/w/abisko/?l=${l}&amp;s=card" title="NowAurora" loading="lazy"></iframe></section>
 ${S.pillars.map(([h, t, img], i) => `<section class="card sell-p${i % 2 ? ' rev' : ''}"><div><h2>${esc(h)}</h2><p>${esc(t)}</p></div><img src="${sh[img]}" alt="${esc(h)}" loading="lazy" width="540"></section>`).join('')}
@@ -47,10 +47,11 @@ ${X ? `<div class="card prose"><h2>${esc(X.tH)}</h2><div class="cmpt"><table><tb
 <div class="card prose"><h2>${esc(S.vsH)}</h2><p>${esc(S.vsLead)}</p><ul class="sell-vs">${RIVALS.map(id => `<li><a href="${P.vs(id)}"><b>${esc(APPS[id].name)}</b></a>: ${esc(S.vsLine[id])}</li>`).join('')}</ul><p><a href="${P.hub}">${esc(C.hub.short)} →</a></p></div>
 <div class="card prose" id="instalar"><h2>${esc(S.installH)}</h2><ul>${S.install.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ul><p><a class="cta" href="${url.home(l)}">${esc(S.cta1)}</a></p></div>
 <div class="card prose"><h2>${esc(S.honestH)}</h2><ul>${S.honest.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="mute">${esc(S.by)}</p></div>
-${faqHtml(l, S.faq)}<div class="card prose"><h2>${esc(C.h.best)}</h2>${bestLinks}${vsLinks()}</div><p class="mute s">${esc(C.checked(CHECKED[l]))}</p>`;
+<div class="card prose"><h2>${esc(KW.h)}</h2>${KW.p.map(x => `<p>${esc(x)}</p>`).join('')}</div>
+${faqHtml(l, FQ)}<div class="card prose"><h2>${esc(C.h.best)}</h2>${bestLinks}${vsLinks()}</div><p class="mute s">${esc(C.checked(CHECKED[l]))}</p>`;
     write(p, page({ l, path: p, alts, title: B.title, desc: B.desc, h1: B.h1, lead: B.lead, app: false,
       crumbs: [...crumbsHub, [B.short]], body,
-      jsonld: [{ '@type': 'SoftwareApplication', name: 'NowAurora', applicationCategory: 'WeatherApplication', operatingSystem: 'Web, iOS, Android', url: SITE + url.home(l), inLanguage: l, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } }, faqLD(S.faq)] }));
+      jsonld: [{ '@type': 'SoftwareApplication', name: 'NowAurora', applicationCategory: 'WeatherApplication', operatingSystem: 'Web, iOS, Android', url: SITE + url.home(l), inLanguage: l, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } }, faqLD(FQ)] }));
     pages.push([p, alts]);
   }
 }
