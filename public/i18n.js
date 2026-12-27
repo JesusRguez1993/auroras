@@ -1,5 +1,6 @@
 // Traducciones de la app (clave = texto en inglés). Español e inglés van en app.js.
 window.I18N={"it":{
+"now":"adesso",
 "Yesterday you saw {p} for {n}. Want an alert next time it gets that high?":"Ieri hai visto {p} a {n}. Ti avvisiamo la prossima volta che sale così?",
 "Alert me":"Avvisami",
 "Not now":"Non ora","It is not dark yet: you need darkness.":"Non è ancora buio: serve oscurità.",
@@ -123,6 +124,7 @@ window.I18N={"it":{
 "Alerts on":"Avvisi attivati",
 "Could not turn them on":"Impossibile attivarli",
 "Alert removed":"Avviso rimosso"},"de":{
+"now":"jetzt",
 "Yesterday you saw {p} for {n}. Want an alert next time it gets that high?":"Gestern hast du {p} für {n} gesehen. Sollen wir dich benachrichtigen, wenn es wieder so hoch steigt?",
 "Alert me":"Benachrichtigen",
 "Not now":"Nicht jetzt","It is not dark yet: you need darkness.":"Es ist noch nicht dunkel: Dunkelheit fehlt.",
@@ -246,6 +248,7 @@ window.I18N={"it":{
 "Alerts on":"Benachrichtigungen aktiv",
 "Could not turn them on":"Aktivieren nicht möglich",
 "Alert removed":"Benachrichtigung entfernt"},"zh":{
+"now":"现在",
 "Yesterday you saw {p} for {n}. Want an alert next time it gets that high?":"昨天你在{n}看到了{p}。下次这么高时要提醒你吗？",
 "Alert me":"提醒我",
 "Not now":"暂不","It is not dark yet: you need darkness.":"天还没黑：需要黑夜。",
@@ -369,6 +372,7 @@ window.I18N={"it":{
 "Alerts on":"提醒已开启",
 "Could not turn them on":"无法开启",
 "Alert removed":"提醒已删除"},"fr":{
+"now":"maintenant",
 "Yesterday you saw {p} for {n}. Want an alert next time it gets that high?":"Hier, vous avez vu {p} pour {n}. On vous prévient la prochaine fois que ça monte autant ?",
 "Alert me":"Me prévenir",
 "Not now":"Pas maintenant","It is not dark yet: you need darkness.":"Il ne fait pas encore nuit : il faut l'obscurité.",
@@ -492,6 +496,7 @@ window.I18N={"it":{
 "Alerts on":"Alertes activées",
 "Could not turn them on":"Impossible de les activer",
 "Alert removed":"Alerte supprimée"},"nl":{
+"now":"nu",
 "Yesterday you saw {p} for {n}. Want an alert next time it gets that high?": "Gisteren zag je {p} voor {n}. Wil je een melding als het weer zo hoog wordt?",
 "Alert me": "Waarschuw me",
 "Not now": "Niet nu",
@@ -616,7 +621,8 @@ window.I18N={"it":{
 "Alerts on": "Meldingen aan",
 "Could not turn them on": "Kon ze niet aanzetten",
 "Alert removed": "Melding verwijderd"
-},"sv":{"Yesterday you saw {p} for {n}. Want an alert next time it gets that high?":"I går såg du {p} för {n}. Vill du ha en avisering nästa gång det blir så högt?",
+},"sv":{
+"now":"nu","Yesterday you saw {p} for {n}. Want an alert next time it gets that high?":"I går såg du {p} för {n}. Vill du ha en avisering nästa gång det blir så högt?",
 "Alert me":"Varna mig",
 "Not now":"Inte nu",
 "It is not dark yet: you need darkness.":"Det är inte mörkt än: det behövs mörker.",
