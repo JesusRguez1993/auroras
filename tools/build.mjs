@@ -28,7 +28,7 @@ import { LOCAL_DE } from './local-de.mjs';
 import { LOCAL_ZH } from './local-zh.mjs';
 // guía local de los 10 destinos principales: LOCAL[slug][l] = { sec, faq }
 const LOCAL = Object.fromEntries(Object.keys(LOCAL_ES_EN).map(k => [k, { ...LOCAL_ES_EN[k], fr: LOCAL_FR[k], it: LOCAL_IT[k], de: LOCAL_DE[k], zh: LOCAL_ZH[k] }]));
-const LOCAL_H = { es: n => `Guía local de ${n}`, en: n => `${n} local guide`, fr: n => `Guide local de ${n}`, it: n => `Guida locale di ${n}`, de: n => `Vor-Ort-Ratgeber ${n}`, nl: n => `Lokale gids ${n}`, sv: n => `Lokal guide för ${n}`, no: n => `Lokal guide for ${n}`, zh: n => `${n}当地指南` };
+const LOCAL_H = { es: n => `Guía local de ${n}`, en: n => `${n} local guide`, fr: n => `Guide local de ${n}`, it: n => `Guida locale di ${n}`, de: n => `Vor-Ort-Ratgeber ${n}`, nl: n => `Lokale gids ${n}`, sv: n => `Lokal guide för ${n}`, no: n => `Lokal guide for ${n}`, fi: n => `Paikallisopas: ${n}`, zh: n => `${n}当地指南` };
 const localMarkup = (l, d, n) => { const G = LOCAL[d.slug] && LOCAL[d.slug][l]; return G ? `<div class="card prose cols local"><h2>${esc(LOCAL_H[l](n))}</h2>${G.sec.map(x => `<h3>${esc(x.h)}</h3>${x.p.map(y => `<p>${esc(y)}</p>`).join('')}`).join('')}</div>` : ''; };
 const ABOUT_ME = {
   es: 'Soy ingeniero informático y antes trabajé como ingeniero de datos. Hoy soy coordinador de viajes en grupo: he coordinado unos 15 viajes, cada uno a un destino distinto, entre ellos la Laponia finlandesa (Rovaniemi) y la sueca (Kiruna y Abisko). También he ido a ver auroras por mi cuenta a Noruega y como viajero a Siberia. NowAurora junta las dos cosas: los datos que miraba cada noche con un grupo esperando y lo que he aprendido sobre el terreno.',
@@ -39,6 +39,7 @@ const ABOUT_ME = {
   nl: 'Ik ben computeringenieur en werkte eerder als data engineer. Nu ben ik coördinator van groepsreizen: ik heb zo\'n 15 reizen begeleid, elk naar een andere bestemming, waaronder Fins Lapland (Rovaniemi) en Zweeds Lapland (Kiruna en Abisko). Noorderlicht heb ik daarnaast op eigen houtje in Noorwegen gezocht en als reiziger in Siberië. NowAurora brengt beide samen: de gegevens die ik elke nacht met een wachtende groep checkte, en wat ik ter plekke heb geleerd.',
   sv: 'Jag är dataingenjör och har tidigare jobbat som data engineer. Nu är jag reseledare för gruppresor: jag har lett ett femtontal resor, var och en till ett annat resmål, bland dem finska Lappland (Rovaniemi) och svenska Lappland (Kiruna och Abisko). Norrsken har jag dessutom letat efter på egen hand i Norge och som resenär i Sibirien. NowAurora förenar båda: de data jag kollade varje natt med en grupp som väntade, och det jag har lärt mig på plats.',
   no: 'Jeg er dataingeniør og har tidligere jobbet som data engineer. Nå er jeg reiseleder for gruppereiser: jeg har ledet rundt 15 turer, hver til et nytt reisemål, blant dem finsk Lappland (Rovaniemi) og svensk Lappland (Kiruna og Abisko). Nordlys har jeg i tillegg jaktet på egen hånd i Norge og som reisende i Sibir. NowAurora forener begge deler: dataene jeg sjekket hver natt med en gruppe som ventet, og det jeg har lært på stedet.',
+  fi: 'Olen tietotekniikan insinööri ja työskentelin aiemmin data engineerinä. Nyt olen ryhmämatkojen matkanjohtaja: olen johtanut noin 15 matkaa, jokaisen eri kohteeseen, muun muassa Suomen Lappiin (Rovaniemi) ja Ruotsin Lappiin (Kiiruna ja Abisko). Revontulia olen lisäksi etsinyt omin päin Norjassa ja matkailijana Siperiassa. NowAurora yhdistää molemmat: datan, jota tarkistin joka yö odottavan ryhmän kanssa, ja sen, mitä olen oppinut paikan päällä.',
   zh: '我是计算机工程师，曾做过数据工程师。现在我担任团体旅行领队，已带过约15个团，每次去不同的目的地，其中包括芬兰拉普兰（罗瓦涅米）和瑞典拉普兰（基律纳和阿比斯库）。我还自己去挪威追过极光，也以游客身份去过西伯利亚。NowAurora把这两件事结合在一起：每晚带着等待的团员查看的数据，以及我在实地学到的经验。',
 };
 import { KP } from './kp.mjs';
@@ -67,6 +68,7 @@ import { HUBS, REGIONS, KP_FIX } from './regions-en.mjs';
 import { REGION_RICH } from './regions-rich.mjs';
 import './i18n-sv-x.mjs';
 import './i18n-no-x.mjs';
+import './i18n-fi-x.mjs';
 const AM = globalThis.AuroraModel;
 
 const CONF = JSON.parse(fs.readFileSync(new URL('./site.json', import.meta.url), 'utf8'));
@@ -92,6 +94,7 @@ const TONIGHT_FB = {
   nl: n => `Noorderlicht vannacht in ${n}? Hier is je kans nu en per uur, op basis van bewolking, zonneactiviteit, duisternis en de maan.`,
   sv: n => `Norrsken i ${n} i natt? Här är din chans nu och per timme, utifrån moln, solaktivitet, mörker och månen.`,
   no: n => `Nordlys i ${n} i natt? Her er sjansen din nå og per time, ut fra skyer, solaktivitet, mørke og månen.`,
+  fi: n => `Revontulia tänä yönä kohteessa ${n}? Tässä mahdollisuutesi nyt ja tunneittain pilvien, auringon aktiivisuuden, pimeyden ja kuun perusteella.`,
   zh: n => `今晚在${n}能看到极光吗？这里是现在和逐小时的概率，综合云量、太阳活动、天色和月亮。`,
 };
 // Bloque de excursiones (afiliado GetYourGuide) en cada destino
@@ -120,7 +123,7 @@ const sName = (l, s) => { if (s.t) return s.t[l][0]; const x = SPOT_X[s.id] || {
 const sDesc = (l, s) => (s.t ? s.t[l][1] : l === 'es' || l === 'en' ? s[l] : SPOT_X[s.id][l][1]);
 
 const ISO = { abisko: 'SE', siberia: 'RU', akureyri: 'IS', alta: 'NO', 'cabo-norte': 'NO', escocia: 'GB', fairbanks: 'US', groenlandia: 'GL', 'inari-saariselka': 'FI', 'islas-feroe': 'FO', kilpisjarvi: 'FI', kiruna: 'SE', levi: 'FI', lofoten: 'NO', lulea: 'SE', 'nueva-zelanda': 'NZ', reikiavik: 'IS', rovaniemi: 'FI', senja: 'NO', svalbard: 'SJ', tasmania: 'AU', tromso: 'NO', ushuaia: 'AR', whitehorse: 'CA', yellowknife: 'CA' };
-const CONTACT = { es: 'Contacto', en: 'Contact', fr: 'Contact', it: 'Contatti', de: 'Kontakt', nl: 'Contact', sv: 'Kontakt', no: 'Kontakt', zh: '联系我们' };
+const CONTACT = { es: 'Contacto', en: 'Contact', fr: 'Contact', it: 'Contatti', de: 'Kontakt', nl: 'Contact', sv: 'Kontakt', no: 'Kontakt', fi: 'Yhteystiedot', zh: '联系我们' };
 const UI = {
   es: {
     brand: 'NowAurora', other: 'English', placeholder: 'Enlace de Google Maps, coordenadas (68.35, 18.83) o nombre de lugar',
@@ -270,7 +273,7 @@ function destLinks(l, current) {
 
 // ---------- datos propios de cada destino (se calculan al generar las páginas) ----------
 const MONTHS_N = [7, 8, 9, 10, 11, 0, 1, 2, 3]; // agosto → abril (en el sur, SOUTH_MONTHS)
-const AND = { es: ' y ', en: ' and ', fr: ' et ', it: ' e ', de: ' und ', nl: ' en ', sv: ' och ', no: ' og ', zh: '和' };
+const AND = { es: ' y ', en: ' and ', fr: ' et ', it: ' e ', de: ' und ', nl: ' en ', sv: ' och ', no: ' og ', fi: ' ja ', zh: '和' };
 const mName = (l, m) => new Date(Date.UTC(2026, m, 15)).toLocaleDateString(LANG_META[l].loc.replace('_', '-'), { month: 'long', timeZone: 'UTC' });
 function darkHours(lat, lon, m) {
   const t0 = Date.UTC(m >= 7 ? 2026 : 2027, m, 15, 12) - lon / 15 * 36e5; // mediodía local aproximado
@@ -326,10 +329,11 @@ const CBEST = {
   nl: [n => `Wanneer gaan: de beste maand voor elke bestemming (${n})`, 'Op basis van het gemiddelde klimaat van elke maand (NASA POWER) en ons model: de kans op minstens één keer noorderlicht in 5 nachten in de beste maand.', 'Gebruik voor je precieze data de', 'reisplanner'],
   sv: [n => `När ska man åka: bästa månaden för varje resmål (${n})`, 'Utifrån varje månads genomsnittsklimat (NASA POWER) och vår modell: chansen att se norrsken minst en gång på 5 nätter under den bästa månaden.', 'För dina exakta datum, använd', 'reseplaneraren'],
   no: [n => `Når bør man dra: beste måned for hvert reisemål (${n})`, 'Ut fra hver måneds gjennomsnittsklima (NASA POWER) og modellen vår: sjansen for å se nordlys minst én gang på 5 netter i den beste måneden.', 'For de nøyaktige datoene dine, bruk', 'reiseplanleggeren'],
+  fi: [n => `Milloin lähteä: paras kuukausi kullekin kohteelle (${n})`, 'Kunkin kuukauden keskimääräisen ilmaston (NASA POWER) ja mallimme perusteella: mahdollisuus nähdä revontulet ainakin kerran viidessä yössä parhaana kuukautena.', 'Tarkkoja päiviäsi varten käytä', 'matkasuunnittelijaa'],
   zh: [n => `何时去：${n}各目的地的最佳月份`, '根据每月平均气候（NASA POWER）和我们的模型：最佳月份中 5 晚内至少看到一次极光的机会。', '想按具体日期估算，请用', '旅行规划工具'],
 };
 // curiosidades relacionadas (revisión 25 dic): enlaces cruzados desde guías, destinos y páginas de país
-const CUR_H = { es: 'Curiosidades relacionadas', en: 'Related aurora facts', fr: 'Curiosités liées', it: 'Curiosità correlate', de: 'Passendes Wissenswertes', nl: 'Verwante weetjes', sv: 'Relaterad kuriosa', no: 'Relatert kuriosa', zh: '相关极光趣闻' };
+const CUR_H = { es: 'Curiosidades relacionadas', en: 'Related aurora facts', fr: 'Curiosités liées', it: 'Curiosità correlate', de: 'Passendes Wissenswertes', nl: 'Verwante weetjes', sv: 'Relaterad kuriosa', no: 'Relatert kuriosa', fi: 'Aiheeseen liittyvää', zh: '相关极光趣闻' };
 const CUR_BY_GUIDE = { foto: ['camara', 'colores', 'espacio'], kp: ['carrington', 'mayo2024', 'apagones', 'steve'], epoca: ['falsos', 'historia', 'mayo2024'], nubes: ['falsos', 'espacio', 'camara'],
   ropa: ['falsos', 'supersticiones'], noches: ['falsos', 'camara'], excursion: ['camara', 'colores'], ninos: ['mitos', 'supersticiones', 'sonido'], 'tromso-rovaniemi': ['mitos', 'sonido'],
   'tromso-abisko': ['mitos', 'colores'], 'islandia-laponia': ['mitos', 'sonido'], austral: ['planetas', 'raros', 'espacio'], 'ruta-rovaniemi': ['mitos', 'supersticiones'], 'ruta-abisko': ['mitos', 'sonido'], 'ruta-islandia': ['mitos', 'colores'] };
@@ -339,7 +343,7 @@ const CUR_BY_DEST = { siberia: ['supersticiones', 'mitos', 'historia'], rovaniem
   fairbanks: ['sonido', 'mitos', 'apagones'], yellowknife: ['mitos', 'steve'], whitehorse: ['mitos', 'steve'], tasmania: ['planetas', 'raros'], 'nueva-zelanda': ['planetas', 'mitos'], ushuaia: ['planetas', 'raros'] };
 const curioMini = (l, ids) => { const C = CURIO_INDEX[l]; if (!C || !ids || !ids.length) return ''; const cs = ids.map(id => CURIOS.find(c => c.id === id)).filter(c => c && c[l]); if (!cs.length) return '';
   return `<div class="card prose"><h2>${esc(CUR_H[l])}</h2><ul class="guides">${cs.map(c => `<li><a href="${C.path_(c.slug[l])}">${esc(c[l].short)}</a></li>`).join('')}<li><a href="${C.path}">${esc(C.allNav)}</a></li></ul></div>`; };
-const TOC_H = { es: 'En esta guía', en: 'In this guide', fr: 'Dans ce guide', it: 'In questa guida', de: 'In diesem Ratgeber', nl: 'In deze gids', sv: 'I den här guiden', no: 'I denne guiden', zh: '本指南内容' };
+const TOC_H = { es: 'En esta guía', en: 'In this guide', fr: 'Dans ce guide', it: 'In questa guida', de: 'In diesem Ratgeber', nl: 'In deze gids', sv: 'I den här guiden', no: 'I denne guiden', fi: 'Tässä oppaassa', zh: '本指南内容' };
 const guidesMini = (l, d) => GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].guidesH)}</h2><ul class="guides">${(d ? [...GUIDES.filter(g => (g.dests || []).includes(d.slug)), ...GUIDES.filter(g => !(g.dests || []).includes(d.slug))] : GUIDES).map(g => `<li${d && (g.dests || []).includes(d.slug) ? ' class="rel"' : ''}><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${COUNTRY[l] ? `<li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].short)}</a></li>` : ''}</ul></div>` : '';
 
 function sugDialog(l) {
