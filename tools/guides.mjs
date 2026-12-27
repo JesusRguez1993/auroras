@@ -7,6 +7,7 @@ import { GUIDES_NOCHES } from './guides-noches.mjs';
 import { GUIDES_NUBES } from './guides-nubes.mjs';
 import { GUIDES_DATA } from './guides-data.mjs';
 import { GUIDES_PRACTICAL } from './guides-practical.mjs';
+import { GUIDES_MASTER } from './guides-master.mjs';
 import { applyBoost } from './guides-boost.mjs';
 import { applyDeep } from './guides-deep.mjs';
 // Guías para Google: contenido que la gente busca meses antes de viajar.
@@ -138,6 +139,6 @@ export const GUIDE_INDEX = {
 // resto de idiomas (tools/guides-x.mjs)
 for (const g of GUIDES) { Object.assign(g.slug, GUIDE_SLUGS_X[g.id]); Object.assign(g, GUIDE_TEXT_X[g.id]); }
 Object.assign(GUIDE_INDEX, GUIDE_INDEX_X);
-GUIDES.push(...GUIDES_NEW, ...GUIDES_CMP, GUIDE_AUSTRAL, ...GUIDES_ROUTES, ...GUIDES_NOCHES, ...GUIDES_NUBES, ...GUIDES_DATA, ...GUIDES_PRACTICAL);
+GUIDES.push(...GUIDES_NEW, ...GUIDES_CMP, GUIDE_AUSTRAL, ...GUIDES_ROUTES, ...GUIDES_NOCHES, ...GUIDES_NUBES, ...GUIDES_DATA, ...GUIDES_PRACTICAL, ...GUIDES_MASTER);
 applyBoost(GUIDES);
 applyDeep(GUIDES);

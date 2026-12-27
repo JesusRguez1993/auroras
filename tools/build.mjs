@@ -556,7 +556,7 @@ ${guidesMini(l, d)}${curioMini(l, CUR_BY_DEST[d.slug] || ['mitos', 'colores'])}
   // guías
   if (GUIDE_LANGS.includes(l)) {
     const G = GUIDE_INDEX[l], gAlts = Object.fromEntries(GUIDE_LANGS.map(x => [x, GUIDE_INDEX[x].path]));
-    const linkify = txt => esc(txt).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; }).replace(/\{planner\}/g, () => `<a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a>`).replace(/\{guide:([\w-]+)\}/g, (m, id) => { const g = GUIDES.find(x => x.id === id); return g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : id; });
+    const linkify = txt => esc(txt).replace(/\{kp\}/g, () => `<a href="${KP[l].path}">${esc(KP[l].short)}</a>`).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; }).replace(/\{planner\}/g, () => `<a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a>`).replace(/\{guide:([\w-]+)\}/g, (m, id) => { const g = GUIDES.find(x => x.id === id); return g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : id; });
     write(G.path, page({
       l, path: G.path, alts: gAlts, title: G.title, desc: G.desc, h1: G.h1, lead: G.lead, app: false, og: 'guides-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [G.nav]],
@@ -846,7 +846,7 @@ ${guidesMini(l)}${curioMini(l, ['mitos', 'mayo2024', 'colores'])}
 <p><a class="cta" href="${url.home(l)}">${esc(K.cta)}</a></p></div>
 <div class="card" id="noaaBox"><h2>${esc(SUN[l].alH)}</h2><div id="noaaList"><p class="mute small">…</p></div><p class="mute small">${esc(SUN[l].gScale)}</p><p class="mute small"><a href="https://www.swpc.noaa.gov/products/alerts-watches-and-warnings" rel="noopener" target="_blank">${esc(SUN[l].src)}</a></p></div>
 <div class="card sunbox"><h2>${esc(SUN[l].sunH)}</h2><div class="sunrow"><img src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg" width="256" height="256" loading="lazy" alt="${esc(SUN[l].sunH)} (NASA SDO, 193 Å)"><div><p>${esc(SUN[l].sunP)}</p><h3>${esc(SUN[l].flH)}</h3><div class="kpgrid" id="flGrid"></div><p class="mute small">${esc(SUN[l].flP)}</p></div></div><p class="mute small">${esc(SUN[l].cred)}</p></div>
-<div class="card" id="expZone"><h2>🔭 ${esc(EXP[l].h)}</h2><p class="mute">${esc(EXP[l].lead)}</p>
+<div class="card" id="expZone"><h2>🔭 ${esc(EXP[l].h)}</h2><p class="mute">${esc(EXP[l].lead)}</p>${(Gm => Gm && Gm[l] && GUIDE_INDEX[l] ? `<p><a class="cta sm" href="${GUIDE_INDEX[l].path_(Gm.slug[l])}">🎓 ${esc(Gm[l].short)}</a></p>` : '')(GUIDES.find(g => g.id === 'master'))}
 <div class="exgrid"><div><h3>${esc(EXP[l].xrH)}</h3><div class="spark" id="xrChart"></div><p class="mute small">${esc(EXP[l].xrP)}</p></div>
 <div><h3>${esc(EXP[l].lascoH)}</h3><a id="lascoA" href="https://www.swpc.noaa.gov/products/lasco-coronagraph" target="_blank" rel="noopener"><img id="lascoImg" class="lasco" width="256" height="256" alt="${esc(EXP[l].lascoH)}" loading="lazy"></a><p class="mute small">${esc(EXP[l].lascoP)}</p></div></div>
 <h3>${esc(EXP[l].cmeH)}</h3><div id="cmeList"><p class="mute small">…</p></div>
