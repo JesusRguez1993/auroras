@@ -106,7 +106,7 @@
           const s = await (await fetch('/api/space')).json();
           const fc = { type: 'FeatureCollection', features: (s.ov || []).filter(p => p[2] >= 3).map(([lo, la, v]) => ({ type: 'Feature', properties: { v }, geometry: { type: 'Point', coordinates: [lo > 180 ? lo - 360 : lo, la] } })) };
           map.addSource('ov', { type: 'geojson', data: fc });
-          map.addLayer({ id: 'ov', type: 'circle', source: 'ov', paint: { 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 1.3, 2, 3.2, 4, 11, 6, 40], 'circle-blur': 0.6,
+          map.addLayer({ id: 'ov', type: 'circle', source: 'ov', paint: { 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 2.4, 2, 5, 4, 14, 6, 44], 'circle-blur': 0.6,
             'circle-color': ['interpolate', ['linear'], ['get', 'v'], 3, '#2bd68c', 15, '#c8ff3c', 30, '#ffe628', 50, '#ff4d6d'], 'circle-opacity': ['interpolate', ['linear'], ['get', 'v'], 3, 0.25, 20, 0.7, 50, 0.9] } });
         } catch (e) {}
       });
