@@ -360,12 +360,23 @@ export async function mag() {
 }
 
 // ---------- webcams cercanas (Windy Webcams API, plan gratuito: imagen enlazada a windy.com y su crédito) ----------
-export async function webcams(key, lat, lon) {
-  const r = await fetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${lat.toFixed(2)},${lon.toFixed(2)},60&include=images,location,urls&limit=12`, { headers: { 'x-windy-api-key': key, 'User-Agent': UA }, signal: AbortSignal.timeout(8000) });
+export async function webcams(key, lat, lon, raw) {
+  const r = await fetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${lat.toFixed(2)},${lon.toFixed(2)},60&include=images,location,urls,categories&limit=50`, { headers: { 'x-windy-api-key': key, 'User-Agent': UA }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) { const e = new Error('Windy HTTP ' + r.status); e.status = 502; throw e; }
   const j = await r.json();
-  return { list: (j.webcams || []).filter(w => w.status === 'active' && w.images && w.images.current && w.images.current.preview).map(w => ({
-    id: w.webcamId, t: String(w.title || '').slice(0, 80), img: w.images.current.preview, city: (w.location && w.location.city) || '',
-    link: (w.urls && (w.urls.detail || w.urls.provider)) || `https://www.windy.com/webcams/${w.webcamId}`,
-  })) };
+  // Solo cielo, paisaje y tiempo: fuera carreteras, ciudad, interiores y edificios (también por el título: muchas de tráfico no traen categoría)
+  const BAD = new Set(['traffic', 'city', 'building', 'indoor', 'square', 'pool', 'sportarea', 'airport', 'port', 'harbor', 'harbour', 'bridge', 'parking', 'golf', 'underwater', 'camping']);
+  const GOOD = { meteo: 3, sky: 3, observatory: 3, landscape: 2, mountain: 2, lake: 2, coast: 1, bay: 1, beach: 1, forest: 1, island: 1, water: 1, area: 0, village: 0, resort: 0, park: 0 };
+  const ROAD = /\b(E\s?\d{1,3}|Rv\.?\s?\d+|Fv\.?\s?\d+|vt\s?\d+|väg|vägen|road|tie|tiellä|vei|veien|trafik|traffic|liikenne|kamera\s?\d|korsning|rondell|risteys|bro|bridge|parkering|parking|airport|flygplats|lentoasema|lufthavn|station|asema|street|gata|katu)\b/i;
+  const cat = w => (w.categories || []).map(c => String(c.id || c).toLowerCase());
+  if (raw) return { raw: (j.webcams || []).map(w => [w.status, cat(w).join(','), String(w.title || '')]) };
+  return { list: (j.webcams || []).filter(w => w.status === 'active' && w.images && w.images.current && w.images.current.preview)
+    .map(w => ({ w, c: cat(w) }))
+    .filter(({ w, c }) => !c.some(x => BAD.has(x)) && !ROAD.test(String(w.title || '')) && c.some(x => x in GOOD))
+    .map(o => ({ ...o, s: Math.max(...o.c.map(x => GOOD[x] ?? 0)) }))
+    .sort((a, b) => b.s - a.s).slice(0, 12)
+    .map(({ w, c }) => ({
+      id: w.webcamId, t: String(w.title || '').slice(0, 80), img: w.images.current.preview, city: (w.location && w.location.city) || '', cat: c.join(','),
+      link: (w.urls && (w.urls.detail || w.urls.provider)) || `https://www.windy.com/webcams/${w.webcamId}`,
+    })) };
 }

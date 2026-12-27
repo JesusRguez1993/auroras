@@ -117,7 +117,8 @@ export default {
           const d = DESTINATIONS.find(x => x.slug === url.searchParams.get('d'));
           if (!d) throw bad('destino no válido');
           if (!env.WINDY_KEY) return json({ off: 1, list: [] }, 200, 600);
-          return await cached(ctx, '/api/cams?' + d.slug, 600, () => webcams(env.WINDY_KEY, d.lat, d.lon));
+          if (env.DEV && url.searchParams.get('raw')) return json(await webcams(env.WINDY_KEY, d.lat, d.lon, true), 200, 0);
+          return await cached(ctx, '/api/cams2?' + d.slug, 600, () => webcams(env.WINDY_KEY, d.lat, d.lon));
         }
         case '/api/expert':
           return await cached(ctx, '/api/expert?v3', 900, expert);
