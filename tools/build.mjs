@@ -6,7 +6,9 @@ import path from 'path';
 import { DESTINATIONS, SPOTS } from './destinations.mjs';
 import { LANG_META, UI_X, HOME_X, PRIV_X, DEST_X, SPOT_X } from './i18n.mjs';
 import { UI2, PRIV_PUSH, SUG, PRIV_SUG, PRIV_STATS } from './ui2.mjs';
-import { GUIDES, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
+import { GUIDES as GUIDES_ALL, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
+// guías que existen en el idioma que se está generando (las nuevas pueden empezar solo en es/en)
+let GUIDES = GUIDES_ALL;
 import { CURIOS, CURIO_GROUPS, CURIO_INDEX } from './curios.mjs';
 import { CFIGS } from './curio-figs.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
@@ -483,6 +485,7 @@ const today = new Date().toISOString().slice(0, 10);
 const allAlts = f => Object.fromEntries(LANGS.map(x => [x, f(x)]));
 const pages = [];
 for (const l of LANGS) {
+  GUIDES = GUIDES_ALL.filter(g => g[l]);
   const H = SEO_HOME[l] ? { ...HOME[l], title: SEO_HOME[l].title, desc: SEO_HOME[l].desc, faq: [...SEO_HOME[l].faq, ...HOME[l].faq] } : HOME[l], t = UI[l];
   // inicio
   const faq = `<div class="card prose" id="faq"><h2>${t.faqH}</h2>${H.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
@@ -539,11 +542,11 @@ ${guidesMini(l, d)}${curioMini(l, CUR_BY_DEST[d.slug] || ['mitos', 'colores'])}
     }));
     pages.push([G.path, gAlts]);
     for (const g of GUIDES) {
-      const x = g[l], gp = G.path_(g.slug[l]), ga = Object.fromEntries(GUIDE_LANGS.map(k => [k, GUIDE_INDEX[k].path_(g.slug[k])]));
+      const x = g[l], gp = G.path_(g.slug[l]), ga = Object.fromEntries(GUIDE_LANGS.filter(k => g[k]).map(k => [k, GUIDE_INDEX[k].path_(g.slug[k])]));
       const others = GUIDES.filter(o => o !== g);
       const hid = (h, i) => 's' + (i + 1);
-      const body = `<article class="card prose">${x.by ? `<p class="by">${esc(x.by)}</p>` : ''}${x.sec.map((sc, si) => `<h2 id="${hid(sc.h, si)}">${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkify(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkify(li)}</li>`).join('')}</ul>` : ''}${(FIGS[g.id] || []).filter(([i]) => i === si).map(([, fn]) => fn(l)).join('')}`).join('')}
-<p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
+      const body = `<article class="card prose">${x.by ? `<p class="by">${esc(x.by)}</p>` : ''}${x.sec.map((sc, si) => `<h2 id="${hid(sc.h, si)}">${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkify(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkify(li)}</li>`).join('')}</ul>` : ''}${sc.table ? `<div class="cmpt${sc.table.wide ? ' wide' : ''}"><table class="dt">${sc.table.cap ? `<caption>${esc(sc.table.cap)}</caption>` : ''}<thead><tr>${sc.table.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${sc.table.rows.map(r => `<tr>${r.map((c, ci) => ci ? `<td>${esc(c)}</td>` : `<th scope="row">${linkify(String(c))}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}${sc.html || ''}${sc.after ? sc.after.map(pp => `<p>${linkify(pp)}</p>`).join('') : ''}${(FIGS[g.id] || []).filter(([i]) => i === si).map(([, fn]) => fn(l)).join('')}`).join('')}
+<p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>${x.src ? `<div class="card prose"><h2>${({ es: 'Fuentes y datos', en: 'Sources and data', fr: 'Sources et données', it: 'Fonti e dati', de: 'Quellen und Daten', zh: '来源与数据' })[l]}</h2><ul>${x.src.map(([n, u]) => `<li>${u ? `<a href="${u}" rel="noopener" target="_blank">${esc(n)}</a>` : esc(n)}</li>`).join('')}</ul></div>` : ''}
 <div class="card prose" id="faqg"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
 <div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
 ${curioMini(l, CUR_BY_GUIDE[g.id] || ['falsos', 'colores'])}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;

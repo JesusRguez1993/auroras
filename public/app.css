@@ -526,7 +526,7 @@ table.dk.clim .hbar{width:44px;margin-right:6px}
 .olk .sm{font-size:12px}
 /* comparativas y páginas «mejor app» (tools/compare.mjs) */
 .cmpt{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
-.cmpt table{font-size:13.5px}.cmpt.wide table{min-width:760px}
+.cmpt table{font-size:13.5px}.cmpt.wide table{min-width:640px}
 .cmpt th[scope=row]{font-weight:600;min-width:110px;vertical-align:top}
 .cmpt thead th{position:sticky;top:0;background:var(--card,#0c1824)}
 .cmpt td{vertical-align:top}
@@ -548,3 +548,9 @@ table.dk.clim .hbar{width:44px;margin-right:6px}
 .sell-grid p{margin:4px 0 0}
 .sell-proof{border-color:#2d6b5c}
 .sell-vs li{margin-bottom:8px}
+/* guías con datos: gráficos y tablas */
+figure.chart{margin:14px 0}figure.chart svg{width:100%;height:auto;color:var(--ink,#e8f1f4)}
+figure.chart figcaption{font-size:13px;opacity:.75;margin-top:4px}
+.lgd{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:6px 0 0}.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table.dt td{font-variant-numeric:tabular-nums;white-space:nowrap}table.dt td:last-child:not(:nth-child(2)){white-space:normal}table.dt th[scope=row]{white-space:nowrap}
+table.dt caption{text-align:left;font-size:13px;opacity:.75;padding-bottom:6px}
