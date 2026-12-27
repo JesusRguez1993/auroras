@@ -9,7 +9,7 @@ import { moons } from './plan.mjs';
 const DIR = path.join(path.dirname(new URL(import.meta.url).pathname), 'weekly');
 export const WEEKS = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}\.json$/.test(f)).sort().reverse().map(f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'))) : [];
 
-export const WK_LANGS = ['es', 'en', 'fr', 'it', 'de', 'nl', 'sv', 'no', 'fi'];
+export const WK_LANGS = ['es', 'en', 'fr', 'it', 'de', 'nl', 'sv', 'no', 'fi', 'ru'];
 // escala G de la NOAA con los tercios de Kp (5- = 4,67 ya es G1, como en SpaceWeatherLive)
 const G = k => (k >= 8.6 ? 5 : k >= 7.6 ? 4 : k >= 6.6 ? 3 : k >= 5.6 ? 2 : k >= 4.6 ? 1 : 0);
 const LV = k => (G(k) >= 2 ? 3 : G(k) === 1 ? 2 : k >= 4 ? 1 : 0); // tranquila · algo de actividad · tormenta menor (G1) · tormenta (G2+)

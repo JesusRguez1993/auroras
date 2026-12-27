@@ -193,3 +193,6 @@ for (const d of DEST2) { const x = DEST2_NO[d.slug]; if (!x) continue; d.t.no = 
 // Suomi (tools/dest2-fi.mjs)
 import { DEST2_FI } from './dest2-fi.mjs';
 for (const d of DEST2) { const x = DEST2_FI[d.slug]; if (!x) continue; d.t.fi = x.t; for (const s of d.spots) if (x.s[s[0]]) s[2].fi = x.s[s[0]]; }
+// Русский (tools/dest2-ru.mjs)
+import { DEST2_RU } from './dest2-ru.mjs';
+for (const d of DEST2) { const x = DEST2_RU[d.slug]; if (!x) continue; d.t.ru = x.t; for (const s of d.spots) if (x.s[s[0]]) s[2].ru = x.s[s[0]]; }
