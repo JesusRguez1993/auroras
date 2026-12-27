@@ -100,44 +100,10 @@
       const j = await r.json();
       if (r.status === 429) $('seenMsg').textContent = T.limitMsg;
       else if (!r.ok) throw 0;
-      else { $('seenMsg').textContent = T.ok; if (j.list) paintSeen(j.list); stamp(+f.lvl.value, pos, j.list); setTimeout(() => dlg.close(), 1400); }
+      else { $('seenMsg').textContent = T.ok; if (j.list) paintSeen(j.list); setTimeout(() => dlg.close(), 1400); }
     } catch (e) { $('seenMsg').textContent = T.err; }
     b.disabled = false;
   });
-
-  // ---------- mi pasaporte de auroras (solo en este navegador) ----------
-  const P = D.P, PK = 'aur-pass';
-  const passGet = () => { try { const a = JSON.parse(localStorage.getItem(PK)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-  const passSet = a => { try { localStorage.setItem(PK, JSON.stringify(a.slice(0, 500))); } catch (e) {} };
-  const passId = () => { try { return localStorage.getItem('aur-pass-id') || ''; } catch (e) { return ''; } };
-  // enlace de otro dispositivo: ?pass=<id> une este navegador a ese pasaporte
-  { const q = new URLSearchParams(location.search).get('pass'); if (q && /^[a-f0-9]{32}$/.test(q)) { try { localStorage.setItem('aur-pass-id', q); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('pass'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
-  async function passSync() { // une lo local con lo del servidor (los sellos se identifican por su hora)
-    const id = passId(); if (!id) return;
-    try { const r = await fetch('/api/pass', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, stamps: passGet() }) }); if (!r.ok) return; const j = await r.json(); if (Array.isArray(j.stamps)) { passSet(j.stamps); paintPass(); } } catch (e) {}
-  }
-  async function passShare() {
-    let id = passId(); if (!id) { const b = new Uint8Array(16); crypto.getRandomValues(b); id = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('aur-pass-id', id); } catch (e) {} }
-    await passSync();
-    const link = location.origin + location.pathname + '?pass=' + id, box = $('passShare');
-    box.innerHTML = `<p class="small">${esc(P.syncP)}</p><div class="qr" id="passQr"></div><p><input type="text" readonly value="${esc(link)}" id="passLink" style="width:100%"></p><button type="button" class="alt" id="passCopy">${esc(P.copy)}</button>`;
-    $('passCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); } catch (e) { $('passLink').select(); document.execCommand && document.execCommand('copy'); } $('passCopy').textContent = P.copied; };
-    try { if (!window.qrcode) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = '/vendor/qrcode.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); const q = qrcode(0, 'M'); q.addData(link); q.make(); $('passQr').innerHTML = q.createSvgTag({ cellSize: 5, margin: 3, scalable: true }); } catch (e) {}
-  }
-  function stamp(lvl, p, list) {
-    const near = (list || []).find(x => Math.abs(x.lat - p.lat) < 0.3 && Math.abs(x.lon - p.lon) < 0.3 && x.place);
-    const a = passGet(); a.unshift({ ts: Date.now(), lvl, lat: +p.lat.toFixed(1), lon: +p.lon.toFixed(1), place: near ? near.place : '' });
-    passSet(a); paintPass(); passSync();
-  }
-  function paintPass() {
-    const box = $('hxPass'); if (!box || !P) return; const a = passGet(); if (!a.length) { if (passId()) box.innerHTML = `<p class="mute">${esc(P.empty)}</p><p class="small">${esc(P.linked)}</p>`; return; }
-    const places = new Set(a.map(x => x.place || (Math.round(x.lat) + ',' + Math.round(x.lon)))).size, best = a.reduce((m, x) => (x.lvl > m.lvl ? x : m), a[0]);
-    const d = t => new Date(t).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }), nm = x => x.place || (x.lat + ', ' + x.lon);
-    box.innerHTML = `<p><b>${esc((a.length === 1 ? P.n11 : places === 1 ? P.nA1 : P.n).replace('{a}', a.length).replace('{p}', places))}</b> · ${esc(P.best)}: ${esc((T.lv[best.lvl] || T.lv[0])[0])}</p><ul class="stamps">${a.slice(0, 24).map(x => { const v = T.lv[x.lvl] || T.lv[0]; return `<li><i style="background:${v[2]}"></i><b>${esc(nm(x))}</b><small>${d(x.ts)} · ${esc(v[0])}</small></li>`; }).join('')}</ul>${passId() ? `<p class="small">${esc(P.linked)}</p>` : ''}<p><button type="button" class="alt" id="passSh">${esc(P.sync)}</button></p><div id="passShare"></div><button type="button" class="lnk" id="passClr">${esc(P.clear)}</button>`;
-    $('passSh').onclick = passShare;
-    $('passClr').onclick = () => { if (confirm(P.sure)) { try { localStorage.removeItem(PK); localStorage.removeItem('aur-pass-id'); } catch (e) {} location.reload(); } };
-  }
-  paintPass(); passSync();
 
   kp(); look(); seen();
   setInterval(kp, 5 * 6e4); setInterval(seen, 2 * 6e4);

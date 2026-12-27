@@ -47,7 +47,7 @@ import { KP } from './kp.mjs';
 import { SUN } from './sun.mjs';
 import { EXP } from './expert.mjs';
 import { CAMS, CAMS_T } from './cams.mjs';
-import { PASS } from './pass.mjs';
+import { MG_ST } from './magnow.mjs';
 const camsMarkup = (l, d, n) => { const C = CAMS[d.slug] || [], T = CAMS_T[l] || CAMS_T.en; return `<div class="card prose cams" id="camsC"${C.length ? '' : ' hidden'}><h2>📷 ${esc(T.h(n))}</h2><p>${esc(T.p)}</p><div class="camcar" id="camCar" data-d="${d.slug}" hidden><button type="button" class="cprev" aria-label="←">‹</button><div class="ctrack" id="camTrack"></div><button type="button" class="cnext" aria-label="→">›</button></div><p class="mute small" id="camCred" hidden>Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a></p>${C.length ? `<ul>${C.map(([nm, u, k]) => `<li><a href="${u}" rel="noopener" target="_blank">${esc(nm)}</a> <span class="mute small">· ${esc(T[k])}</span></li>`).join('')}</ul>` : ''}</div><script defer src="/cams.js?v=${V}"></script>`; };
 import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
@@ -465,6 +465,7 @@ function homeNew(l) {
   const T = HOME_NEW[l];
   const dests = DESTINATIONS.filter(d => !d.south).map(d => ({ s: d.slug, n: dName(l, d), c: dCountry(l, d), u: url.dest(l, d), k: kpNeed(d.lat, d.lon).k, ...(THUMBS[d.slug] ? { ph: `/img/fotos/${THUMBS[d.slug][0]}-600.jpg` } : {}) }));
   const top = `<script>window.HXF={s:fetch('/api/summary?p=0').then(r=>r.json()),k:fetch('/api/kp',{cache:'no-store'})}</script>
+<div class="magnow" data-mg="home" data-l="${l}" hidden></div>
 <section class="hx">
 <div class="hx-row"><span class="hx-live"><i></i>${esc(T.live)} · <span id="hxT">–</span></span><span class="hx-lv1" id="hxLv1"></span></div>
 <div class="hx-row hx-tt"><h1>${esc(T.h1)}</h1><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b></div></div>
@@ -479,7 +480,6 @@ function homeNew(l) {
   const after = `<div class="card"><h2>${esc(T.kpH)}</h2><div class="kpchart" id="hxKpc"></div><div class="kpleg"><span id="hxKpd"></span><span>▮ ${esc(T.kpLeg[0])} · ▯ ${esc(T.kpLeg[1])}</span></div></div>
 <div class="card" id="hxSeenC"><h2>${esc(T.seenH)}</h2><ul class="hx-seen" id="hxSeen"><li class="mute">…</li></ul>
 <button type="button" class="wide hx-seenb" id="hxSeenB">${esc(T.seenBtn)}</button></div>
-<div class="card pass" id="hxPassC"><h2>🎫 ${esc((PASS[l] || PASS.en).h)}</h2><div id="hxPass"><p class="mute">${esc((PASS[l] || PASS.en).empty)}</p></div></div>
 <dialog id="seenDlg" class="dlg"><form method="dialog" id="seenF">
 <h2>${esc(T.dlgH)}</h2><p class="mute">${esc(T.dlgP)}</p>
 <fieldset class="hx-lv"><legend>${esc(T.intensity)}</legend>${T.lv.map(([h, p, c], i) => `<label><input type="radio" name="lvl" value="${i}"${i === 1 ? ' checked' : ''}><i style="background:${c}"></i><span><b>${esc(h)}</b><small>${esc(p)}</small></span></label>`).join('')}</fieldset>
@@ -488,7 +488,7 @@ function homeNew(l) {
 <p class="mute small">${esc(T.note)}</p><p id="seenMsg" role="status"></p>
 <div class="row"><button type="button" id="seenSend">${esc(T.send)}</button><button type="button" class="alt" id="seenClose">${esc(T.close)}</button></div>
 </form></dialog>
-<script type="application/json" id="hxData">${JSON.stringify({ T, dests, kpT: KP[l].live, regions: KP[l].regions, P: (Q => ({ ...Object.fromEntries(Object.entries(Q).filter(([, v]) => typeof v === 'string')), n11: Q.n(1, 1), nA1: Q.n('{a}', 1), n: Q.n('{a}', '{p}') }))(PASS[l] || PASS.en) }).replace(/</g, '\\u003c')}</script>`;
+<script type="application/json" id="hxData">${JSON.stringify({ T, dests, kpT: KP[l].live, regions: KP[l].regions }).replace(/</g, '\\u003c')}</script>`;
   return { top, after, pre: `<script defer src="/home.js?v=${V}"></script>` };
 }
 
@@ -529,12 +529,13 @@ for (const l of LANGS) {
     const t = UId(l, d), n = dName(l, d), c = dCountry(l, d), title = t.title(n), DD = destData(l, d);
     const tip = TIPS[d.slug] && TIPS[d.slug][l] ? (() => { const g = GUIDES.find(x => x.id === TIPS[d.slug].route); return `<aside class="card prose tip"><b>💬 ${esc(TIP_H[l])}</b><p>${esc(TIPS[d.slug][l])}</p>${g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(TIP_R[l])} →</a>` : ''}</aside>`; })() : '';
     const OLK = outlookMarkup(l, d, n);
-    const body = `${OLK.html}${tip}<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
+    const body = `${MG_ST[d.slug] ? `<div class="magnow" data-mg="${d.slug}" data-l="${l}" data-n="${esc(n)}" hidden></div>` : ''}${OLK.html}${tip}<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <div class="tblk">${DD.table}</div></div>
-${localMarkup(l, d, n)}${camsMarkup(l, d, n)}${spotsMarkup(l, d)}
+${localMarkup(l, d, n)}${spotsMarkup(l, d)}
 ${(t2 => t2 ? `<div class="pair">${planMarkup(l, d)}${t2}</div>` : planMarkup(l, d))(toursMarkup(l, d))}
 ${photosMarkup(l, d)}
+${camsMarkup(l, d, n)}
 ${faqHtml(l, DD.faq)}
 ${guidesMini(l, d)}${curioMini(l, CUR_BY_DEST[d.slug] || ['mitos', 'colores'])}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
@@ -906,7 +907,7 @@ ${faqHtml(l, K.faq)}
       jsonld: [{ '@type': 'WebPage', name: W.title, url: SITE + W.path, inLanguage: l }] }));
     pages.push([W.path, wAlts]); }
   // privacidad
-  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), ...(CONF.cfBeacon ? [PRIV_STATS[l]] : []), PRIV_PUSH[l], PRIV_SUG[l], PRIV_PHOTO[l], ...(PASS[l] ? [PASS[l].priv] : []), PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
+  write(url.privacy(l), page({ l, path: url.privacy(l), alts: allAlts(url.privacy), title: t.privacy + ' · ' + t.brand, desc: t.privacy, h1: t.privacy, lead: '', app: false, body: `<div class="card prose">${[...PRIV[l].slice(0, -1), ...(CONF.cfBeacon ? [PRIV_STATS[l]] : []), PRIV_PUSH[l], PRIV_SUG[l], PRIV_PHOTO[l], PRIV[l][PRIV[l].length - 1]].map(x => `<p>${esc(x)}</p>`).join('')}</div>` }));
   // sobre nosotros + aviso legal
   { const A = ABOUT[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ABOUT[x].path]));
     const rows = [[A.owner, esc(CONF.owner)], [A.contact, `<a href="mailto:${esc(CONF.contact)}">${esc(CONF.contact)}</a>`], ...(CONF.nif ? [[A.nif, esc(CONF.nif)]] : [])];

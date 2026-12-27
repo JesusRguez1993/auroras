@@ -22,8 +22,7 @@ export { Alerts } from './alerts.js';
 export { Inbox } from './inbox.js';
 export { Ledger } from './ledger.js';
 export { Limiter } from './limiter.js';
-export { Pass } from './pass.js';
-import { passRoute } from './pass.js';
+import { magRewriter, MAG_KEY } from './magnow.js';
 import { ledgerTick, ledgerRoute } from './ledger.js';
 
 // Web de prueba (wrangler --env dev): no se indexa, no cuenta en la analítica y lleva un aviso arriba.
@@ -71,7 +70,7 @@ export default {
       if (r.status === 307 && r.headers.get('location')) return new Response(null, { status: 301, headers: { location: r.headers.get('location'), 'cache-control': 'public, max-age=86400' } });
       // Páginas de destino: la primera frase lleva las cifras de esta noche
       if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('text/html')) return r;
-      return new HTMLRewriter().on('div.storm[data-storm]', stormRewriter(ctx, env.DEV && url.searchParams.get('storm'))).on('title[data-d]', titleRewriter(ctx)).on('p.tonight[data-d]', tonightRewriter(ctx)).on('#hxCards span.hx-p[data-s]', homeCardRewriter(ctx)).on('b#hxKp', homeKpRewriter(ctx)).on('title[data-k]', regionTitleRewriter(ctx)).on('p.tonight[data-k]', regionRewriter(ctx)).on('span.rv[data-k]', regionRowRewriter(ctx)).on('title[data-c]', countryTitleRewriter(ctx)).on('p.tonight[data-c]', countryRewriter(ctx)).transform(r);
+      return new HTMLRewriter().on('div.storm[data-storm]', stormRewriter(ctx, env.DEV && url.searchParams.get('storm'))).on('div.magnow[data-mg]', magRewriter(ctx, env.DEV && url.searchParams.get('mag'))).on('title[data-d]', titleRewriter(ctx)).on('p.tonight[data-d]', tonightRewriter(ctx)).on('#hxCards span.hx-p[data-s]', homeCardRewriter(ctx)).on('b#hxKp', homeKpRewriter(ctx)).on('title[data-k]', regionTitleRewriter(ctx)).on('p.tonight[data-k]', regionRewriter(ctx)).on('span.rv[data-k]', regionRowRewriter(ctx)).on('title[data-c]', countryTitleRewriter(ctx)).on('p.tonight[data-c]', countryRewriter(ctx)).transform(r);
     }
     if (await overLimit(req, env, url.pathname)) return tooMany();
     // Web de prueba: el panel privado lee y escribe los datos reales de nowaurora.com (la clave la comprueba la web real).
@@ -96,7 +95,6 @@ export default {
     if (url.pathname === '/api/photo' || url.pathname === '/api/photos') {
       try { return await photoRoute(req, env, url); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
-    if (url.pathname === '/api/pass') { try { return await passRoute(req, env, url); } catch (e) { return json({ error: 'pass' }, 500); } }
     if (url.pathname === '/api/vote' && req.method === 'POST') {
       try { return json(await vote(req, env)); } catch (e) { return json({ error: String(e.message || e) }, e.status || 500); }
     }
@@ -124,7 +122,7 @@ export default {
         case '/api/expert':
           return await cached(ctx, '/api/expert?v3', 900, expert);
         case '/api/mag':
-          return await cached(ctx, '/api/mag?v5', 300, mag);
+          return await cached(ctx, MAG_KEY, 300, mag);
         case '/api/sun':
           return await cached(ctx, '/api/sun', 600, sun);
         case '/api/kp': { // versión ligera para la página del índice Kp (sin la malla OVATION)
