@@ -47,4 +47,71 @@
     } catch (e) { $('noaaList').innerHTML = `<p class="mute small">${esc(L.err)}</p>`; }
   }
   sun(); setInterval(sun, 10 * 6e4);
+
+  // ---------- zona experta ----------
+  const X = T.exp;
+  const svgLine = (pts, o) => { // pts [[t, y]], o: {min, max, h, grid:[[y, label]], col, zero}
+    const W = 520, H = o.h || 180, P = 34, t0 = pts[0][0], t1 = pts[pts.length - 1][0] || t0 + 1;
+    const xs = t => P + (t - t0) / (t1 - t0 || 1) * (W - P - 6), ys = y => 8 + (1 - (y - o.min) / (o.max - o.min || 1)) * (H - 26);
+    const grid = (o.grid || []).map(([y, lb]) => `<line x1="${P}" x2="${W - 6}" y1="${ys(y).toFixed(1)}" y2="${ys(y).toFixed(1)}" stroke="currentColor" stroke-opacity=".18"/><text x="4" y="${(ys(y) + 5).toFixed(1)}" font-size="14" fill="currentColor" fill-opacity=".7">${lb}</text>`).join('');
+    const hrs = [0, 6, 12, 18, 24].map(i => { const t = t1 - (24 - i) * 36e5; return t < t0 ? '' : `<text x="${xs(t).toFixed(1)}" y="${H - 2}" font-size="13" text-anchor="middle" fill="currentColor" fill-opacity=".6">${new Date(t).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })}</text>`; }).join('');
+    const d = pts.map(([t, y], i) => (i ? 'L' : 'M') + xs(t).toFixed(1) + ' ' + ys(Math.max(o.min, Math.min(o.max, y))).toFixed(1)).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img">${grid}${hrs}<path d="${d}" fill="none" stroke="${o.col || '#a5e8cd'}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+  };
+  const cls = f => { if (!(f > 0)) return '–'; const L = [['X', 1e-4], ['M', 1e-5], ['C', 1e-6], ['B', 1e-7], ['A', 1e-8]].find(([, v]) => f >= v) || ['A', 1e-8]; return L[0] + (f / L[1]).toFixed(1); };
+  const dt = t => new Date(t).toLocaleString(loc, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  async function expert() {
+    if (!X) return;
+    try {
+      const d = await (await fetch('/api/expert', { cache: 'no-store' })).json();
+      if (d.xr && d.xr.length > 5) { const last = d.xr[d.xr.length - 1][1]; $('xrChart').innerHTML = svgLine(d.xr.map(([t, f]) => [t, Math.log10(f)]), { min: -8, max: -3, grid: [[-8, 'A'], [-7, 'B'], [-6, 'C'], [-5, 'M'], [-4, 'X']], col: last >= 1e-5 ? '#ff9f1c' : '#f7b267' }) + `<p class="small"><b>${esc(X.now)}: ${cls(last)}</b></p>`; }
+      if (d.lasco) { $('lascoImg').src = d.lasco.u; }
+      if (d.st && d.st.cme) $('cmeList').innerHTML = !d.cme || !d.cme.length ? `<p class="mute small">${esc(X.cmeNone)}</p>` : d.cme.map(c => {
+        const head = c.earth === 1 && c.arr ? X.cmeEarth.replace('{d}', dt(c.arr)) : c.earth === 2 ? X.cmeGlance : c.v ? X.cmeNo : X.cmeUnk;
+        return `<div class="cme${c.earth ? ' e' + c.earth : ''}"><b>${esc(head)}</b><span class="mute small">${dt(c.t)}${c.v ? ' · ' + Math.round(c.v) + ' km/s' : ''}${c.kp ? ' · ' + esc(X.cmeKp.replace('{k}', c.kp)) : ''}${c.link ? ` · <a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(X.open)}</a>` : ''}</span></div>`; }).join('');
+      else $('cmeList').innerHTML = `<p class="mute small">${esc(L.err)}</p>`;
+      if (d.st && d.st.hss) $('hssList').innerHTML = !d.hss || !d.hss.length ? `<p class="mute small">${esc(X.hssNone)}</p>` : `<ul>${d.hss.map(h => `<li>${esc(X.hssAt)}: ${dt(h.t)}</li>`).join('')}</ul>`;
+    } catch (e) { $('cmeList').innerHTML = `<p class="mute small">${esc(L.err)}</p>`; }
+  }
+  const LAP = ['Kevo', 'Kilpisjärvi', 'Ivalo', 'Muonio', 'Sodankylä', 'Pello'];
+  async function mags() {
+    if (!X) return;
+    try {
+      const d = await (await fetch('/api/mag', { cache: 'no-store' })).json(), now = Date.now(); let worst = 0;
+      const all = [...(d.fmi || []), ...(d.usgs || [])];
+      $('magGrid').innerHTML = all.map(s => {
+        const v = s.x.map(p => p[1]).slice().sort((a, b) => a - b), med = v[v.length >> 1], ser = s.x.map(([t, y]) => [t, y - med]);
+        const recent = ser.filter(p => p[0] > now - 45 * 6e4), cur = recent.length ? recent.reduce((m, p) => (Math.abs(p[1]) > Math.abs(m) ? p[1] : m), 0) : ser[ser.length - 1][1];
+        if (LAP.includes(s.n)) worst = Math.max(worst, Math.abs(cur));
+        const a = Math.abs(cur), lab = a >= 300 ? X.storm : a >= 100 ? X.act : X.quiet, col = a >= 300 ? '#ff4d6d' : a >= 100 ? '#ffe628' : '#2bd68c';
+        const amp = Math.max(150, ...ser.map(p => Math.abs(p[1])));
+        return `<div><b>${esc(s.n)}<small style="color:${col}">${Math.round(cur)} nT · ${esc(lab)}</small></b>${svgLine(ser, { min: -amp, max: amp, h: 150, grid: [[0, '0']], col })}</div>`;
+      }).join('');
+      if (d.fmi && d.fmi.length) { const lab = worst >= 300 ? X.storm : worst >= 100 ? X.act : X.quiet; $('magNow').innerHTML = `${esc(X.magNow)}: <span style="color:${worst >= 300 ? '#ff4d6d' : worst >= 100 ? '#ffe628' : '#2bd68c'}">${esc(lab)}</span>`; }
+    } catch (e) { $('magGrid').innerHTML = `<p class="mute small">${esc(L.err)}</p>`; }
+  }
+  // globo 3D con el óvalo OVATION (MapLibre, se carga solo al llegar a él)
+  function globe() {
+    const el = $('globe'); if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(async es => {
+      if (!es.some(e => e.isIntersecting)) return; io.disconnect();
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/vendor/maplibre-gl.css'; document.head.appendChild(css);
+      if (!window.maplibregl) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = '/vendor/maplibre-gl.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+      const map = new maplibregl.Map({ container: el, style: 'https://tiles.openfreemap.org/styles/dark', center: [15, 62], zoom: 1.4, attributionControl: { compact: true } });
+      map.on('style.load', async () => {
+        try { map.setProjection({ type: 'globe' }); } catch (e) {}
+        try {
+          const s = await (await fetch('/api/space')).json();
+          const fc = { type: 'FeatureCollection', features: (s.ov || []).filter(p => p[2] >= 3).map(([lo, la, v]) => ({ type: 'Feature', properties: { v }, geometry: { type: 'Point', coordinates: [lo > 180 ? lo - 360 : lo, la] } })) };
+          map.addSource('ov', { type: 'geojson', data: fc });
+          map.addLayer({ id: 'ov', type: 'heatmap', source: 'ov', paint: { 'heatmap-weight': ['interpolate', ['linear'], ['get', 'v'], 3, 0.15, 30, 1], 'heatmap-intensity': 1.1, 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 6, 3, 18, 5, 40], 'heatmap-opacity': 0.85,
+            'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.2, 'rgba(43,214,140,.45)', 0.5, '#2bd68c', 0.75, '#ffe628', 1, '#ff4d6d'] } });
+        } catch (e) {}
+      });
+      let spin = true; const rot = () => { if (!spin) return; const c = map.getCenter(); map.easeTo({ center: [c.lng + 8, c.lat], duration: 1000, easing: t => t }); };
+      map.on('moveend', rot); map.on('mousedown', () => (spin = false)); map.on('touchstart', () => (spin = false)); map.once('idle', rot);
+    }, { rootMargin: '200px' });
+    io.observe(el);
+  }
+  expert(); mags(); globe(); setInterval(expert, 15 * 6e4); setInterval(mags, 5 * 6e4);
 })();

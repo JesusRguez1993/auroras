@@ -45,6 +45,7 @@ const ABOUT_ME = {
 };
 import { KP } from './kp.mjs';
 import { SUN } from './sun.mjs';
+import { EXP } from './expert.mjs';
 import { CAMS, CAMS_T } from './cams.mjs';
 import { PASS } from './pass.mjs';
 const camsMarkup = (l, d, n) => { const C = CAMS[d.slug], T = CAMS_T[l] || CAMS_T.en; return C ? `<div class="card prose cams"><h2>📷 ${esc(T.h(n))}</h2><p>${esc(T.p)}</p><ul>${C.map(([nm, u, k]) => `<li><a href="${u}" rel="noopener" target="_blank">${esc(nm)}</a> <span class="mute small">· ${esc(T[k])}</span></li>`).join('')}</ul></div>` : ''; };
@@ -844,12 +845,20 @@ ${guidesMini(l)}${curioMini(l, ['mitos', 'mayo2024', 'colores'])}
 <p><a class="cta" href="${url.home(l)}">${esc(K.cta)}</a></p></div>
 <div class="card" id="noaaBox"><h2>${esc(SUN[l].alH)}</h2><div id="noaaList"><p class="mute small">…</p></div><p class="mute small">${esc(SUN[l].gScale)}</p><p class="mute small"><a href="https://www.swpc.noaa.gov/products/alerts-watches-and-warnings" rel="noopener" target="_blank">${esc(SUN[l].src)}</a></p></div>
 <div class="card sunbox"><h2>${esc(SUN[l].sunH)}</h2><div class="sunrow"><img src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg" width="256" height="256" loading="lazy" alt="${esc(SUN[l].sunH)} (NASA SDO, 193 Å)"><div><p>${esc(SUN[l].sunP)}</p><h3>${esc(SUN[l].flH)}</h3><div class="kpgrid" id="flGrid"></div><p class="mute small">${esc(SUN[l].flP)}</p></div></div><p class="mute small">${esc(SUN[l].cred)}</p></div>
+<div class="card" id="expZone"><h2>🔭 ${esc(EXP[l].h)}</h2><p class="mute">${esc(EXP[l].lead)}</p>
+<div class="exgrid"><div><h3>${esc(EXP[l].xrH)}</h3><div class="spark" id="xrChart"></div><p class="mute small">${esc(EXP[l].xrP)}</p></div>
+<div><h3>${esc(EXP[l].lascoH)}</h3><a id="lascoA" href="https://www.swpc.noaa.gov/products/lasco-coronagraph" target="_blank" rel="noopener"><img id="lascoImg" class="lasco" width="256" height="256" alt="${esc(EXP[l].lascoH)}" loading="lazy"></a><p class="mute small">${esc(EXP[l].lascoP)}</p></div></div>
+<h3>${esc(EXP[l].cmeH)}</h3><div id="cmeList"><p class="mute small">…</p></div>
+<h3>${esc(EXP[l].hssH)}</h3><p class="mute small">${esc(EXP[l].hssP)}</p><div id="hssList"></div>
+<p class="mute small">${esc(EXP[l].credX)}</p></div>
+<div class="card" id="magBox"><h2>🧲 ${esc(EXP[l].magH)}</h2><p>${esc(EXP[l].magP)}</p><p class="magnow" id="magNow"></p><div class="maggrid" id="magGrid"></div><p class="mute small">${esc(EXP[l].credM)}</p></div>
+<div class="card" id="globeBox"><h2>🌍 ${esc(EXP[l].globeH)}</h2><p>${esc(EXP[l].globeP)}</p><div id="globe" class="globe"></div></div>
 <div class="card prose">${K.sec.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(x => `<p>${esc(x)}</p>`).join('')}`).join('')}
 <table class="kptab"><thead><tr><th>Kp</th><th></th><th>${esc(K.live.where)}</th></tr></thead><tbody>${scale}</tbody></table>
 ${Gk ? `<p><a href="${GUIDE_INDEX[l].path_(Gk.slug[l])}">${esc(Gk[l].short)}</a></p>` : ''}</div>
 ${faqHtml(l, K.faq)}
 <div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>
-<script type="application/json" id="kpT">${JSON.stringify({ live: K.live, regions: K.regions, sun: SUN[l] }).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="kpT">${JSON.stringify({ live: K.live, regions: K.regions, sun: SUN[l], exp: EXP[l] }).replace(/</g, '\\u003c')}</script>
 <script defer src="/kp.js?v=${V}"></script>`;
     write(K.path, page({ l, path: K.path, alts: kAlts, title: K.title, desc: K.desc, h1: K.h1, lead: K.lead, app: false, og: 'kp-' + l, body,
       crumbs: [[UI2[l].home, url.home(l)], [K.short]],
