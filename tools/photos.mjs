@@ -86,7 +86,7 @@ export const GUIDE_PH = {
 export const GUIDE_GROUPS = [
   { id: 'entender', ids: ['esta-noche', 'que-es', 'epoca', 'kp', 'bz', 'noaa', 'simple-vista', 'foto', 'austral'], h: { es: 'Entender las auroras', en: 'Understanding the aurora', fr: 'Comprendre les aurores', it: 'Capire l\'aurora', de: 'Polarlichter verstehen', zh: '了解极光' } },
   { id: 'datos', ids: ['calendario', 'equinoccio', 'tormentas', 'escala-g', 'luna'], h: { es: 'Con datos: 30 años de auroras', en: 'By the numbers: 30 years of aurora', fr: 'En chiffres', it: 'In cifre', de: 'In Zahlen', zh: '数据' } },
-  { id: 'preparar', ids: ['noches', 'ropa', 'checklist', 'excursion', 'ninos'], h: { es: 'Preparar el viaje', en: 'Planning your trip', fr: 'Préparer le voyage', it: 'Preparare il viaggio', de: 'Die Reise planen', zh: '准备旅行' } },
+  { id: 'preparar', ids: ['noches', 'ropa', 'checklist', 'otono', 'verano', 'avion', 'crucero', 'excursion', 'ninos'], h: { es: 'Preparar el viaje', en: 'Planning your trip', fr: 'Préparer le voyage', it: 'Preparare il viaggio', de: 'Die Reise planen', zh: '准备旅行' } },
   { id: 'elegir', ids: ['tromso-rovaniemi', 'tromso-abisko', 'islandia-laponia'], h: { es: 'Elegir destino', en: 'Choosing where to go', fr: 'Choisir sa destination', it: 'Scegliere la meta', de: 'Das Ziel wählen', zh: '选择目的地' } },
   { id: 'rutas', ids: ['ruta-rovaniemi', 'ruta-abisko', 'ruta-islandia'], h: { es: 'Rutas día a día', en: 'Day-by-day itineraries', fr: 'Itinéraires jour par jour', it: 'Itinerari giorno per giorno', de: 'Reiserouten Tag für Tag', zh: '每日行程' } },
 ];

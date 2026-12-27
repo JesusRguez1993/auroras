@@ -213,3 +213,125 @@ const CHECK = {
 };
 
 export const GUIDES_PRACTICAL = [TONIGHT, CAUSE, EYE, BZ, NOAA, CHECK];
+
+const PLANE = {
+  id: 'avion', dests: ['reikiavik', 'tromso', 'fairbanks'],
+  slug: { es: 'ver-auroras-desde-el-avion', en: 'northern-lights-from-a-plane' },
+  es: {
+    title: 'Ver auroras desde el avión: qué vuelos, qué lado y cómo hacer la foto',
+    short: 'Auroras desde el avión',
+    desc: 'Cómo aumentar las opciones de ver auroras desde el avión: rutas que pasan cerca del óvalo, qué ventanilla elegir, a qué hora y cómo hacer fotos a través del cristal.',
+    lead: 'A 10-12 km de altura no hay nubes por encima, así que el avión es un buen sitio para ver auroras si la ruta y la hora acompañan. No es algo que se pueda garantizar, pero se pueden subir mucho las opciones.',
+    sec: [
+      { h: 'Qué vuelos tienen más opciones', ul: ['Vuelos nocturnos que van al norte: a Tromsø, Kiruna, Rovaniemi, Ivalo o Reikiavik en invierno, sobre todo los que aterrizan de noche.', 'Vuelos de Europa a Norteamérica (o al revés) de noche, que pasan cerca de Islandia y Groenlandia.', 'Vuelos de Europa a Asia por el norte, aunque hoy muchos evitan Rusia y van más al sur.'], after: ['Los vuelos cortos dentro del sur de Europa casi nunca tienen opciones, salvo en tormentas fuertes.'] },
+      { h: 'Qué lado del avión', p: ['La aurora suele estar al norte de tu posición. Si vuelas hacia el este (por ejemplo, de Nueva York a Madrid), el norte queda a la izquierda. Hacia el oeste, a la derecha. Hacia el norte (de Oslo a Tromsø), mira por los dos lados y hacia delante; con actividad puede estar a ambos lados.'] },
+      { h: 'Trucos que funcionan', ul: ['Pide ventanilla y, si puedes, detrás del ala para que no tape.', 'Baja la luz: tápate con la manta o una chaqueta contra el cristal para cortar los reflejos de la cabina.', 'Mira la previsión antes de embarcar: si hay Kp 4 o más esa noche, merece la pena estar atento.', 'Pregunta a la tripulación: a veces el piloto avisa o apaga luces si la ve.'] },
+      { h: 'La foto a través del cristal', ul: ['Pega el móvil al cristal (con la funda) para quitar reflejos y que no se mueva.', 'Modo noche o manual: ISO 1600-3200 y 1-3 segundos. Más tiempo sale movido por la vibración.', 'Apaga el flash y la pantalla en brillo bajo para no molestar.'] },
+    ],
+    faq: [['¿Se ven auroras desde el avión?', 'Sí, en vuelos nocturnos que pasan cerca del óvalo auroral (norte de Escandinavia, Islandia, Groenlandia, Canadá). Por encima de las nubes, solo hace falta actividad y oscuridad.'], ['¿Qué lado del avión es mejor para ver auroras?', 'El que mira al norte: la izquierda si vuelas hacia el este, la derecha si vuelas hacia el oeste.'], ['¿Cómo hago fotos de auroras desde el avión?', 'Pega el móvil al cristal, tapa los reflejos con una manta y usa ISO alto con 1-3 segundos.']],
+  },
+  en: {
+    title: 'Seeing the northern lights from a plane: which flights, which side and how to photograph',
+    short: 'Aurora from a plane',
+    desc: 'How to improve your chances of seeing the aurora from a plane: routes near the oval, which window seat, what time and how to photograph through the glass.',
+    lead: 'At 10-12 km up there are no clouds above you, so a plane is a good place to see the aurora if the route and time work. It cannot be guaranteed, but you can raise the odds a lot.',
+    sec: [
+      { h: 'Which flights have the best chances', ul: ['Night flights heading north: to Tromsø, Kiruna, Rovaniemi, Ivalo or Reykjavik in winter, especially those landing after dark.', 'Night flights between Europe and North America, passing near Iceland and Greenland.', 'Northern routes between Europe and Asia, though many now avoid Russia and fly further south.'], after: ['Short flights within southern Europe or the southern US rarely have a chance, except during strong storms.'] },
+      { h: 'Which side of the plane', p: ['The aurora is usually north of you. Flying east (say, New York to London), north is on the left. Flying west, on the right. Flying north (Oslo to Tromsø), look out both sides and ahead; with activity it can be on either side.'] },
+      { h: 'Tricks that work', ul: ['Book a window, ideally behind the wing so it does not block the view.', 'Kill the glare: drape a blanket or jacket over your head against the window to block cabin reflections.', 'Check the forecast before boarding: with Kp 4 or more that night, stay alert.', 'Ask the crew: sometimes the pilot announces it or dims lights.'] },
+      { h: 'Photographing through the window', ul: ['Press your phone against the window (with its case) to cut reflections and keep it still.', 'Night or manual mode: ISO 1600-3200 and 1-3 seconds. Longer blurs from vibration.', 'Flash off and screen dimmed so you do not disturb others.'] },
+    ],
+    faq: [['Can you see the northern lights from a plane?', 'Yes, on night flights near the auroral oval (northern Scandinavia, Iceland, Greenland, Canada). Above the clouds you only need activity and darkness.'], ['Which side of the plane is best for the aurora?', 'The north-facing side: left when flying east, right when flying west.'], ['How do I photograph the aurora from a plane?', 'Press your phone to the window, block reflections with a blanket and use high ISO with 1-3 seconds.']],
+  },
+};
+
+const CRUISE = {
+  id: 'crucero', dests: ['tromso', 'cabo-norte', 'lofoten', 'alta'],
+  slug: { es: 'crucero-auroras-noruega', en: 'northern-lights-cruise-norway' },
+  es: {
+    title: 'Crucero de auroras por Noruega: ¿merece la pena?',
+    short: 'Crucero de auroras',
+    desc: 'Qué tal se ven las auroras desde un barco por la costa de Noruega: ventajas (te mueves con las nubes, sin luces), desventajas (clima costero, fotos difíciles) y en qué meses y tramos.',
+    lead: 'Los barcos que recorren la costa noruega entre Bergen y Kirkenes pasan muchas noches bajo el óvalo auroral. Tienen cosas muy buenas y otras que conviene saber antes de pagar.',
+    sec: [
+      { h: 'A favor', ul: ['Pasas varias noches seguidas al norte del Círculo Polar (Tromsø, Lofoten, Cabo Norte, Kirkenes), justo bajo el óvalo.', 'En alta mar no hay luces: el cielo es muy oscuro.', 'Te mueves: si una zona está nublada, al día siguiente estás en otra.', 'Muchas compañías avisan por megafonía cuando aparece la aurora, incluso de madrugada.'] },
+      { h: 'En contra', ul: ['La costa noruega es de las zonas más nubladas de Laponia: en invierno, de media, el cielo está más tapado que en el interior de Suecia o Finlandia.', 'Las fotos desde un barco en movimiento son difíciles: el trípode no sirve y hay que usar tiempos cortos.', 'Hace frío y viento en cubierta; hay que ir bien abrigado.', 'Es más caro que una semana en tierra.'] },
+      { h: 'Cuándo ir', p: ['De finales de septiembre a mediados de marzo hay noches oscuras al norte del Círculo Polar. Octubre-noviembre y febrero-marzo combinan noches largas con algo más de luz de día para ver los fiordos. Para comparar los meses con datos, mira el {guide:calendario}.'] },
+      { h: 'Consejos a bordo', ul: ['Activa un aviso en el móvil además del aviso del barco.', 'Para fotos: ISO 1600-3200 y 1-2 segundos, apoyando el móvil en la barandilla.', 'Mira hacia el lado contrario a las luces de la ciudad cuando el barco está en puerto.', 'Las noches en tramos de mar abierto, lejos de pueblos, son las más oscuras.'] },
+    ],
+    faq: [['¿Se ven auroras desde un crucero por Noruega?', 'Sí, de septiembre a marzo, sobre todo al norte de Tromsø. El barco pasa muchas noches bajo el óvalo auroral.'], ['¿Es mejor un crucero o quedarse en tierra para ver auroras?', 'En tierra, en el interior (Abisko, Kiruna, Rovaniemi), suele haber más noches despejadas. El barco compensa porque se mueve y es muy oscuro.'], ['¿Se pueden hacer fotos de auroras desde un barco?', 'Sí, pero con tiempos cortos (1-2 s) e ISO alto, porque el barco se mueve.']],
+  },
+  en: {
+    title: 'Northern lights cruise in Norway: is it worth it?',
+    short: 'Northern lights cruise',
+    desc: 'How the aurora looks from a ship on the Norwegian coast: pros (you move with the clouds, no lights), cons (coastal weather, hard photos), and which months and stretches.',
+    lead: 'Ships sailing the Norwegian coast between Bergen and Kirkenes spend many nights under the auroral oval. There is a lot to like and a few things worth knowing before you pay.',
+    sec: [
+      { h: 'Pros', ul: ['Several nights in a row north of the Arctic Circle (Tromsø, Lofoten, North Cape, Kirkenes), right under the oval.', 'Out at sea there are no lights: very dark skies.', 'You move: if one area is cloudy, the next day you are elsewhere.', 'Many lines announce the aurora over the PA, even in the small hours.'] },
+      { h: 'Cons', ul: ['The Norwegian coast is one of the cloudiest parts of Lapland: in winter the sky is on average more overcast than inland Sweden or Finland.', 'Photos from a moving ship are tricky: a tripod does not help and you need short exposures.', 'It is cold and windy on deck; dress well.', 'It costs more than a week on land.'] },
+      { h: 'When to go', p: ['From late September to mid-March there are dark nights north of the Arctic Circle. October-November and February-March combine long nights with a bit more daylight to see the fjords. To compare months with data, see the {guide:calendario}.'] },
+      { h: 'Tips on board', ul: ['Set a phone alert as well as the ship\'s announcement.', 'Photos: ISO 1600-3200 and 1-2 seconds, resting your phone on the rail.', 'Face away from town lights when in port.', 'Open-sea stretches far from towns are the darkest.'] },
+    ],
+    faq: [['Can you see the northern lights from a Norway cruise?', 'Yes, from September to March, especially north of Tromsø. The ship spends many nights under the auroral oval.'], ['Cruise or land for the northern lights?', 'Inland on land (Abisko, Kiruna, Rovaniemi) usually has more clear nights. The ship makes up for it by moving and being very dark.'], ['Can you photograph the aurora from a ship?', 'Yes, but with short exposures (1-2 s) and high ISO, because the ship moves.']],
+  },
+};
+
+const AUTUMN = {
+  id: 'otono', dests: ['abisko', 'tromso', 'rovaniemi', 'reikiavik'],
+  slug: { es: 'auroras-en-septiembre-y-octubre', en: 'northern-lights-september-october' },
+  es: {
+    title: 'Auroras en septiembre y octubre: la temporada que mucha gente se salta',
+    short: 'Auroras en septiembre y octubre',
+    desc: 'Por qué septiembre y octubre son buenos meses para ver auroras: efecto equinoccio, lagos sin helar con reflejos, temperaturas suaves y precios más bajos. Qué esperar y dónde ir.',
+    lead: 'Casi todo el mundo piensa en enero y nieve, pero septiembre y octubre tienen ventajas de verdad: más tormentas por el efecto equinoccio, auroras reflejadas en lagos sin helar y mucho menos frío.',
+    sec: [
+      { h: 'Por qué es buena época', ul: ['Efecto equinoccio: en 30 años de datos, septiembre y octubre tienen más días de tormenta que diciembre o enero. Lo explicamos con datos en {guide:equinoccio}.', 'Lagos y ríos sin helar: la aurora se refleja en el agua, las fotos son espectaculares.', 'Temperaturas de 0 a 10 °C: se aguanta fuera mucho más tiempo.', 'Colores de otoño (la «ruska») de día y precios más bajos que en Navidad.'] },
+      { h: 'Lo que hay que saber', ul: ['Las noches son más cortas que en invierno: a principios de septiembre, en Laponia, solo hay unas horas de oscuridad cerca de la medianoche.', 'No hay nieve: si buscas trineos de perros o paisaje blanco, es pronto.', 'Algunas actividades de invierno aún no han empezado.', 'Las nubes de otoño varían mucho según el destino: mira el {guide:calendario}.'] },
+      { h: 'Dónde ir', p: ['{dest:abisko} y {dest:kiruna} (interior de Suecia) suelen tener cielos más despejados. {dest:tromso} y {dest:lofoten} tienen fiordos y lagos, pero más nubes. En {dest:rovaniemi} e {dest:inari-saariselka} los lagos dan reflejos muy bonitos. {dest:reikiavik} y el resto de Islandia también funcionan, con mucho cambio de tiempo.'] },
+    ],
+    faq: [['¿Se ven auroras en septiembre?', 'Sí, en Laponia, Islandia, Alaska y Canadá desde finales de agosto. Septiembre es de los meses con más tormentas por el efecto equinoccio.'], ['¿Octubre es buen mes para ver auroras?', 'Sí: noches ya largas, más tormentas que en pleno invierno de media, lagos sin helar y temperaturas suaves.'], ['¿Hay nieve en Laponia en octubre?', 'A veces a finales de mes, pero no es seguro. Si quieres nieve, mejor de diciembre a marzo.']],
+  },
+  en: {
+    title: 'Northern lights in September and October: the season many people skip',
+    short: 'Aurora in September and October',
+    desc: 'Why September and October are good months for the aurora: equinox effect, unfrozen lakes with reflections, mild temperatures and lower prices. What to expect and where to go.',
+    lead: 'Most people think of January and snow, but September and October have real advantages: more storms thanks to the equinox effect, aurora reflected in unfrozen lakes and far less cold.',
+    sec: [
+      { h: 'Why it is a good time', ul: ['Equinox effect: over 30 years of data, September and October have more storm days than December or January. Explained with data in {guide:equinoccio}.', 'Unfrozen lakes and rivers: the aurora reflects on the water and photos are stunning.', 'Temperatures of 0 to 10 °C: you can stay out much longer.', 'Autumn colours («ruska») by day and lower prices than at Christmas.'] },
+      { h: 'What to know', ul: ['Nights are shorter than in winter: in early September, Lapland only gets a few hours of darkness around midnight.', 'No snow: if you want husky sleds or a white landscape, it is too early.', 'Some winter activities have not started yet.', 'Autumn cloud varies a lot by destination: see the {guide:calendario}.'] },
+      { h: 'Where to go', p: ['{dest:abisko} and {dest:kiruna} (inland Sweden) usually have clearer skies. {dest:tromso} and {dest:lofoten} have fjords and lakes but more cloud. In {dest:rovaniemi} and {dest:inari-saariselka} lakes give lovely reflections. {dest:reikiavik} and the rest of Iceland work too, with very changeable weather.'] },
+    ],
+    faq: [['Can you see the northern lights in September?', 'Yes, in Lapland, Iceland, Alaska and Canada from late August. September is one of the stormiest months thanks to the equinox effect.'], ['Is October a good month for the northern lights?', 'Yes: long nights, more storms on average than midwinter, unfrozen lakes and mild temperatures.'], ['Is there snow in Lapland in October?', 'Sometimes by the end of the month, but not reliably. For snow, go December to March.']],
+  },
+};
+
+const SUMMER = {
+  id: 'verano', dests: ['tasmania', 'nueva-zelanda', 'ushuaia'],
+  slug: { es: 'auroras-en-verano', en: 'northern-lights-in-summer' },
+  es: {
+    title: '¿Se pueden ver auroras en verano? Dónde y cuándo',
+    short: '¿Auroras en verano?',
+    desc: 'Por qué no se ven auroras boreales de mayo a mediados de agosto (sol de medianoche) y las alternativas: aurora austral en el hemisferio sur, finales de agosto en Laponia e Islandia.',
+    lead: 'La aurora sigue ahí en verano, pero en el Ártico no se ve porque no anochece. Si tus vacaciones son en julio, hay dos salidas: irte al hemisferio sur o esperar a finales de agosto.',
+    sec: [
+      { h: 'Por qué no se ven en el norte', p: ['De mayo a mediados de agosto, al norte del Círculo Polar hay sol de medianoche o un crepúsculo que no se acaba. Hace falta que el Sol baje más de 12° por debajo del horizonte para ver auroras, y eso no pasa. En Islandia, algo más al sur, la oscuridad vuelve antes, hacia mediados de agosto.'] },
+      { h: 'Alternativa 1: el hemisferio sur', p: ['En junio, julio y agosto es invierno en el sur, con noches largas. La aurora austral se ve en {dest:tasmania}, el sur de {dest:nueva-zelanda} y, con tormentas, en {dest:ushuaia} y la Patagonia. Necesita más actividad que Laponia porque esas zonas están más lejos del óvalo. Todo en la guía de la {guide:austral}.'] },
+      { h: 'Alternativa 2: finales de agosto', p: ['Desde la segunda quincena de agosto vuelven unas horas de oscuridad cerca de la medianoche en Laponia e Islandia. Si hay actividad, se pueden ver las primeras auroras de la temporada con temperaturas de verano. Lo contamos en la guía de {guide:otono}.'] },
+    ],
+    faq: [['¿Hay auroras en verano?', 'Sí, pero en el Ártico no se ven porque no anochece. En el hemisferio sur, en junio-agosto, sí se ve la aurora austral.'], ['¿Se ven auroras en julio en Islandia?', 'No: en julio no oscurece lo suficiente. Las primeras posibilidades son a mediados o finales de agosto.'], ['¿Dónde ver auroras en agosto?', 'A finales de agosto en Islandia y Laponia, cerca de la medianoche, o la aurora austral en Tasmania o Nueva Zelanda.']],
+  },
+  en: {
+    title: 'Can you see the northern lights in summer? Where and when',
+    short: 'Aurora in summer?',
+    desc: 'Why the northern lights are not visible from May to mid-August (midnight sun) and the alternatives: aurora australis in the southern hemisphere, late August in Lapland and Iceland.',
+    lead: 'The aurora is still there in summer, but in the Arctic you cannot see it because it never gets dark. If your holiday is in July, there are two ways out: go south of the equator or wait until late August.',
+    sec: [
+      { h: 'Why you cannot see it in the north', p: ['From May to mid-August, north of the Arctic Circle there is midnight sun or a twilight that never ends. The Sun needs to be more than 12° below the horizon to see aurora, and that does not happen. In Iceland, a bit further south, darkness returns earlier, around mid-August.'] },
+      { h: 'Option 1: the southern hemisphere', p: ['June, July and August are winter in the south, with long nights. The aurora australis is seen in {dest:tasmania}, southern {dest:nueva-zelanda} and, during storms, {dest:ushuaia} and Patagonia. It needs more activity than Lapland because those places are further from the oval. All in the {guide:austral} guide.'] },
+      { h: 'Option 2: late August', p: ['From the second half of August a few hours of darkness return around midnight in Lapland and Iceland. With activity you can catch the first aurora of the season in summer temperatures. See the {guide:otono} guide.'] },
+    ],
+    faq: [['Are there northern lights in summer?', 'Yes, but in the Arctic you cannot see them because it never gets dark. In the southern hemisphere, June-August, you can see the aurora australis.'], ['Can you see the northern lights in Iceland in July?', 'No: it does not get dark enough in July. The first chances are mid to late August.'], ['Where can I see the aurora in August?', 'Late August in Iceland and Lapland, around midnight, or the aurora australis in Tasmania or New Zealand.']],
+  },
+};
+
+GUIDES_PRACTICAL.push(PLANE, CRUISE, AUTUMN, SUMMER);
