@@ -330,7 +330,8 @@ export async function mag() {
   const now = Date.now(), iso = t => new Date(t).toISOString().slice(0, 19) + 'Z';
   const [fm, us] = await settle([
     get(FMI + `fmi::observations::magnetometer::simple&starttime=${iso(now - 24 * 36e5)}&endtime=${iso(now)}&timestep=10`, 300, 'text', 12000),
-    Promise.all(['CMO', 'BRW'].map(id => get(`https://geomag.usgs.gov/ws/data/?id=${id}&type=variation&elements=H&sampling_period=60&format=json&starttime=${iso(now - 24 * 36e5)}&endtime=${iso(now)}`, 300, 'json', 25000).then(j => [id, j]).catch(e => [id, null, String(e.message || e)])))]);
+    Promise.resolve([]), // USGS (Alaska) no responde a Cloudflare (522/tiempo agotado, 27 dic 2026)
+  ]);
   const out = { st: { fmi: 0, usgs: 0 }, fmi: [], usgs: [] };
   if (fm.status === 'fulfilled') {
     const S = new Map();

@@ -124,7 +124,7 @@ export default {
         case '/api/expert':
           return await cached(ctx, '/api/expert?v3', 900, expert);
         case '/api/mag':
-          return await cached(ctx, '/api/mag?v4', 300, mag);
+          return await cached(ctx, '/api/mag?v5', 300, mag);
         case '/api/sun':
           return await cached(ctx, '/api/sun', 600, sun);
         case '/api/kp': { // versión ligera para la página del índice Kp (sin la malla OVATION)
