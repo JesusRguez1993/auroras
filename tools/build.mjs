@@ -48,7 +48,7 @@ import { SUN } from './sun.mjs';
 import { EXP } from './expert.mjs';
 import { CAMS, CAMS_T } from './cams.mjs';
 import { PASS } from './pass.mjs';
-const camsMarkup = (l, d, n) => { const C = CAMS[d.slug], T = CAMS_T[l] || CAMS_T.en; return C ? `<div class="card prose cams"><h2>📷 ${esc(T.h(n))}</h2><p>${esc(T.p)}</p><ul>${C.map(([nm, u, k]) => `<li><a href="${u}" rel="noopener" target="_blank">${esc(nm)}</a> <span class="mute small">· ${esc(T[k])}</span></li>`).join('')}</ul></div>` : ''; };
+const camsMarkup = (l, d, n) => { const C = CAMS[d.slug] || [], T = CAMS_T[l] || CAMS_T.en; return `<div class="card prose cams" id="camsC"${C.length ? '' : ' hidden'}><h2>📷 ${esc(T.h(n))}</h2><p>${esc(T.p)}</p><div class="camcar" id="camCar" data-d="${d.slug}" hidden><button type="button" class="cprev" aria-label="←">‹</button><div class="ctrack" id="camTrack"></div><button type="button" class="cnext" aria-label="→">›</button></div><p class="mute small" id="camCred" hidden>Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a></p>${C.length ? `<ul>${C.map(([nm, u, k]) => `<li><a href="${u}" rel="noopener" target="_blank">${esc(nm)}</a> <span class="mute small">· ${esc(T[k])}</span></li>`).join('')}</ul>` : ''}</div><script defer src="/cams.js?v=${V}"></script>`; };
 import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
 import { TOURS, gygSearch, viatorSearch } from './affiliates.mjs';

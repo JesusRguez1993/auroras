@@ -43,6 +43,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: printf '%s' "$ADMIN_KEY" | npx --yes wrangler@4.173.1 secret put ADMIN_KEY
+      - name: Guardar la clave de las webcams (WINDY_KEY), si existe
+        if: steps.check.outputs.ok == 'true'
+        env:
+          WINDY_KEY: ${{ secrets.WINDY_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: if [ -n "$WINDY_KEY" ]; then printf '%s' "$WINDY_KEY" | npx --yes wrangler@4.173.1 secret put WINDY_KEY; fi
       - name: Avisar a Bing y Yandex de las páginas (IndexNow)
         if: steps.check.outputs.ok == 'true'
         continue-on-error: true

@@ -27,3 +27,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: printf '%s' "$ADMIN_KEY" | npx --yes wrangler@4.173.1 secret put ADMIN_KEY --env dev
+      - name: Guardar la clave de las webcams (WINDY_KEY), si existe
+        env:
+          WINDY_KEY: ${{ secrets.WINDY_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: if [ -n "$WINDY_KEY" ]; then printf '%s' "$WINDY_KEY" | npx --yes wrangler@4.173.1 secret put WINDY_KEY --env dev; fi

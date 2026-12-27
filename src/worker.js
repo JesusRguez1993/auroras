@@ -10,7 +10,7 @@
 //   /api/votes?d          votos de los spots de un destino · POST /api/vote {d, spot, v: 1|-1|0}
 
 import { SPOTS, DESTINATIONS } from '../tools/destinations.mjs';
-import { STEPS, TN, bad, num, json, cached, getData, space, outlook27, sun, expert, mag, point, tile, geocode, revgeo, summary, summaryParts } from './data.js';
+import { STEPS, TN, bad, num, json, cached, getData, space, outlook27, sun, expert, mag, webcams, point, tile, geocode, revgeo, summary, summaryParts } from './data.js';
 import { pushRoute } from './alerts.js';
 import { socialTick } from './social.js';
 import { botRoute } from './bskybot.js';
@@ -115,6 +115,12 @@ export default {
           return await cached(ctx, '/api/space', 180, space);
         case '/api/outlook27':
           return await cached(ctx, '/api/outlook27', 3600, outlook27);
+        case '/api/cams': { // webcams de Windy cerca de un destino (sin clave: apagado)
+          const d = DESTINATIONS.find(x => x.slug === url.searchParams.get('d'));
+          if (!d) throw bad('destino no válido');
+          if (!env.WINDY_KEY) return json({ off: 1, list: [] }, 200, 600);
+          return await cached(ctx, '/api/cams?' + d.slug, 600, () => webcams(env.WINDY_KEY, d.lat, d.lon));
+        }
         case '/api/expert':
           return await cached(ctx, '/api/expert?v3', 900, expert);
         case '/api/mag':

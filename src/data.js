@@ -357,3 +357,14 @@ export async function mag() {
   if (!out.fmi.length && !out.usgs.length) { const e = new Error('magnetómetros: sin datos ' + JSON.stringify(out.dbg || {})); throw e; }
   return out;
 }
+
+// ---------- webcams cercanas (Windy Webcams API, plan gratuito: imagen enlazada a windy.com y su crédito) ----------
+export async function webcams(key, lat, lon) {
+  const r = await fetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${lat.toFixed(2)},${lon.toFixed(2)},60&include=images,location,urls&limit=12`, { headers: { 'x-windy-api-key': key, 'User-Agent': UA }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) { const e = new Error('Windy HTTP ' + r.status); e.status = 502; throw e; }
+  const j = await r.json();
+  return { list: (j.webcams || []).filter(w => w.status === 'active' && w.images && w.images.current && w.images.current.preview).map(w => ({
+    id: w.webcamId, t: String(w.title || '').slice(0, 80), img: w.images.current.preview, city: (w.location && w.location.city) || '',
+    link: (w.urls && (w.urls.detail || w.urls.provider)) || `https://www.windy.com/webcams/${w.webcamId}`,
+  })) };
+}
