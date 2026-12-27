@@ -44,6 +44,10 @@ const ABOUT_ME = {
   zh: '我是计算机工程师，曾做过数据工程师。现在我担任团体旅行领队，已带过约15个团，每次去不同的目的地，其中包括芬兰拉普兰（罗瓦涅米）和瑞典拉普兰（基律纳和阿比斯库）。我还自己去挪威追过极光，也以游客身份去过西伯利亚。NowAurora把这两件事结合在一起：每晚带着等待的团员查看的数据，以及我在实地学到的经验。',
 };
 import { KP } from './kp.mjs';
+import { SUN } from './sun.mjs';
+import { CAMS, CAMS_T } from './cams.mjs';
+import { PASS } from './pass.mjs';
+const camsMarkup = (l, d, n) => { const C = CAMS[d.slug], T = CAMS_T[l] || CAMS_T.en; return C ? `<div class="card prose cams"><h2>📷 ${esc(T.h(n))}</h2><p>${esc(T.p)}</p><ul>${C.map(([nm, u, k]) => `<li><a href="${u}" rel="noopener" target="_blank">${esc(nm)}</a> <span class="mute small">· ${esc(T[k])}</span></li>`).join('')}</ul></div>` : ''; };
 import { CTRY, CTRY_UI } from './countries.mjs';
 import { HOME_NEW, SEO_HOME } from './home-new.mjs';
 import { TOURS, gygSearch, viatorSearch } from './affiliates.mjs';
@@ -474,6 +478,7 @@ function homeNew(l) {
   const after = `<div class="card"><h2>${esc(T.kpH)}</h2><div class="kpchart" id="hxKpc"></div><div class="kpleg"><span id="hxKpd"></span><span>▮ ${esc(T.kpLeg[0])} · ▯ ${esc(T.kpLeg[1])}</span></div></div>
 <div class="card" id="hxSeenC"><h2>${esc(T.seenH)}</h2><ul class="hx-seen" id="hxSeen"><li class="mute">…</li></ul>
 <button type="button" class="wide hx-seenb" id="hxSeenB">${esc(T.seenBtn)}</button></div>
+<div class="card pass" id="hxPassC"><h2>🎫 ${esc((PASS[l] || PASS.en).h)}</h2><div id="hxPass"><p class="mute">${esc((PASS[l] || PASS.en).empty)}</p></div></div>
 <dialog id="seenDlg" class="dlg"><form method="dialog" id="seenF">
 <h2>${esc(T.dlgH)}</h2><p class="mute">${esc(T.dlgP)}</p>
 <fieldset class="hx-lv"><legend>${esc(T.intensity)}</legend>${T.lv.map(([h, p, c], i) => `<label><input type="radio" name="lvl" value="${i}"${i === 1 ? ' checked' : ''}><i style="background:${c}"></i><span><b>${esc(h)}</b><small>${esc(p)}</small></span></label>`).join('')}</fieldset>
@@ -482,7 +487,7 @@ function homeNew(l) {
 <p class="mute small">${esc(T.note)}</p><p id="seenMsg" role="status"></p>
 <div class="row"><button type="button" id="seenSend">${esc(T.send)}</button><button type="button" class="alt" id="seenClose">${esc(T.close)}</button></div>
 </form></dialog>
-<script type="application/json" id="hxData">${JSON.stringify({ T, dests, kpT: KP[l].live, regions: KP[l].regions }).replace(/</g, '\\u003c')}</script>`;
+<script type="application/json" id="hxData">${JSON.stringify({ T, dests, kpT: KP[l].live, regions: KP[l].regions, P: Object.fromEntries(Object.entries(PASS[l] || PASS.en).map(([k, v]) => [k, typeof v === 'function' ? v('{a}', '{p}') : v])) }).replace(/</g, '\\u003c')}</script>`;
   return { top, after, pre: `<script defer src="/home.js?v=${V}"></script>` };
 }
 
@@ -526,7 +531,7 @@ for (const l of LANGS) {
     const body = `${OLK.html}${tip}<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <div class="tblk">${DD.table}</div></div>
-${localMarkup(l, d, n)}${spotsMarkup(l, d)}
+${localMarkup(l, d, n)}${camsMarkup(l, d, n)}${spotsMarkup(l, d)}
 ${(t2 => t2 ? `<div class="pair">${planMarkup(l, d)}${t2}</div>` : planMarkup(l, d))(toursMarkup(l, d))}
 ${photosMarkup(l, d)}
 ${faqHtml(l, DD.faq)}
@@ -837,12 +842,14 @@ ${guidesMini(l)}${curioMini(l, ['mitos', 'mayo2024', 'colores'])}
 <h2 style="margin-top:18px">${esc(K.live.chartH)}</h2><div class="kpchart" id="kpChart" role="img" aria-label="${esc(K.live.chartH)}"></div>
 <div class="kpleg"><span id="kpDays"></span><span>▮ ${esc(K.live.past)} · ▯ ${esc(K.live.fut)}</span></div><p class="mute small" id="kpUpd"></p>
 <p><a class="cta" href="${url.home(l)}">${esc(K.cta)}</a></p></div>
+<div class="card" id="noaaBox"><h2>${esc(SUN[l].alH)}</h2><div id="noaaList"><p class="mute small">…</p></div><p class="mute small">${esc(SUN[l].gScale)}</p><p class="mute small"><a href="https://www.swpc.noaa.gov/products/alerts-watches-and-warnings" rel="noopener" target="_blank">${esc(SUN[l].src)}</a></p></div>
+<div class="card sunbox"><h2>${esc(SUN[l].sunH)}</h2><div class="sunrow"><img src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg" width="256" height="256" loading="lazy" alt="${esc(SUN[l].sunH)} (NASA SDO, 193 Å)"><div><p>${esc(SUN[l].sunP)}</p><h3>${esc(SUN[l].flH)}</h3><div class="kpgrid" id="flGrid"></div><p class="mute small">${esc(SUN[l].flP)}</p></div></div><p class="mute small">${esc(SUN[l].cred)}</p></div>
 <div class="card prose">${K.sec.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(x => `<p>${esc(x)}</p>`).join('')}`).join('')}
 <table class="kptab"><thead><tr><th>Kp</th><th></th><th>${esc(K.live.where)}</th></tr></thead><tbody>${scale}</tbody></table>
 ${Gk ? `<p><a href="${GUIDE_INDEX[l].path_(Gk.slug[l])}">${esc(Gk[l].short)}</a></p>` : ''}</div>
 ${faqHtml(l, K.faq)}
 <div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>
-<script type="application/json" id="kpT">${JSON.stringify({ live: K.live, regions: K.regions }).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="kpT">${JSON.stringify({ live: K.live, regions: K.regions, sun: SUN[l] }).replace(/</g, '\\u003c')}</script>
 <script defer src="/kp.js?v=${V}"></script>`;
     write(K.path, page({ l, path: K.path, alts: kAlts, title: K.title, desc: K.desc, h1: K.h1, lead: K.lead, app: false, og: 'kp-' + l, body,
       crumbs: [[UI2[l].home, url.home(l)], [K.short]],

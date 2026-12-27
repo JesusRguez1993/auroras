@@ -26,4 +26,25 @@
     } catch (e) { $('kpUpd').textContent = L.err; }
   }
   load(); setInterval(load, 5 * 6e4);
+
+  // boletines oficiales de NOAA y fulguraciones (/api/sun)
+  const S = T.sun, esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const when = t => new Date(t).toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  async function sun() {
+    if (!S) return;
+    try {
+      const r = await fetch('/api/sun', { cache: 'no-store' }); if (!r.ok) throw 0;
+      const d = await r.json(), list = $('noaaList');
+      if (d.alertsOk) list.innerHTML = !d.alerts.length ? `<p>${esc(S.none)}</p>` : d.alerts.map(a => {
+        const head = a.si ? S.si : a.xr ? S.xr : a.kind === 'watch' && a.g ? S.watch : a.kind === 'warning' && a.k ? S.warning : a.kind === 'alert' && a.k ? S.alert : S[a.kind] || S.summary;
+        const days = a.days && a.days.length ? `<div class="days" title="${esc(S.byDay)}">${a.days.map(x => `<span>${new Date(x.d + 'T12:00Z').toLocaleDateString(loc, { weekday: 'short', day: 'numeric' })}: ${x.g ? 'G' + x.g : '–'}</span>`).join('')}</div>` : '';
+        return `<div class="noaa${a.g ? ' g' + a.g : a.k >= 5 ? ' g' + Math.min(5, a.k - 4) : ''}"><b>${esc(head.replace('{g}', a.g).replace('{k}', a.k))}</b><span class="mute small">${when(a.t)}</span>${days}<details><summary>${esc(S.orig)}</summary>${esc(a.title)}</details></div>`;
+      }).join('');
+      else list.innerHTML = `<p class="mute small">${esc(L.err)}</p>`;
+      const f = d.flares;
+      if (f) $('flGrid').innerHTML = [[f.m, 'M'], [f.x, 'X'], [f.top ? f.top.c : '–', S.top + (f.top ? ' · ' + when(f.top.t) : '')], [f.last ? f.last.c : '–', S.last + (f.last ? ' · ' + when(f.last.t) : '')]]
+        .map(([v, t]) => `<div><b>${esc(v)}</b><small>${esc(t)}</small></div>`).join('');
+    } catch (e) { $('noaaList').innerHTML = `<p class="mute small">${esc(L.err)}</p>`; }
+  }
+  sun(); setInterval(sun, 10 * 6e4);
 })();

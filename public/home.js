@@ -100,10 +100,27 @@
       const j = await r.json();
       if (r.status === 429) $('seenMsg').textContent = T.limitMsg;
       else if (!r.ok) throw 0;
-      else { $('seenMsg').textContent = T.ok; if (j.list) paintSeen(j.list); setTimeout(() => dlg.close(), 1400); }
+      else { $('seenMsg').textContent = T.ok; if (j.list) paintSeen(j.list); stamp(+f.lvl.value, pos, j.list); setTimeout(() => dlg.close(), 1400); }
     } catch (e) { $('seenMsg').textContent = T.err; }
     b.disabled = false;
   });
+
+  // ---------- mi pasaporte de auroras (solo en este navegador) ----------
+  const P = D.P, PK = 'aur-pass';
+  const passGet = () => { try { const a = JSON.parse(localStorage.getItem(PK)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  function stamp(lvl, p, list) {
+    const near = (list || []).find(x => Math.abs(x.lat - p.lat) < 0.3 && Math.abs(x.lon - p.lon) < 0.3 && x.place);
+    const a = passGet(); a.unshift({ ts: Date.now(), lvl, lat: +p.lat.toFixed(1), lon: +p.lon.toFixed(1), place: near ? near.place : '' });
+    try { localStorage.setItem(PK, JSON.stringify(a.slice(0, 200))); } catch (e) {} paintPass();
+  }
+  function paintPass() {
+    const box = $('hxPass'); if (!box || !P) return; const a = passGet(); if (!a.length) return;
+    const places = new Set(a.map(x => x.place || (Math.round(x.lat) + ',' + Math.round(x.lon)))).size, best = a.reduce((m, x) => (x.lvl > m.lvl ? x : m), a[0]);
+    const d = t => new Date(t).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }), nm = x => x.place || (x.lat + ', ' + x.lon);
+    box.innerHTML = `<p><b>${esc(P.n.replace('{a}', a.length).replace('{p}', places))}</b> · ${esc(P.best)}: ${esc((T.lv[best.lvl] || T.lv[0])[0])}</p><ul class="stamps">${a.slice(0, 24).map(x => { const v = T.lv[x.lvl] || T.lv[0]; return `<li><i style="background:${v[2]}"></i><b>${esc(nm(x))}</b><small>${d(x.ts)} · ${esc(v[0])}</small></li>`; }).join('')}</ul><button type="button" class="lnk" id="passClr">${esc(P.clear)}</button>`;
+    $('passClr').onclick = () => { if (confirm(P.sure)) { try { localStorage.removeItem(PK); } catch (e) {} location.reload(); } };
+  }
+  paintPass();
 
   kp(); look(); seen();
   setInterval(kp, 5 * 6e4); setInterval(seen, 2 * 6e4);

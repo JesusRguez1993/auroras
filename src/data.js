@@ -267,3 +267,34 @@ export async function summary(ctx, part = 0) {
   list.forEach((d, n) => { out[d.slug] = res[n].status === 'fulfilled' ? { ...outlook(S, d.lat, d.lon, res[n].value, 18, true), tz: TZ[d.slug] } : null; });
   return { ts: Date.now(), parts: summaryParts(), d: out };
 }
+
+// ---------- boletines oficiales de NOAA y fulguraciones (página del índice Kp) ----------
+const MON3 = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+export async function sun() {
+  const [al, fl] = await settle([get(SW + 'products/alerts.json', 600, 'json', 8000), get(SW + 'json/goes/primary/xray-flares-7-day.json', 600, 'json', 8000)]);
+  const now = Date.now(), alerts = [];
+  for (const a of (al.value || [])) {
+    const t = Date.parse(String(a.issue_datetime || '').replace(' ', 'T') + 'Z');
+    if (!(t > now - 72 * 36e5)) continue;
+    const m = String(a.message || ''), h = m.match(/^(WATCH|WARNING|EXTENDED WARNING|ALERT|SUMMARY|CANCEL \w+):\s*(.+)$/m);
+    if (!h || !/Geomagnetic|X-ray/i.test(h[2])) continue;
+    const yr = new Date(t).getUTCFullYear();
+    const days = [...m.matchAll(/\b([A-Z][a-z]{2}) (\d{1,2}):\s+(G[1-5]|None)/g)].filter(x => x[1] in MON3)
+      .map(x => ({ d: new Date(Date.UTC(yr + (MON3[x[1]] === 0 && new Date(t).getUTCMonth() === 11 ? 1 : 0), MON3[x[1]], +x[2])).toISOString().slice(0, 10), g: x[3] === 'None' ? 0 : +x[3][1] }));
+    alerts.push({
+      t, kind: /^CANCEL/.test(h[1]) ? 'cancel' : h[1].split(' ').pop().toLowerCase(), title: h[2].trim().slice(0, 140),
+      g: +((h[2].match(/\bG([1-5])\b/) || [])[1] || 0) || Math.max(0, ...days.map(x => x.g)), k: +((h[2].match(/K-index of (\d)/) || [])[1] || 0),
+      si: /Sudden Impulse/i.test(h[2]) ? 1 : 0, xr: /X-ray/i.test(h[2]) ? 1 : 0, days,
+    });
+  }
+  alerts.sort((a, b) => b.t - a.t);
+  let flares = null;
+  if (Array.isArray(fl.value)) {
+    const f = fl.value.filter(x => x.max_class && x.max_time).map(x => ({ c: String(x.max_class), t: Date.parse(x.max_time) }));
+    const rank = c => ({ X: 4, M: 3, C: 2, B: 1, A: 0 }[c[0]] ?? 0) * 100 + (parseFloat(c.slice(1)) || 0);
+    const top = f.reduce((a, b) => (!a || rank(b.c) > rank(a.c) ? b : a), null), last = f.reduce((a, b) => (!a || b.t > a.t ? b : a), null);
+    flares = { m: f.filter(x => x.c[0] === 'M').length, x: f.filter(x => x.c[0] === 'X').length, top, last };
+  }
+  if (al.status === 'rejected' && !flares) throw new Error('NOAA no responde');
+  return { alerts: alerts.slice(0, 6), alertsOk: al.status === 'fulfilled', flares };
+}
