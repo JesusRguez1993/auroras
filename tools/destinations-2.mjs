@@ -184,3 +184,6 @@ export const DEST2 = [
 // Nederlands (tools/dest2-nl.mjs)
 import { DEST2_NL } from './dest2-nl.mjs';
 for (const d of DEST2) { const x = DEST2_NL[d.slug]; if (!x) continue; d.t.nl = x.t; for (const s of d.spots) if (x.s[s[0]]) s[2].nl = x.s[s[0]]; }
+// Svenska (tools/dest2-sv.mjs)
+import { DEST2_SV } from './dest2-sv.mjs';
+for (const d of DEST2) { const x = DEST2_SV[d.slug]; if (!x) continue; d.t.sv = x.t; for (const s of d.spots) if (x.s[s[0]]) s[2].sv = x.s[s[0]]; }

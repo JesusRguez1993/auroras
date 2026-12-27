@@ -15,13 +15,14 @@ const TX = {
   it: { disc: 'stima, non garanzia', h: 'Aurora stanotte', now: 'adesso', best: 'il meglio della notte', inH: h => `tra ~${h} h`, cl: 'nuvole', more: 'Vedi la previsione ora per ora', lv: ['Quasi nulle', 'Basse', 'Possibili', 'Buone', 'Ottime'], err: 'Previsione non disponibile al momento' },
   de: { disc: 'Schätzung, keine Garantie', h: 'Polarlichter heute Nacht', now: 'jetzt', best: 'bester Moment der Nacht', inH: h => `in ~${h} Std.`, cl: 'Wolken', more: 'Stündliche Vorhersage ansehen', lv: ['Kaum', 'Gering', 'Möglich', 'Gut', 'Sehr gut'], err: 'Vorhersage gerade nicht verfügbar' },
   nl: { disc: 'Schatting, geen garantie', h: 'Noorderlicht vannacht', now: 'nu', best: 'beste moment van de nacht', inH: h => `over ~${h} u`, cl: 'wolken', more: 'Bekijk de verwachting per uur', lv: ['Nauwelijks', 'Laag', 'Mogelijk', 'Goed', 'Heel goed'], err: 'Verwachting nu niet beschikbaar' },
+  sv: { disc: 'uppskattning, inget löfte', h: 'Norrsken i natt', now: 'nu', best: 'nattens bästa tid', inH: h => `om ~${h} h`, cl: 'moln', more: 'Se prognosen timme för timme', lv: ['Nästan ingen', 'Låg', 'Möjlig', 'Bra', 'Mycket bra'], err: 'Prognosen inte tillgänglig just nu' },
   zh: { disc: '仅为估计，不作保证', h: '今晚极光', now: '现在', best: '今晚最佳', inH: h => `约 ${h} 小时后`, cl: '云量', more: '查看逐小时预报', lv: ['几乎没有', '较低', '有可能', '不错', '很好'], err: '暂时无法获取预报' },
 };
 const lvl = p => (p < 3 ? 0 : p < 10 ? 1 : p < 25 ? 2 : p < 50 ? 3 : 4);
 const COL = ['#7d8aa3', '#c8ff3c', '#ffe628', '#2bd68c', '#3cf0c8'], COL_L = ['#6b7891', '#5f8a00', '#b07d00', '#0a8a5a', '#007f8a'];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const HOME = { es: '/', en: '/en/', fr: '/fr/', it: '/it/', de: '/de/', nl: '/nl/', zh: '/zh/' };
+const HOME = { es: '/', en: '/en/', fr: '/fr/', it: '/it/', de: '/de/', nl: '/nl/', sv: '/sv/', zh: '/zh/' };
 const r05 = x => Math.round(x * 20) / 20;
 
 export async function widgetRoute(req, env, ctx, url) {
