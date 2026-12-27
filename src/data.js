@@ -298,3 +298,62 @@ export async function sun() {
   if (al.status === 'rejected' && !flares) throw new Error('NOAA no responde');
   return { alerts: alerts.slice(0, 6), alertsOk: al.status === 'fulfilled', flares };
 }
+
+// ---------- zona experta: rayos X (GOES), coronógrafo (SOHO LASCO C3), eyecciones y viento rápido (NASA DONKI) ----------
+const DONKI = 'https://kauai.ccmc.gsfc.nasa.gov/DONKI/WS/get/';
+export async function expert() {
+  const day = d => new Date(d).toISOString().slice(0, 10), now = Date.now(), q = `?startDate=${day(now - 10 * 864e5)}&endDate=${day(now + 864e5)}`;
+  const [xr, la, cm, hs] = await settle([
+    get(SW + 'json/goes/primary/xrays-1-day.json', 600, 'json', 8000), get(SW + 'products/animations/lasco-c3.json', 900, 'json', 8000),
+    get(DONKI + 'CME' + q, 1800, 'json', 10000), get(DONKI + 'HSS' + q, 1800, 'json', 10000)]);
+  const o = { st: { xr: xr.status === 'fulfilled' ? 1 : 0, lasco: la.status === 'fulfilled' ? 1 : 0, cme: cm.status === 'fulfilled' ? 1 : 0, hss: hs.status === 'fulfilled' ? 1 : 0 } };
+  if (Array.isArray(xr.value)) { // 0,1-0,8 nm, máximo de cada 10 min
+    const b = new Map();
+    for (const r of xr.value) { if (r.energy !== '0.1-0.8nm' || !(r.flux > 0)) continue; const t = Math.floor(Date.parse(r.time_tag) / 6e5) * 6e5; if (!(b.get(t) >= r.flux)) b.set(t, r.flux); }
+    o.xr = [...b].sort((a, c) => a[0] - c[0]);
+  }
+  if (Array.isArray(la.value) && la.value.length) { const u = la.value[la.value.length - 1].url; if (u) o.lasco = { u: new URL(u, SW).href, t: (u.match(/(\d{8})_(\d{4})/) || []).slice(1).join(' ') }; }
+  if (Array.isArray(cm.value)) o.cme = cm.value.map(c => {
+    const an = (c.cmeAnalyses || []).find(a => a.isMostAccurate) || (c.cmeAnalyses || [])[0] || {};
+    const en = (an.enlilList || []).filter(e => e.isEarthGB || e.estimatedShockArrivalTime).pop();
+    return { t: Date.parse(c.startTime + (/(Z|[+-]\d\d:?\d\d)$/.test(c.startTime || '') ? '' : 'Z')), v: an.speed || null, type: an.type || '', earth: en ? (en.estimatedShockArrivalTime ? 1 : (en.isEarthGB ? 2 : 0)) : 0,
+      arr: en && en.estimatedShockArrivalTime ? Date.parse(en.estimatedShockArrivalTime + (/(Z)$/.test(en.estimatedShockArrivalTime) ? '' : 'Z')) : null, kp: en ? (en.kp_90 || en.kp_135 || en.kp_180 || null) : null, link: c.link || null };
+  }).filter(c => isFinite(c.t)).sort((a, b) => b.t - a.t).slice(0, 8);
+  if (Array.isArray(hs.value)) o.hss = hs.value.map(h => ({ t: Date.parse(h.eventTime + (/(Z)$/.test(h.eventTime || '') ? '' : 'Z')), link: h.link || null })).filter(h => isFinite(h.t)).sort((a, b) => b.t - a.t).slice(0, 5);
+  if (!o.xr && !o.cme && !o.lasco) throw new Error('zona experta: sin datos');
+  return o;
+}
+
+// ---------- magnetómetros: Laponia y Finlandia (FMI, datos abiertos CC BY 4.0) y Alaska (USGS, dominio público) ----------
+const MAGST = [['Kevo', 69.76, 27.01], ['Kilpisjärvi', 69.06, 20.77], ['Ivalo', 68.56, 27.29], ['Muonio', 68.02, 23.53], ['Sodankylä', 67.37, 26.63], ['Pello', 66.90, 24.08], ['Ranua', 65.90, 26.41], ['Oulujärvi', 64.52, 27.23], ['Mekrijärvi', 62.77, 30.97], ['Hankasalmi', 62.25, 26.60], ['Nurmijärvi', 60.50, 24.65], ['Tartu', 58.26, 26.46]];
+export async function mag() {
+  const now = Date.now(), iso = t => new Date(t).toISOString().slice(0, 19) + 'Z';
+  const [fm, us] = await settle([
+    get(FMI + `fmi::observations::magnetometer::simple&starttime=${iso(now - 24 * 36e5)}&endtime=${iso(now)}&timestep=10`, 300, 'text', 12000),
+    Promise.all(['CMO', 'BRW'].map(id => get(`https://geomag.usgs.gov/ws/data/?id=${id}&elements=H&sampling_period=60&format=json&starttime=${iso(now - 24 * 36e5)}&endtime=${iso(now)}`, 300, 'json', 10000).then(j => [id, j]).catch(() => [id, null])))]);
+  const out = { st: { fmi: 0, usgs: 0 }, fmi: [], usgs: [] };
+  if (fm.status === 'fulfilled') {
+    const S = new Map();
+    for (const m of fm.value.matchAll(/<BsWfs:BsWfsElement[\s\S]*?<gml:pos>([\d.\-]+)\s+([\d.\-]+)\s*<\/gml:pos>[\s\S]*?<BsWfs:Time>([^<]+)<\/BsWfs:Time>[\s\S]*?<BsWfs:ParameterName>([^<]+)<\/BsWfs:ParameterName>[\s\S]*?<BsWfs:ParameterValue>([^<]+)<\/BsWfs:ParameterValue>/g)) {
+      const v = parseFloat(m[5]); if (!isFinite(v)) continue;
+      const k = m[1] + ',' + m[2]; if (!S.has(k)) S.set(k, { lat: +m[1], lon: +m[2], p: {} });
+      (S.get(k).p[m[4]] ||= []).push([Date.parse(m[3]), v]);
+    }
+    for (const s of S.values()) {
+      const near = MAGST.reduce((a, b) => (Math.hypot(b[1] - s.lat, b[2] - s.lon) < Math.hypot(a[1] - s.lat, a[2] - s.lon) ? b : a));
+      const key = Object.keys(s.p).find(x => /X$/i.test(x) || /^X/i.test(x)) || Object.keys(s.p)[0];
+      const ser = (s.p[key] || []).sort((a, b) => a[0] - b[0]);
+      if (ser.length > 10) out.fmi.push({ n: Math.hypot(near[1] - s.lat, near[2] - s.lon) < 0.3 ? near[0] : s.lat.toFixed(1) + ', ' + s.lon.toFixed(1), lat: s.lat, lon: s.lon, par: key, x: ser.map(([t, v]) => [t, Math.round(v * 10) / 10]) });
+    }
+    out.fmi.sort((a, b) => b.lat - a.lat); out.st.fmi = out.fmi.length ? 1 : 0;
+    if (!out.fmi.length) out.dbg = { fmiLen: fm.value.length, fmiHead: fm.value.slice(0, 300).replace(/\s+/g, ' ') };
+  }
+  if (us.status === 'fulfilled') for (const [id, j] of us.value) {
+    if (!j) continue; const times = j.times || [], vals = ((j.values || []).find(v => v.id === 'H') || (j.values || [])[0] || {}).values || [];
+    const ser = []; for (let i = 0; i < times.length; i += 10) { const v = vals[i]; if (v != null && isFinite(v)) ser.push([Date.parse(times[i]), Math.round(v * 10) / 10]); }
+    if (ser.length > 10) out.usgs.push({ n: id === 'CMO' ? 'College (Fairbanks)' : 'Utqiaġvik (Barrow)', id, x: ser });
+  }
+  out.st.usgs = out.usgs.length ? 1 : 0;
+  if (!out.fmi.length && !out.usgs.length) { const e = new Error('magnetómetros: sin datos ' + JSON.stringify(out.dbg || {})); throw e; }
+  return out;
+}
