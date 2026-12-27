@@ -300,13 +300,13 @@ export async function sun() {
 }
 
 // ---------- zona experta: rayos X (GOES), coronógrafo (SOHO LASCO C3), eyecciones y viento rápido (NASA DONKI) ----------
-const DONKI = 'https://kauai.ccmc.gsfc.nasa.gov/DONKI/WS/get/';
+const DONKI = 'https://ccmc.gsfc.nasa.gov/DONKI/WS/get/'; // antes kauai.ccmc.gsfc.nasa.gov (mudado en 2026)
 export async function expert() {
   const day = d => new Date(d).toISOString().slice(0, 10), now = Date.now(), q = `?startDate=${day(now - 10 * 864e5)}&endDate=${day(now + 864e5)}`;
   const [xr, la, cm, hs] = await settle([
     get(SW + 'json/goes/primary/xrays-1-day.json', 600, 'json', 8000), get(SW + 'products/animations/lasco-c3.json', 900, 'json', 8000),
     get(DONKI + 'CME' + q, 1800, 'json', 10000), get(DONKI + 'HSS' + q, 1800, 'json', 10000)]);
-  const o = { st: { xr: xr.status === 'fulfilled' ? 1 : 0, lasco: la.status === 'fulfilled' ? 1 : 0, cme: cm.status === 'fulfilled' ? 1 : 0, hss: hs.status === 'fulfilled' ? 1 : 0 } };
+  const o = { err: [cm, hs].filter(x => x.status === 'rejected').map(x => String(x.reason && x.reason.message || x.reason).slice(0, 120)), st: { xr: xr.status === 'fulfilled' ? 1 : 0, lasco: la.status === 'fulfilled' ? 1 : 0, cme: cm.status === 'fulfilled' ? 1 : 0, hss: hs.status === 'fulfilled' ? 1 : 0 } };
   if (Array.isArray(xr.value)) { // 0,1-0,8 nm, máximo de cada 10 min
     const b = new Map();
     for (const r of xr.value) { if (r.energy !== '0.1-0.8nm' || !(r.flux > 0)) continue; const t = Math.floor(Date.parse(r.time_tag) / 6e5) * 6e5; if (!(b.get(t) >= r.flux)) b.set(t, r.flux); }
@@ -330,7 +330,7 @@ export async function mag() {
   const now = Date.now(), iso = t => new Date(t).toISOString().slice(0, 19) + 'Z';
   const [fm, us] = await settle([
     get(FMI + `fmi::observations::magnetometer::simple&starttime=${iso(now - 24 * 36e5)}&endtime=${iso(now)}&timestep=10`, 300, 'text', 12000),
-    Promise.all(['CMO', 'BRW'].map(id => get(`https://geomag.usgs.gov/ws/data/?id=${id}&elements=H&sampling_period=60&format=json&starttime=${iso(now - 24 * 36e5)}&endtime=${iso(now)}`, 300, 'json', 10000).then(j => [id, j]).catch(() => [id, null])))]);
+    Promise.all(['CMO', 'BRW'].map(id => get(`https://geomag.usgs.gov/ws/data/?id=${id}&type=variation&elements=H&sampling_period=60&format=json&starttime=${iso(now - 24 * 36e5)}&endtime=${iso(now)}`, 300, 'json', 10000).then(j => [id, j]).catch(e => [id, null, String(e.message || e)])))]);
   const out = { st: { fmi: 0, usgs: 0 }, fmi: [], usgs: [] };
   if (fm.status === 'fulfilled') {
     const S = new Map();
@@ -348,8 +348,8 @@ export async function mag() {
     out.fmi.sort((a, b) => b.lat - a.lat); out.st.fmi = out.fmi.length ? 1 : 0;
     if (!out.fmi.length) out.dbg = { fmiLen: fm.value.length, fmiHead: fm.value.slice(0, 300).replace(/\s+/g, ' ') };
   }
-  if (us.status === 'fulfilled') for (const [id, j] of us.value) {
-    if (!j) continue; const times = j.times || [], vals = ((j.values || []).find(v => v.id === 'H') || (j.values || [])[0] || {}).values || [];
+  if (us.status === 'fulfilled') for (const [id, j, err] of us.value) {
+    if (!j) { (out.dbgUs ||= []).push(id + ': ' + err); continue; } const times = j.times || [], vals = ((j.values || []).find(v => v.id === 'H') || (j.values || [])[0] || {}).values || [];
     const ser = []; for (let i = 0; i < times.length; i += 10) { const v = vals[i]; if (v != null && isFinite(v)) ser.push([Date.parse(times[i]), Math.round(v * 10) / 10]); }
     if (ser.length > 10) out.usgs.push({ n: id === 'CMO' ? 'College (Fairbanks)' : 'Utqiaġvik (Barrow)', id, x: ser });
   }
