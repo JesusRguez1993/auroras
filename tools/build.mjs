@@ -488,7 +488,7 @@ function homeNew(l) {
 <p class="mute small">${esc(T.note)}</p><p id="seenMsg" role="status"></p>
 <div class="row"><button type="button" id="seenSend">${esc(T.send)}</button><button type="button" class="alt" id="seenClose">${esc(T.close)}</button></div>
 </form></dialog>
-<script type="application/json" id="hxData">${JSON.stringify({ T, dests, kpT: KP[l].live, regions: KP[l].regions, P: Object.fromEntries(Object.entries(PASS[l] || PASS.en).map(([k, v]) => [k, typeof v === 'function' ? v('{a}', '{p}') : v])) }).replace(/</g, '\\u003c')}</script>`;
+<script type="application/json" id="hxData">${JSON.stringify({ T, dests, kpT: KP[l].live, regions: KP[l].regions, P: (Q => ({ ...Object.fromEntries(Object.entries(Q).filter(([, v]) => typeof v === 'string')), n11: Q.n(1, 1), nA1: Q.n('{a}', 1), n: Q.n('{a}', '{p}') }))(PASS[l] || PASS.en) }).replace(/</g, '\\u003c')}</script>`;
   return { top, after, pre: `<script defer src="/home.js?v=${V}"></script>` };
 }
 

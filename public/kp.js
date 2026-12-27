@@ -66,9 +66,11 @@
       const d = await (await fetch('/api/expert', { cache: 'no-store' })).json();
       if (d.xr && d.xr.length > 5) { const last = d.xr[d.xr.length - 1][1]; $('xrChart').innerHTML = svgLine(d.xr.map(([t, f]) => [t, Math.log10(f)]), { min: -8, max: -3, grid: [[-8, 'A'], [-7, 'B'], [-6, 'C'], [-5, 'M'], [-4, 'X']], col: last >= 1e-5 ? '#ff9f1c' : '#f7b267' }) + `<p class="small"><b>${esc(X.now)}: ${cls(last)}</b></p>`; }
       if (d.lasco) { $('lascoImg').src = d.lasco.u; }
-      if (d.st && d.st.cme) $('cmeList').innerHTML = !d.cme || !d.cme.length ? `<p class="mute small">${esc(X.cmeNone)}</p>` : d.cme.map(c => {
-        const head = c.earth === 1 && c.arr ? X.cmeEarth.replace('{d}', dt(c.arr)) : c.earth === 2 ? X.cmeGlance : c.v ? X.cmeNo : X.cmeUnk;
-        return `<div class="cme${c.earth ? ' e' + c.earth : ''}"><b>${esc(head)}</b><span class="mute small">${dt(c.t)}${c.v ? ' · ' + Math.round(c.v) + ' km/s' : ''}${c.kp ? ' · ' + esc(X.cmeKp.replace('{k}', c.kp)) : ''}${c.link ? ` · <a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(X.open)}</a>` : ''}</span></div>`; }).join('');
+      if (d.st && d.st.cme) {
+        const all = d.cme || [], hit = all.filter(c => c.earth), rest = all.length - hit.length;
+        const row = c => `<div class="cme e${c.earth}"><b>${esc(c.earth === 1 && c.arr ? X.cmeEarth.replace('{d}', dt(c.arr)) : X.cmeGlance)}</b><span class="mute small">${dt(c.t)}${c.v ? ' · ' + Math.round(c.v) + ' km/s' : ''}${c.kp ? ' · ' + esc(X.cmeKp.replace('{k}', c.kp)) : ''}${c.link ? ` · <a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(X.open)}</a>` : ''}</span></div>`;
+        $('cmeList').innerHTML = !all.length ? `<p class="mute small">${esc(X.cmeNone)}</p>` : hit.map(row).join('') + (rest ? `<p class="small">${esc((hit.length ? X.cmeOthers : X.cmeAllNo).replace('{n}', rest))}</p>` : '');
+      }
       else $('cmeList').innerHTML = `<p class="mute small">${esc(L.err)}</p>`;
       if (d.st && d.st.hss) $('hssList').innerHTML = !d.hss || !d.hss.length ? `<p class="mute small">${esc(X.hssNone)}</p>` : `<ul>${d.hss.map(h => `<li>${esc(X.hssAt)}: ${dt(h.t)}</li>`).join('')}</ul>`;
     } catch (e) { $('cmeList').innerHTML = `<p class="mute small">${esc(L.err)}</p>`; }
@@ -97,15 +99,15 @@
       if (!es.some(e => e.isIntersecting)) return; io.disconnect();
       const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/vendor/maplibre-gl.css'; document.head.appendChild(css);
       if (!window.maplibregl) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = '/vendor/maplibre-gl.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
-      const map = new maplibregl.Map({ container: el, style: 'https://tiles.openfreemap.org/styles/dark', center: [15, 62], zoom: 1.4, attributionControl: { compact: true } });
+      const map = new maplibregl.Map({ container: el, style: 'https://tiles.openfreemap.org/styles/dark', center: [15, 62], zoom: el.clientWidth < 600 ? 0.4 : 1, attributionControl: { compact: true } });
       map.on('style.load', async () => {
         try { map.setProjection({ type: 'globe' }); } catch (e) {}
         try {
           const s = await (await fetch('/api/space')).json();
           const fc = { type: 'FeatureCollection', features: (s.ov || []).filter(p => p[2] >= 3).map(([lo, la, v]) => ({ type: 'Feature', properties: { v }, geometry: { type: 'Point', coordinates: [lo > 180 ? lo - 360 : lo, la] } })) };
           map.addSource('ov', { type: 'geojson', data: fc });
-          map.addLayer({ id: 'ov', type: 'heatmap', source: 'ov', paint: { 'heatmap-weight': ['interpolate', ['linear'], ['get', 'v'], 3, 0.15, 30, 1], 'heatmap-intensity': 1.1, 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 6, 3, 18, 5, 40], 'heatmap-opacity': 0.85,
-            'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.2, 'rgba(43,214,140,.45)', 0.5, '#2bd68c', 0.75, '#ffe628', 1, '#ff4d6d'] } });
+          map.addLayer({ id: 'ov', type: 'circle', source: 'ov', paint: { 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 1.3, 2, 3.2, 4, 11, 6, 40], 'circle-blur': 0.6,
+            'circle-color': ['interpolate', ['linear'], ['get', 'v'], 3, '#2bd68c', 15, '#c8ff3c', 30, '#ffe628', 50, '#ff4d6d'], 'circle-opacity': ['interpolate', ['linear'], ['get', 'v'], 3, 0.25, 20, 0.7, 50, 0.9] } });
         } catch (e) {}
       });
       let spin = true; const rot = () => { if (!spin) return; const c = map.getCenter(); map.easeTo({ center: [c.lng + 8, c.lat], duration: 1000, easing: t => t }); };
