@@ -12,21 +12,22 @@ export const MASTER_EN = {
     ['m9', 'Case study: from the data to going out (or not) tonight', 'Everything together'],
   ],
   master: syllabus => ({
-    title: 'Aurora masterclass: learn to read the data like an expert, step by step',
+    title: 'Aurora masterclass: how to understand the northern lights and read the forecast',
     short: 'Aurora masterclass (free course)',
-    desc: 'Free 9-lesson course to understand every aurora data point: Kp, solar wind, Bz, flares, CMEs, coronal holes, magnetometers and the auroral oval.',
+    desc: 'Free course to understand the northern lights and learn how to read an aurora forecast: Kp index, solar wind, Bz, flares, CMEs, coronal holes and magnetometers.',
     lead: 'Want to become an aurora expert? In nine short lessons this course teaches you to read every number on our live Kp page. No formulas, plenty of examples. By the end you will know why one night at Kp 3 can be spectacular and another at Kp 5 a flop, and you will decide for yourself whether to go out.',
     sec: [
+      { h: 'What you will learn', p: ['How to really understand the northern lights: why they form, how to read the Kp index, how to read solar wind and Bz, what a flare or a coronal mass ejection means, what a magnetometer is for and how to read the oval map. In short: how to read an aurora forecast and decide whether to go out tonight.'] },
       { h: 'Who this course is for', p: ['Anyone who has opened an aurora website and stared at numbers without knowing what they mean. No physics needed. If you can read a weather forecast, you can do this.', 'It also works if you know the basics (high Kp is good) and want to go further: why the aurora explodes at 11:10 pm and not at 9 pm, or why a huge flare sometimes brings nothing.', 'On the group trips we coordinate to Lapland this was the conversation every night. Here it is in order, so you can learn it in an afternoon.'] },
       { h: 'The syllabus', p: ['Each lesson is about a 5-minute read and ends with the exact data point you can watch live on our site. Follow them in order: each builds on the previous one.'], table: syllabus('en') },
       { h: 'How to get the most out of it', p: ['Open the {kp} in another tab while you read. When a lesson mentions a data point, find it there and see what it shows right now. That turns reading into recognising.', 'Short on time? Read lesson 1 (the full chain), lesson 3 (Bz) and lesson 9 (the case study). Those three already put you ahead of most people.', 'And remember: the most important factor for seeing an aurora does not come from space. It is clouds. No Kp helps under an overcast sky.'] },
       { h: 'Three levels', p: ['The course is split into three blocks so you know where you are:'], ul: ['Level 1, understand: lessons 1 and 2. What an aurora is, what Kp measures and what official alerts mean.', 'Level 2, anticipate: lessons 3 to 6. What happens on the Sun and in the solar wind hours or days before an aurora.', 'Level 3, hunt: lessons 7 to 9. How to know the aurora is happening now and how to turn it all into a decision.'] },
       { h: 'What it will NOT teach you', p: ['We do not promise you will always be right. Nobody can: aurora forecasts beyond a few hours carry a lot of uncertainty, and every lesson says so. What you will get is an understanding of that uncertainty, knowing when a forecast is solid and when it is a coin toss, and not missing a good night because you could not read the signs.', 'You also do not need to check every number every night. To decide whether to go out, our % per destination already combines the essentials. This course is for understanding what is behind it and for the nights you want to fine-tune.'] },
     ],
-    faq: [['Is the aurora masterclass free?', 'Yes. Nine free lessons, no sign-up and no ads inside the text.'], ['Do I need to know physics?', 'No. It is written for travellers. There are a few numbers, always explained with examples.'], ['Where do I start if I am short on time?', 'Read lesson 1, lesson 3 (Bz) and lesson 9 (the case study).'], ['Where can I see the data it talks about?', 'On our live Kp index page: NOAA alerts, solar wind, X-rays, CMEs, magnetometers and the 3D oval.']],
+    faq: [['How do you understand the northern lights?', 'By following the chain from the Sun to your sky: what leaves the Sun, the solar wind that carries it, Earth\'s magnetic field that lets it in and the oval where it glows. Lesson 1 explains it in 5 minutes.'], ['How do you read an aurora forecast?', 'Check clouds, darkness and Moon first, then forecast Kp and alerts, then Bz and solar wind, and finally magnetometers. That is the routine in lesson 9.'], ['Where can I learn about the aurora for free?', 'This masterclass is free: nine short lessons with tables and examples to understand every forecast data point.'], ['Is the aurora masterclass free?', 'Yes. Nine free lessons, no sign-up and no ads inside the text.'], ['Do I need to know physics?', 'No. It is written for travellers. There are a few numbers, always explained with examples.'], ['Where do I start if I am short on time?', 'Read lesson 1, lesson 3 (Bz) and lesson 9 (the case study).'], ['Where can I see the data it talks about?', 'On our live Kp index page: NOAA alerts, solar wind, X-rays, CMEs, magnetometers and the 3D oval.']],
   }),
   m1: () => ({
-    title: 'Masterclass lesson 1: from the Sun to your sky, the journey of an aurora',
+    title: 'Lesson 1: how the northern lights form, from the Sun to your sky',
     short: 'Lesson 1: from the Sun to your sky',
     desc: 'First lesson of the aurora masterclass: the full chain from the Sun to your sky and which forecast data point measures each step.',
     lead: 'Lesson 1 of 9. Before looking at any number it helps to have the whole map. An aurora is the last step of a chain that starts on the Sun and ends over your head. Every forecast number measures one link of that chain. Understand the chain and you understand the forecast.',
@@ -45,7 +46,7 @@ export const MASTER_EN = {
     faq: [['What causes an aurora?', 'Solar wind particles entering through Earth\'s magnetic field and making the air glow 100-300 km up.'], ['How long does it take for what leaves the Sun to arrive?', 'Flare light, 8 minutes. A coronal mass ejection, 1 to 4 days. Normal solar wind, about 4 or 5 days.'], ['Which data point best tells me there is an aurora now?', 'Magnetometers and the solar wind Bz, because they measure what is already arriving.']],
   }),
   m2: () => ({
-    title: 'Masterclass lesson 2: Kp, the G scale and NOAA\'s official alerts',
+    title: 'Lesson 2: how to read the Kp index, the G scale and NOAA alerts',
     short: 'Lesson 2: Kp, G scale and alerts',
     desc: 'Second lesson of the aurora masterclass: what Kp measures, how it differs from Hp30, what the G scale is and how to read NOAA watches, warnings and alerts.',
     lead: 'Lesson 2 of 9. Kp is the number everyone checks and hardly anyone fully understands. Here you will see what it really measures, why it always lags a bit and how the G scale and NOAA\'s official alerts, which we show on our page, fit with it.',
@@ -65,7 +66,7 @@ export const MASTER_EN = {
     faq: [['What Kp do I need to see the aurora?', 'In northern Lapland or Iceland, 2-3. In Scotland or southern Scandinavia, 5. In England or Germany, 7. In Spain, 8 or 9.'], ['What is the difference between Kp and Hp30?', 'Both measure magnetic disturbance, Kp in 3-hour blocks and Hp30 in 30-minute blocks, so Hp30 reacts sooner.'], ['What is a NOAA alert?', 'A bulletin saying a given Kp has been reached. A watch warns days ahead; a warning, hours ahead.']],
   }),
   m3: (s, l1Chart) => ({
-    title: 'Masterclass lesson 3: solar wind and Bz, the number that rules the next hour',
+    title: 'Lesson 3: how to read solar wind and Bz for the aurora',
     short: 'Lesson 3: solar wind and Bz',
     desc: 'Third lesson of the aurora masterclass: solar wind speed, density and Bz, which values are good and how much warning they give you.',
     lead: 'Lesson 3 of 9. If you could check only one space number to know whether there will be an aurora in the next hour, it would be Bz. Here you will learn what it is, why a negative number is good news and how to combine it with solar wind speed and density.',
@@ -84,7 +85,7 @@ export const MASTER_EN = {
     faq: [['What is Bz for auroras?', 'The north-south component of the solar wind\'s magnetic field. When negative (southward), energy enters Earth\'s field and there is more aurora.'], ['What Bz is good for seeing the aurora?', 'Below -5 nT for half an hour or more already gives good activity in Lapland. Below -10 nT sustained pushes the oval south.'], ['How much warning does L1 solar wind data give?', 'Between 15 and 60 minutes, depending on wind speed.']],
   }),
   m4: () => ({
-    title: 'Masterclass lesson 4: solar flares and X-rays, what they mean and what they do not',
+    title: 'Lesson 4: what a solar flare is and how to read X-ray classes A to X',
     short: 'Lesson 4: flares and X-rays',
     desc: 'Fourth lesson of the aurora masterclass: what a solar flare is, classes A, B, C, M and X, how to read the X-ray chart and why a flare alone does not bring auroras.',
     lead: 'Lesson 4 of 9. Every big flare brings headlines about auroras. Often nothing arrives. Here you will see what a flare is, how it is measured and what has to happen next for it to end up as an aurora.',
@@ -101,7 +102,7 @@ export const MASTER_EN = {
     faq: [['Do solar flares cause auroras?', 'Not directly. What can cause them is the coronal mass ejection that sometimes comes with the flare, if it heads for Earth.'], ['What does an X-class flare mean?', 'One of the strongest: ten times an M1 in X-rays. It may come with an ejection, but not always.'], ['How long does a flare take to arrive?', 'Its light, about 8 minutes. An associated ejection, 1 to 4 days.']],
   }),
   m5: (s, l1Chart, cmeChart) => ({
-    title: 'Masterclass lesson 5: coronal mass ejections, when they arrive and how far to trust it',
+    title: 'Lesson 5: what a coronal mass ejection is and when it reaches Earth',
     short: 'Lesson 5: coronal mass ejections',
     desc: 'Fifth lesson of the aurora masterclass: what a coronal mass ejection is, how it looks in the coronagraph, how long it takes to arrive by speed and why arrival times miss.',
     lead: 'Lesson 5 of 9. The big aurora storms, the ones seen from Spain or Italy, almost always come from a coronal mass ejection. Here you will learn to recognise them, work out when they arrive and not trust the exact hour too much.',
@@ -118,7 +119,7 @@ export const MASTER_EN = {
     faq: [['What is a coronal mass ejection?', 'A huge cloud of particles and magnetic field launched by the Sun. If it reaches Earth with a southward field, it causes storms and strong auroras.'], ['How long does a CME take to reach Earth?', 'It depends on speed: at 500 km/s about three and a half days; at 1,000 km/s under 2 days; the fastest, under a day.'], ['Is the forecast arrival time reliable?', 'Only roughly: it usually misses by several hours. The jump in the solar wind confirms the arrival.']],
   }),
   m6: () => ({
-    title: 'Masterclass lesson 6: coronal holes and the 27-day rule',
+    title: 'Lesson 6: what a coronal hole is and why auroras return every 27 days',
     short: 'Lesson 6: coronal holes',
     desc: 'Sixth lesson of the aurora masterclass: what a coronal hole is, how it looks in the Sun image, what auroras its fast wind brings and why they repeat every 27 days.',
     lead: 'Lesson 6 of 9. Not every aurora comes from an explosion. Many good nights in Lapland are brought by coronal holes: regions of the Sun that leak fast wind continuously. Best of all, they are fairly predictable.',
@@ -134,7 +135,7 @@ export const MASTER_EN = {
     faq: [['What is a coronal hole?', 'A region of the Sun with an open magnetic field where fast solar wind escapes. It looks dark in ultraviolet images.'], ['Do coronal holes bring auroras?', 'Yes. Their fast wind often gives Kp 4 or 5 for a day or two, ideal for Lapland, Tromsø or Iceland.'], ['Why do auroras repeat every 27 days?', 'Because the Sun turns once every 27 days as seen from Earth and large coronal holes last for months.']],
   }),
   m7: () => ({
-    title: 'Masterclass lesson 7: magnetometers, watching the aurora live from the ground',
+    title: 'Lesson 7: how to read a magnetometer to know if there is an aurora now',
     short: 'Lesson 7: magnetometers',
     desc: 'Seventh lesson of the aurora masterclass: what a magnetometer measures, how to read its charts, what a substorm is and how to use our live Lapland notice.',
     lead: 'Lesson 7 of 9. Everything so far is forecasting. Magnetometers do not forecast: they measure. When a strong aurora passes over a station, its chart plunges. It is the closest thing to seeing the Lapland sky from home.',
@@ -153,7 +154,7 @@ export const MASTER_EN = {
     faq: [['What is an aurora magnetometer?', 'An instrument measuring the magnetic field on the ground. When a strong aurora passes overhead, its chart drops by hundreds of nanotesla.'], ['What is a substorm?', 'The moment stored energy is released at once and the aurora goes from a calm arc to dancing curtains. It lasts 10 to 30 minutes and can repeat.'], ['How many nT indicate an aurora?', 'Over 100 nT usually means activity above the station; over 300, strong aurora overhead.']],
   }),
   m8: () => ({
-    title: 'Masterclass lesson 8: the auroral oval, the map, the globe and how far south it reaches',
+    title: 'Lesson 8: what the auroral oval is and how to read the forecast map',
     short: 'Lesson 8: the auroral oval',
     desc: 'Eighth lesson of the aurora masterclass: what the auroral oval is, how to read the OVATION probability map and the 3D globe, and where you can see an aurora that is not overhead.',
     lead: 'Lesson 8 of 9. Auroras do not appear just anywhere: they form a ring around the magnetic pole. Knowing where that ring is tonight, and where it can be seen from, is the difference between driving 30 minutes to the right place and staring at an empty sky.',
@@ -169,7 +170,7 @@ export const MASTER_EN = {
     faq: [['What is the auroral oval?', 'The ring around the magnetic pole where auroras appear. It widens southwards when activity rises.'], ['What is OVATION?', 'NOAA\'s model that uses solar wind measured in space to calculate the probability of aurora at each point for the next hour.'], ['Can I see an aurora that is not overhead?', 'Yes. An intense aurora can be seen low on the northern horizon several hundred kilometres south of the oval.']],
   }),
   m9: () => ({
-    title: 'Masterclass lesson 9: case study, from the data to going out (or not) tonight',
+    title: 'Lesson 9: how to tell if there will be northern lights tonight, a case study',
     short: 'Lesson 9: case study',
     desc: 'Final lesson of the aurora masterclass: the order to check the data, a decision table for what you see and a final review with questions to test what you learned.',
     lead: 'Lesson 9 of 9. You now know each data point on its own. Time to put them together. This is the routine we follow, in the order we follow it, and what we do depending on what we see. At the end there is a quiz to check you have got it.',
