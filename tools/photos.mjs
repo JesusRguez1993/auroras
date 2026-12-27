@@ -84,7 +84,7 @@ export const GUIDE_PH = {
 };
 // Grupos de guías (índice de guías y portada)
 export const GUIDE_GROUPS = [
-  { id: 'master', ids: ['master', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9'], h: { es: 'Máster en auroras: aprende a leer los datos', en: 'Aurora masterclass: learn to read the data' } },
+  { id: 'master', ids: ['master'], h: { es: 'Máster en auroras: curso gratis', en: 'Aurora masterclass: free course' } },
   { id: 'entender', ids: ['esta-noche', 'que-es', 'epoca', 'kp', 'bz', 'noaa', 'simple-vista', 'foto', 'austral'], h: { es: 'Entender las auroras', en: 'Understanding the aurora', fr: 'Comprendre les aurores', it: 'Capire l\'aurora', de: 'Polarlichter verstehen', zh: '了解极光' } },
   { id: 'datos', ids: ['calendario', 'equinoccio', 'tormentas', 'escala-g', 'luna'], h: { es: 'Con datos: 30 años de auroras', en: 'By the numbers: 30 years of aurora', fr: 'En chiffres', it: 'In cifre', de: 'In Zahlen', zh: '数据' } },
   { id: 'preparar', ids: ['noches', 'ropa', 'checklist', 'otono', 'verano', 'avion', 'crucero', 'excursion', 'ninos'], h: { es: 'Preparar el viaje', en: 'Planning your trip', fr: 'Préparer le voyage', it: 'Preparare il viaggio', de: 'Die Reise planen', zh: '准备旅行' } },

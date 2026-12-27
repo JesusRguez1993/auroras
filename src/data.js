@@ -372,7 +372,7 @@ export async function webcams(key, lat, lon, raw) {
   if (raw) return { raw: (j.webcams || []).map(w => [w.status, cat(w).join(','), String(w.title || '')]) };
   return { list: (j.webcams || []).filter(w => w.status === 'active' && w.images && w.images.current && w.images.current.preview)
     .map(w => ({ w, c: cat(w) }))
-    .filter(({ w, c }) => !c.some(x => BAD.has(x)) && !ROAD.test(String(w.title || '')) && c.some(x => x in GOOD))
+    .filter(({ w, c }) => !c.some(x => BAD.has(x)) && !ROAD.test(String(w.title || '')) && !/tie\s?\d|vegur|kryss|tienpinta|vägen|veien|tunnel/i.test(String(w.title || '')) && c.some(x => x in GOOD))
     .map(o => ({ ...o, s: Math.max(...o.c.map(x => GOOD[x] ?? 0)) }))
     .sort((a, b) => b.s - a.s).slice(0, 12)
     .map(({ w, c }) => ({

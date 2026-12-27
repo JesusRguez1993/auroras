@@ -13,7 +13,7 @@ const cmeChart = (l, title) => { const v = [500, 800, 1000, 1500, 2000, 3000]; r
 const l1Chart = (l, title) => { const v = [300, 400, 500, 600, 800, 1000]; return bars({ labels: v.map(x => x + ''), series: [v.map(x => Math.round(1.5e6 / x / 60))], colors: [C2], unit: ' min', title }); };
 const syllabus = l => {
   const rows = (l === 'es' ? ES : MASTER_EN).lessons;
-  return { head: l === 'es' ? ['Lección', 'Qué aprendes'] : ['Lesson', 'What you learn'], rows: rows.map(r => [`{guide:${r[0]}}`, r[1]]) };
+  return { head: l === 'es' ? ['Lección', 'Qué aprendes'] : ['Lesson', 'What you learn'], rows: rows.map(r => [`{lesson:${r[0]}}`, r[1]]) };
 };
 
 const ES = {
@@ -33,19 +33,19 @@ const ES = {
 const MASTER = {
   id: 'master', dests: [], slug: { es: 'master-auroras', en: 'aurora-masterclass' },
   es: {
-    title: 'Máster en auroras: cómo entender las auroras y leer su previsión paso a paso',
+    title: 'Máster en auroras: curso gratis para entender las auroras y su previsión',
+    h1: 'Máster en auroras: aprende a entender las auroras',
     short: 'Máster en auroras (curso gratis)',
     desc: 'Curso gratis para entender las auroras boreales y aprender a interpretar su previsión: índice Kp, viento solar, Bz, llamaradas, eyecciones, agujeros coronales y magnetómetros.',
-    lead: '¿Quieres ser experto en auroras? Este curso te enseña, en nueve lecciones cortas, a leer todos los datos que ves en nuestra página del índice Kp. Sin fórmulas y con ejemplos. Al terminar sabrás por qué una noche con Kp 3 puede ser espectacular y otra con Kp 5 un fracaso, y decidirás tú solo si merece la pena salir.',
+    lead: '¿Quieres entender las auroras boreales y saber leer su previsión? Este curso gratuito lo tiene todo en esta página: nueve lecciones cortas, de lo más básico a lo que miran los expertos. Pulsa en cada una para abrirla. Sin fórmulas y con ejemplos: al terminar sabrás por qué una noche con Kp 3 puede ser espectacular y otra con Kp 5 un fracaso, y decidirás tú si merece la pena salir.',
     sec: [
       { h: 'Qué vas a aprender', p: ['Cómo entender las auroras boreales de verdad: por qué se forman, cómo interpretar el índice Kp, cómo leer el viento solar y el Bz, qué significa una llamarada o una eyección de masa coronal, para qué sirve un magnetómetro y cómo leer el mapa del óvalo. En resumen: cómo leer una previsión de auroras y decidir si salir esta noche.'] },
       { h: 'Para quién es este máster', p: ['Para cualquiera que haya abierto una web de auroras y se haya quedado mirando números sin saber qué significan. No hace falta saber física. Si sabes leer un parte del tiempo, puedes con esto.', 'También sirve si ya sabes lo básico (que el Kp alto es bueno) y quieres dar el salto: entender por qué la aurora explota a las 23:10 y no a las 21:00, o por qué una llamarada enorme a veces no trae nada.', 'En los viajes en grupo que coordinamos a Laponia, esta era la conversación de cada noche. Aquí la hemos ordenado para que la puedas aprender en una tarde.'] },
-      { h: 'El temario', p: ['Cada lección dura unos 5 minutos de lectura y termina con el dato concreto que puedes mirar en directo en nuestra web. Te recomendamos seguirlas en orden: cada una se apoya en la anterior.'], table: syllabus('es') },
+      { h: 'El temario', p: ['Las nueve lecciones están aquí debajo, en esta misma página. Cada una se lee en unos 5 minutos y termina con el dato concreto que puedes mirar en directo en nuestra web. Te recomendamos seguirlas en orden: cada una se apoya en la anterior. Pulsa en una lección de la tabla para ir directo a ella.'], table: syllabus('es') },
       { h: 'Cómo sacarle partido', p: ['Abre el {kp} en otra pestaña mientras lees. Cuando una lección hable de un dato, búscalo allí y mira qué marca ahora mismo. Así lo que lees se convierte en algo que reconoces.', 'Si tienes poco tiempo, lee la lección 1 (la cadena completa), la 3 (el Bz) y la 9 (el caso práctico). Con esas tres ya decides mejor que la mayoría.', 'Y recuerda: el dato más importante para ver una aurora no viene del espacio. Son las nubes. Ningún Kp sirve con el cielo tapado.'] },
       { h: 'Los tres niveles', p: ['Lo hemos dividido en tres bloques para que sepas dónde estás:'], ul: ['Nivel 1, entender: lecciones 1 y 2. Qué es una aurora, qué mide el Kp y qué significan los avisos oficiales.', 'Nivel 2, anticipar: lecciones 3 a 6. Lo que pasa en el Sol y en el viento solar horas o días antes de la aurora.', 'Nivel 3, cazar: lecciones 7 a 9. Cómo saber que la aurora está pasando ahora y cómo juntarlo todo en una decisión.'] },
-      { h: 'Lo que NO te va a enseñar', p: ['No te prometemos acertar siempre. Nadie puede: la previsión de auroras a más de unas horas tiene mucha incertidumbre, y lo decimos en cada lección. Lo que sí conseguirás es entender esa incertidumbre, saber cuándo una previsión es fiable y cuándo es una moneda al aire, y no perderte una noche buena por no saber leer las señales.', 'Tampoco necesitas mirar todos los datos cada noche. Para salir o no, nuestro % por destino ya junta lo esencial. Este máster es para entender lo que hay detrás y para las noches en que quieres afinar.'] },
     ],
-    faq: [['¿Cómo se entienden las auroras boreales?', 'Siguiendo la cadena del Sol a tu cielo: lo que sale del Sol, el viento solar que lo trae, el campo magnético de la Tierra que lo deja entrar y el óvalo donde brilla. La lección 1 lo explica en 5 minutos.'], ['¿Cómo se interpreta una previsión de auroras?', 'Mirando en orden nubes, oscuridad y luna, después el Kp previsto y los avisos, luego el Bz y el viento solar, y por último los magnetómetros. Es la rutina de la lección 9.'], ['¿Dónde aprender sobre auroras gratis?', 'Este máster es gratuito: nueve lecciones cortas, con tablas y ejemplos, para entender cada dato de la previsión.'], ['¿El máster en auroras es gratis?', 'Sí. Son nueve lecciones gratuitas, sin registro ni anuncios dentro del texto.'], ['¿Necesito saber física para entenderlo?', 'No. Está escrito para viajeros. Hay alguna cifra, pero siempre explicada con ejemplos.'], ['¿Por dónde empiezo si tengo poco tiempo?', 'Lee la lección 1, la 3 (el Bz) y la 9 (el caso práctico).'], ['¿Dónde veo los datos de los que habla?', 'En nuestra página del índice Kp en directo: avisos de NOAA, viento solar, rayos X, eyecciones, magnetómetros y el óvalo en 3D.']],
+    faq: [['¿Cómo se entienden las auroras boreales?', 'Siguiendo la cadena del Sol a tu cielo: lo que sale del Sol, el viento solar que lo trae, el campo magnético de la Tierra que lo deja entrar y el óvalo donde brilla. La lección 1 lo explica en 5 minutos.'], ['¿Cómo se interpreta una previsión de auroras?', 'Mirando en orden nubes, oscuridad y luna, después el Kp previsto y los avisos, luego el Bz y el viento solar, y por último los magnetómetros. Es la rutina de la lección 9.'], ['¿Dónde aprender sobre auroras gratis?', 'Este máster es gratuito: nueve lecciones cortas, con tablas y ejemplos, para entender cada dato de la previsión.'], ['¿El máster en auroras es gratis?', 'Sí. Son nueve lecciones gratuitas en una sola página, sin registro.'], ['¿Necesito saber física para entenderlo?', 'No. Está escrito para viajeros. Hay alguna cifra, pero siempre explicada con ejemplos.'], ['¿Por dónde empiezo si tengo poco tiempo?', 'Lee la lección 1, la 3 (el Bz) y la 9 (el caso práctico).'], ['¿Dónde veo los datos de los que habla?', 'En nuestra página del índice Kp en directo: avisos de NOAA, viento solar, rayos X, eyecciones, magnetómetros y el óvalo en 3D.']],
   },
 };
 
@@ -241,21 +241,31 @@ const M9 = {
       { h: 'Un consejo de quien lo ha vivido', p: ['En los viajes en grupo a Laponia aprendimos que la mejor estrategia casi nunca es esperar al dato perfecto. Es estar cerca de un sitio oscuro, abrigado, con la rutina hecha, y salir a mirar cada media hora entre las 21:00 y la 1:00. Las mejores noches a menudo empezaron con datos normales.', 'Y la peor decisión suele ser quedarse en el hotel porque «el Kp es solo 2». En el norte de Laponia, con el cielo limpio, Kp 2 puede dar una gran noche.'] },
       { h: 'Repaso final: ¿lo tienes?', p: ['Intenta responder antes de leer la solución:'],
         ul: ['1. Hay una llamarada X1 en el centro del Sol. ¿Salgo esta noche? No por eso: espera a ver si sale una eyección hacia la Tierra y cuándo llega (lecciones 4 y 5).', '2. El Kp previsto es 5, pero el Bz lleva una hora en +8. ¿Qué pasa? La puerta está casi cerrada: la actividad será menor de lo previsto hasta que el Bz gire al sur (lección 3).', '3. Una buena noche fue el 10 de un mes por un agujero coronal. ¿Cuándo vigilo? Hacia el 6 o 7 del mes siguiente, 27 días después (lección 6).', '4. El magnetómetro de Kilpisjärvi cae 500 nT y estoy en Abisko con el cielo despejado. ¿Qué hago? Salir ya: la aurora está encima (lección 7).', '5. Estoy en el sur de Suecia y el globo pinta el óvalo justo al norte. ¿Merece la pena? Sí, mirando bajo hacia el norte, con el horizonte despejado y la cámara del móvil (lección 8).'] },
-      { h: 'Has terminado el máster', p: ['Ya sabes más que la mayoría de quienes miran una web de auroras. Ahora lo importante es practicar: abre el {kp} unos días, sigue la cadena del Sol a la Tierra y compara lo que veías con lo que pasó. En dos o tres semanas lo leerás de un vistazo.', 'Si quieres volver a algún tema, aquí tienes el índice del máster: {guide:master}.'] },
+      { h: 'Has terminado el máster', p: ['Ya sabes más que la mayoría de quienes miran una web de auroras. Ahora lo importante es practicar: abre el {kp} unos días, sigue la cadena del Sol a la Tierra y compara lo que veías con lo que pasó. En dos o tres semanas lo leerás de un vistazo.', 'Si quieres volver a algún tema, tienes el temario arriba: {lesson:top}.'] },
     ],
     faq: [['¿En qué orden miro los datos de auroras?', 'Nubes, oscuridad y luna primero; luego el Kp previsto y los avisos; después el Bz y el viento solar; y por último los magnetómetros y el óvalo.'], ['¿Merece la pena salir con Kp 2?', 'En el norte de Laponia, Tromsø o Islandia, sí, si está despejado y oscuro. Más al sur, no suele bastar.'], ['¿Cuál es el mejor momento para salir?', 'Entre las 21:00 y la 1:00 hora local suele haber más actividad, y en cualquier momento si los magnetómetros caen o el Bz lleva un rato al sur.']],
   },
 };
 
-export const GUIDES_MASTER = [MASTER, M1, M2, M3, M4, M5, M6, M7, M8, M9];
+const LESSONS = [M1, M2, M3, M4, M5, M6, M7, M8, M9];
+const END = { es: [{ h: 'Lo que NO te va a enseñar', p: ['No te prometemos acertar siempre. Nadie puede: la previsión de auroras a más de unas horas tiene mucha incertidumbre, y lo decimos en cada lección. Lo que sí conseguirás es entender esa incertidumbre, saber cuándo una previsión es fiable y cuándo es una moneda al aire, y no perderte una noche buena por no saber leer las señales.', 'Tampoco necesitas mirar todos los datos cada noche. Para salir o no, nuestro % por destino ya junta lo esencial. Este máster es para entender lo que hay detrás y para las noches en que quieres afinar.'] }], en: null };
 // inglés
-for (const g of GUIDES_MASTER) if (MASTER_EN[g.id]) g.en = MASTER_EN[g.id](syllabus, l1Chart, cmeChart);
-// navegación entre lecciones (sección final)
-GUIDES_MASTER.forEach((g, i) => {
-  for (const l of ['es', 'en']) {
-    if (!g[l]) continue;
-    const nx = GUIDES_MASTER[i + 1], pv = i > 1 ? GUIDES_MASTER[i - 1] : null;
-    const links = [pv ? `${PREV[l]}: {guide:${pv.id}}` : '', nx ? `${NEXT[l]}: {guide:${nx.id}}` : '', i ? `${HUB[l]}: {guide:master}` : ''].filter(Boolean);
-    if (links.length) g[l].sec.push({ h: l === 'es' ? 'Sigue el máster' : 'Continue the course', p: links });
-  }
-});
+for (const g of [MASTER, ...LESSONS]) if (MASTER_EN[g.id]) g.en = MASTER_EN[g.id](syllabus, l1Chart, cmeChart);
+// Una sola página (27 dic, Jesús): las 9 lecciones van dentro del máster, plegables (<details>), sin páginas aparte.
+// Ids de ancla: leccion-N / lesson-N. Las direcciones antiguas redirigen (src/worker.js).
+export const LESSON_ANCHOR = { es: n => 'leccion-' + n, en: n => 'lesson-' + n };
+const LBL = { es: n => `Lección ${n} de 9`, en: n => `Lesson ${n} of 9` };
+for (const l of ['es', 'en']) {
+  const x = MASTER[l];
+  if (!x) continue;
+  if (l === 'en') { const k = x.sec.findIndex(sc => /^What it will NOT/.test(sc.h)); END.en = k >= 0 ? x.sec.splice(k, 1) : []; }
+  x.secEnd = END[l];
+  x.lessons = LESSONS.map((m, i) => {
+    const y = m[l], n = i + 1;
+    const h = y.title.replace(/^(Lección|Lesson) \d+:\s*/, '');
+    return { id: LESSON_ANCHOR[l](n), key: m.id, n, label: LBL[l](n), h: h[0].toUpperCase() + h.slice(1), short: y.short.replace(/^(Lección|Lesson) \d+:\s*/, ''), lead: y.lead.replace(/^(Lección|Lesson) \d+ (de|of) 9\.\s*/, ''), sec: y.sec };
+  });
+  const seen = new Set(x.faq.map(f => f[0]));
+  for (const m of LESSONS) for (const f of m[l].faq) if (!seen.has(f[0])) { seen.add(f[0]); x.faq.push(f); }
+}
+export const GUIDES_MASTER = [MASTER];

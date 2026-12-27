@@ -65,6 +65,9 @@ export default {
     // Widget para otras webs (iframe)
     if (url.pathname.startsWith('/w/')) { if (url.pathname.startsWith('/w/spot') && await overLimit(req, env, '/api/point')) return tooMany(); return widgetRoute(req, env, ctx, url); }
     if (!url.pathname.startsWith('/api/')) {
+      // Máster en una sola página (27 dic): las lecciones antiguas apuntan a su ancla
+      const mv = url.pathname.match(/^\/(guias\/master-auroras|en\/guides\/aurora-masterclass)-(\d)-[\w-]+\/?$/);
+      if (mv) return new Response(null, { status: 301, headers: { location: `/${mv[1]}/#${mv[1].startsWith('en') ? 'lesson' : 'leccion'}-${mv[2]}`, 'cache-control': 'public, max-age=86400' } });
       const r = await (env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req));
       // barra final e index.html: Workers Assets redirige con 307 (temporal); para Google, 301 (permanente)
       if (r.status === 307 && r.headers.get('location')) return new Response(null, { status: 301, headers: { location: r.headers.get('location'), 'cache-control': 'public, max-age=86400' } });
@@ -118,7 +121,7 @@ export default {
           if (!d) throw bad('destino no válido');
           if (!env.WINDY_KEY) return json({ off: 1, list: [] }, 200, 600);
           if (env.DEV && url.searchParams.get('raw')) return json(await webcams(env.WINDY_KEY, d.lat, d.lon, true), 200, 0);
-          return await cached(ctx, '/api/cams2?' + d.slug, 600, () => webcams(env.WINDY_KEY, d.lat, d.lon));
+          return await cached(ctx, '/api/cams3?' + d.slug, 600, () => webcams(env.WINDY_KEY, d.lat, d.lon));
         }
         case '/api/expert':
           return await cached(ctx, '/api/expert?v3', 900, expert);
