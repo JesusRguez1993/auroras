@@ -524,3 +524,27 @@ table.dk.clim .hbar{width:44px;margin-right:6px}
 .olk .olbar{height:8px;border-radius:4px;background:linear-gradient(90deg,#2bf5a0 0 14%,#2a6b8a 14% 67%,#1b3550 67%);margin:8px 0 4px;max-width:460px}
 .olk .olk3{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);max-width:460px}
 .olk .sm{font-size:12px}
+/* comparativas y páginas «mejor app» (tools/compare.mjs) */
+.cmpt{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.cmpt table{font-size:13.5px}.cmpt.wide table{min-width:760px}
+.cmpt th[scope=row]{font-weight:600;min-width:110px;vertical-align:top}
+.cmpt thead th{position:sticky;top:0;background:var(--card,#0c1824)}
+.cmpt td{vertical-align:top}
+.cmpt tr.me th,.cmpt tr.me td{color:#a5e8cd;font-weight:600}
+.cmp2{display:grid;gap:12px}
+@media(min-width:720px){.cmp2{grid-template-columns:1fr 1fr}}
+.sell-hero{text-align:left}
+.sell-hero .kick{color:#a5e8cd;font-weight:600;letter-spacing:.02em;margin:0 0 10px}
+.sell-ctas{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 16px}
+.cta.ghost{background:transparent;border:1px solid var(--line);color:inherit}
+.sell-live{width:100%;max-width:420px;height:230px;border:0;border-radius:16px;display:block}
+.sell-p{display:grid;gap:16px;align-items:center}
+.sell-p img{width:100%;max-width:320px;height:auto;border-radius:18px;justify-self:center;box-shadow:0 10px 30px #0006}
+.sell-p h2{margin-top:0}
+@media(min-width:760px){.sell-p{grid-template-columns:1.1fr .9fr}.sell-p.rev div{order:2}}
+.sell-grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:560px){.sell-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.sell-grid{grid-template-columns:1fr 1fr 1fr}}
+.sell-grid p{margin:4px 0 0}
+.sell-proof{border-color:#2d6b5c}
+.sell-vs li{margin-bottom:8px}

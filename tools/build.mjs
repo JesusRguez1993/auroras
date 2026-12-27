@@ -44,6 +44,7 @@ import { TOURS, gygSearch, viatorSearch } from './affiliates.mjs';
 import { WIDGET } from './widget-page.mjs';
 import { PLANNER } from './planner-page.mjs';
 import { ACC } from './accuracy-page.mjs';
+import { buildCompare, cmpPaths } from './compare-build.mjs';
 import { LOG_DESTS } from '../src/ledger-dests.js';
 import { ROUTES } from './routes.mjs';
 import { TIPS, TIP_H, TIP_R } from './tips.mjs';
@@ -417,7 +418,7 @@ ${app ? '<p id="st"></p>' : ''}
 </details>
 ${side ? `<aside class="side">${side}</aside>` : ''}
 </main>
-<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${WK[l] ? ` · <a href="${WK[l].path}">${esc(WK[l].nav)}</a>` : ''}${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
+<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${cmpPaths(l) ? ` · <a href="${cmpPaths(l).best('app')}">${l === 'es' ? 'Mejor app de auroras' : 'Best aurora app'}</a> · <a href="${cmpPaths(l).hub}">${l === 'es' ? 'Comparativas' : 'Comparisons'}</a>` : ''}${WK[l] ? ` · <a href="${WK[l].path}">${esc(WK[l].nav)}</a>` : ''}${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 <script defer src="/ev.js?v=${V}"></script><script defer src="/fav.js?v=${V}"></script>
@@ -533,7 +534,7 @@ ${guidesMini(l, d)}${curioMini(l, CUR_BY_DEST[d.slug] || ['mitos', 'colores'])}
     write(G.path, page({
       l, path: G.path, alts: gAlts, title: G.title, desc: G.desc, h1: G.h1, lead: G.lead, app: false, og: 'guides-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [G.nav]],
-      body: `<div class="card prose">${guideGroups(l, g => g[l].desc, 'h2')}</div>${CURIO_INDEX[l] ? `<div class="card prose"><h2>${esc(CURIO_INDEX[l].h1)}</h2><p>${esc(CURIO_INDEX[l].lead)}</p><p><a class="cta sm" href="${CURIO_INDEX[l].path}">${esc(CURIO_INDEX[l].nav)} →</a></p></div>` : ''}`,
+      body: `<div class="card prose">${guideGroups(l, g => g[l].desc, 'h2')}</div>${cmpPaths(l) ? `<div class="card prose"><h2>${l === 'es' ? 'Apps y webs de auroras' : 'Aurora apps and websites'}</h2><ul class="guides"><li><a href="${cmpPaths(l).best('app')}">${l === 'es' ? 'Mejor app de auroras' : 'Best aurora app'}</a></li><li><a href="${cmpPaths(l).best('free')}">${l === 'es' ? 'Mejor app de auroras gratis' : 'Best free aurora app'}</a></li><li><a href="${cmpPaths(l).best('web')}">${l === 'es' ? 'Mejor web de previsión de auroras' : 'Best aurora forecast website'}</a></li><li><a href="${cmpPaths(l).hub}">${l === 'es' ? 'Comparativa de apps y webs' : 'App and website comparison'}</a></li></ul></div>` : ''}${CURIO_INDEX[l] ? `<div class="card prose"><h2>${esc(CURIO_INDEX[l].h1)}</h2><p>${esc(CURIO_INDEX[l].lead)}</p><p><a class="cta sm" href="${CURIO_INDEX[l].path}">${esc(CURIO_INDEX[l].nav)} →</a></p></div>` : ''}`,
       jsonld: [{ '@type': 'CollectionPage', name: G.title, url: SITE + G.path, inLanguage: l }],
     }));
     pages.push([G.path, gAlts]);
@@ -857,6 +858,8 @@ ${faqHtml(l, K.faq)}
       scripts: `<script type="application/json" id="accData">${JSON.stringify({ l, loc: LANG_META[l].loc.replace('_', '-'), names, t: Object.fromEntries(Object.entries(A.t).filter(([, v]) => typeof v !== 'function')) }).replace(/</g, '\\u003c')}</script>\n<script>window.ACCFN={${Object.entries(fns).map(([k, v]) => `${k}:${v}`).join(',')}}</script>\n<script defer src="/acc.js?v=${V}"></script>`,
       jsonld: [{ '@type': 'WebPage', name: A.h1, url: SITE + A.path, inLanguage: l }, ...(ACC_FAQ[l] ? [faqLD(ACC_FAQ[l])] : [])] }));
     pages.push([A.path, aAlts]); }
+  // comparativas y «mejor app» (tools/compare.mjs)
+  buildCompare(l, { page, write, pages, esc, url, SITE, faqHtml, faqLD, UI2, ACC });
   // widget para otras webs
   { const W = WIDGET[l], wAlts = Object.fromEntries(LANGS.map(x => [x, WIDGET[x].path])), F = W.f;
     const def = l === 'es' || l === 'en' ? 'rovaniemi' : 'tromso';
