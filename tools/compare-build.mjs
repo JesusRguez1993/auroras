@@ -1,11 +1,12 @@
 // Monta las páginas de tools/compare.mjs. Se llama desde build.mjs dentro del bucle de idiomas.
+import { BEST2, BEST_UI } from './best.mjs';
 import { CHECKED, CMP_LANGS, ROWS, APPS, RIVALS, SRC, VS, CU, BEST, SELL, BEST_X, SHOTS, BEST_KW } from './compare.mjs';
 
 export const cmpPaths = l => CMP_LANGS.includes(l) ? { hub: CU[l].hub.path, vs: id => CU[l].hub.path + '#' + APPS[id].slug[l], best: k => BEST[k][l].path } : null;
 
 // las páginas «vs» pasan a ser plegables dentro de la comparativa (Jesús, 28 dic): direcciones antiguas → ancla
 export const CMP_MOVED = CMP_LANGS.flatMap(l => RIVALS.map(id => [CU[l].hub.path + APPS[id].slug[l] + '/', CU[l].hub.path + '#' + APPS[id].slug[l]]));
-export function buildCompare(l, { page, write, pages, esc, url, SITE, faqHtml, faqLD, UI2, ACC }) {
+export function buildCompare(l, { page, write, pages, esc, url, SITE, faqHtml, faqLD, UI2, ACC, N }) {
   if (!CMP_LANGS.includes(l)) return;
   const C = CU[l], P = cmpPaths(l), alt = f => Object.fromEntries(CMP_LANGS.map(k => [k, f(k)]));
   const mark = { y: '✅', n: '❌', p: '🟡', i: '' };
@@ -26,22 +27,19 @@ export function buildCompare(l, { page, write, pages, esc, url, SITE, faqHtml, f
     jsonld: [{ '@type': 'CollectionPage', name: C.hub.title, url: SITE + P.hub, inLanguage: l }, faqLD(FQ)] }));
   pages.push([P.hub, alt(k => CU[k].hub.path)]);
 
-  // mejor app / gratis / web
-  const S = SELL[l], sh = SHOTS(l);
+  // mejor app / gratis / web: cada una con su enfoque (tools/best.mjs)
+  const sh = SHOTS(l), U = BEST_UI[l] || BEST_UI.en, NN = { d: N.d, l: N.l };
+  const blockH = ([type, h, a, b, c]) => type === 'list' ? `<div class="card prose"><h2>${esc(h)}</h2>${a ? `<p>${esc(a)}</p>` : ''}<div class="sell-grid">${b.map(([t, x]) => `<div><b>✓ ${esc(t)}</b><p>${esc(x)}</p></div>`).join('')}</div></div>`
+    : type === 'shots' ? `<div class="card prose"><h2>${esc(h)}</h2>${a ? `<p>${esc(a)}</p>` : ''}<div class="shots">${b.map(([im, cap]) => `<figure><img src="${sh[im]}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div></div>`
+    : type === 'table' ? `<div class="card prose"><h2>${esc(h)}</h2>${a ? `<p>${esc(a)}</p>` : ''}<div class="vrows">${c.map(r => `<div class="vrow"><b>${esc(r[0])}</b><span class="me">✓ ${esc(b[1])}: ${esc(r[1])}</span><span class="ot">${esc(b[2])}: ${esc(r[2])}</span></div>`).join('')}</div></div>`
+    : type === 'steps' ? `<div class="card prose"><h2>${esc(h)}</h2>${a ? `<p>${esc(a)}</p>` : ''}<ol class="steps">${b.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p><a class="cta" href="${url.home(l)}">${esc(U.cta1)}</a></p></div>`
+    : `<div class="card prose"><h2>${esc(h)}</h2>${a.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
   for (const k of Object.keys(BEST)) {
-    const B = BEST[k][l], p = B.path, alts = alt(x => BEST[k][x].path), X = BEST_X[k] && BEST_X[k][l], KW = BEST_KW[k][l], FQ = [...KW.faq, ...S.faq];
-    const body = `<section class="sell-hero card"><p class="kick">${esc(B.kicker)}</p><div class="sell-ctas"><a class="cta" href="${url.home(l)}">${esc(S.cta1)}</a><a class="cta ghost" href="#instalar">${esc(S.cta2)}</a></div>
-<p class="mute s">${esc(S.live)}</p><iframe class="sell-live" src="/w/abisko/?l=${l}&amp;s=card" title="NowAurora" loading="lazy"></iframe></section>
-${S.pillars.map(([h, t, img], i) => `<section class="card sell-p${i % 2 ? ' rev' : ''}"><div><h2>${esc(h)}</h2><p>${esc(t)}</p></div><img src="${sh[img]}" alt="${esc(h)}" loading="lazy" width="540"></section>`).join('')}
-<div class="card prose"><div class="sell-grid">${S.more.map(([h, t]) => `<div><b>${esc(h)}</b><p>${esc(t)}</p></div>`).join('')}</div></div>
-${X ? `<div class="card prose"><h2>${esc(X.tH)}</h2><div class="cmpt"><table><tbody>${X.t.map(([a, b]) => `<tr${a === 'NowAurora' ? ' class="me"' : ''}><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
-<div class="card prose sell-proof"><h2>${esc(S.proofH)}</h2><p>${esc(S.proof)}</p><p><a class="cta sm" href="${ACC[l].path}">${esc(S.proofLink)} →</a></p></div>
-<div class="card prose"><h2>${esc(S.vsH)}</h2><p>${esc(S.vsLead)}</p><ul class="sell-vs">${RIVALS.map(id => `<li><a href="${P.vs(id)}"><b>${esc(APPS[id].name)}</b></a>: ${esc(S.vsLine[id])}</li>`).join('')}</ul><p><a href="${P.hub}">${esc(C.hub.short)} →</a></p></div>
-<div class="card prose" id="instalar"><h2>${esc(S.installH)}</h2><ul>${S.install.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ul><p><a class="cta" href="${url.home(l)}">${esc(S.cta1)}</a></p></div>
-<div class="card prose"><h2>${esc(S.honestH)}</h2><ul>${S.honest.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="mute">${esc(S.by)}</p></div>
-<div class="card prose"><h2>${esc(KW.h)}</h2>${KW.p.map(x => `<p>${esc(x)}</p>`).join('')}</div>
-${faqHtml(l, FQ)}<div class="card prose"><h2>${esc(C.h.best)}</h2>${bestLinks}${vsLinks()}</div><p class="mute s">${esc(C.checked(CHECKED[l]))}</p>`;
-    write(p, page({ l, path: p, alts, title: B.title, desc: B.desc, h1: B.h1, lead: B.lead, app: false,
+    const B = BEST[k][l], p = B.path, alts = alt(x => BEST[k][x].path), X = BEST2[k][l](NN), FQ = X.faq;
+    const others = Object.keys(BEST).filter(o => o !== k);
+    const body = `<p class="sell-ctas"><a class="cta" href="${url.home(l)}">${esc(U.cta1)}</a></p>${X.blocks.map(blockH).join('')}
+${faqHtml(l, FQ)}<div class="card prose"><h2>${esc(U.others)}</h2><ul class="guides">${others.map(o => `<li><a href="${BEST[o][l].path}">${esc(BEST[o][l].short)}</a></li>`).join('')}<li><a href="${P.hub}">${esc(U.cmp)}</a></li><li><a href="${ACC[l].path}">${esc(U.acc)}</a></li></ul></div>`;
+    write(p, page({ l, path: p, alts, title: B.title, desc: B.desc, h1: B.h1, lead: X.intro, app: false,
       crumbs: [...crumbsHub, [B.short]], body,
       jsonld: [{ '@type': 'SoftwareApplication', name: 'NowAurora', applicationCategory: 'WeatherApplication', operatingSystem: 'Web, iOS, Android', url: SITE + url.home(l), inLanguage: l, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } }, faqLD(FQ)] }));
     pages.push([p, alts]);

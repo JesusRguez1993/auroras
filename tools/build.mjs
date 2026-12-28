@@ -360,6 +360,17 @@ const CUR_BY_DEST = { siberia: ['supersticiones', 'mitos', 'historia'], rovaniem
 const curioMini = (l, ids) => { const C = CURIO_INDEX[l]; if (!C || !ids || !ids.length) return ''; const cs = ids.map(id => CURIOS.find(c => c.id === id)).filter(c => c && c[l]); if (!cs.length) return '';
   return `<div class="card prose"><h2>${esc(CUR_H[l])}</h2><ul class="guides">${cs.map(c => `<li><a href="${C.path_(c.slug[l])}">${esc(c[l].short)}</a></li>`).join('')}<li><a href="${C.path}">${esc(C.allNav)}</a></li></ul></div>`; };
 const TOC_H = { es: 'En esta guía', en: 'In this guide', fr: 'Dans ce guide', it: 'In questa guida', de: 'In diesem Ratgeber', nl: 'In deze gids', sv: 'I den här guiden', no: 'I denne guiden', fi: 'Tässä oppaassa', ru: 'В этом гиде', zh: '本指南内容' };
+// «Sigue leyendo»: como mucho 3 guías y 2 curiosidades relacionadas + enlaces a todo (Jesús, 28 dic: «no meter mucha info que no tiene que ver»)
+const FAQP = { es: '/preguntas-frecuentes/', en: '/en/faq/', fr: '/fr/faq/', it: '/it/faq/', de: '/de/faq/', nl: '/nl/faq/', sv: '/sv/faq/', no: '/no/faq/', fi: '/fi/ukk/', ru: '/ru/faq/', zh: '/zh/faq/' };
+const FAQ_ALL = { es: 'Ver todas las preguntas frecuentes →', en: 'See all FAQs →', fr: 'Toutes les questions fréquentes →', it: 'Tutte le domande frequenti →', de: 'Alle häufigen Fragen →', nl: 'Alle veelgestelde vragen →', sv: 'Alla vanliga frågor →', no: 'Alle vanlige spørsmål →', fi: 'Kaikki usein kysytyt →', ru: 'Все частые вопросы →', zh: '查看全部常见问题 →' };
+const FAQ_T = { es: ['Preguntas frecuentes sobre auroras boreales', 'Todas las dudas sobre auroras, agrupadas por tema: el índice Kp, cuándo y dónde ir, cada destino y cómo funciona NowAurora. Pulsa un tema para abrirlo.'], en: ['Northern lights FAQ', 'Every common question about the aurora, grouped by topic: the Kp index, when and where to go, each destination and how NowAurora works. Tap a topic to open it.'], fr: ['Questions fréquentes sur les aurores boréales', 'Toutes les questions, classées par thème. Touchez un thème pour l\'ouvrir.'], it: ['Domande frequenti sull\'aurora boreale', 'Tutte le domande, raggruppate per tema. Tocca un tema per aprirlo.'], de: ['Häufige Fragen zu Polarlichtern', 'Alle Fragen nach Thema geordnet. Tippe auf ein Thema, um es zu öffnen.'], nl: ['Veelgestelde vragen over het noorderlicht', 'Alle vragen per onderwerp. Tik op een onderwerp om het te openen.'], sv: ['Vanliga frågor om norrsken', 'Alla frågor efter ämne. Tryck på ett ämne för att öppna det.'], no: ['Vanlige spørsmål om nordlys', 'Alle spørsmål etter tema. Trykk på et tema for å åpne det.'], fi: ['Usein kysyttyä revontulista', 'Kaikki kysymykset aiheittain. Avaa aihe napauttamalla.'], ru: ['Частые вопросы о северном сиянии', 'Все вопросы по темам. Нажмите на тему, чтобы открыть.'], zh: ['北极光常见问题', '按主题整理的全部问题。点开一个主题查看。'] };
+const FAQ_REG = {};
+const MORE_H = { es: 'Sigue leyendo', en: 'Keep reading', fr: 'À lire aussi', it: 'Continua a leggere', de: 'Weiterlesen', nl: 'Lees verder', sv: 'Läs vidare', no: 'Les videre', fi: 'Lue lisää', ru: 'Читать дальше', zh: '继续阅读' };
+const ALL_G = { es: 'Todas las guías →', en: 'All guides →', fr: 'Tous les guides →', it: 'Tutte le guide →', de: 'Alle Ratgeber →', nl: 'Alle gidsen →', sv: 'Alla guider →', no: 'Alle guider →', fi: 'Kaikki oppaat →', ru: 'Все гиды →', zh: '全部指南 →' };
+const relGuides = (l, d, ids) => { const GL = GUIDES.filter(g => g[l] && !(g.movedTo && g.movedTo[l])); const pick = ids ? ids.map(id => GL.find(g => g.id === id)).filter(Boolean) : []; const rel = d ? GL.filter(g => (g.dests || []).includes(d.slug)) : []; return [...new Set([...pick, ...rel, ...GL])].slice(0, 3); };
+const moreCard = (l, gs, cids) => { const C = CURIO_INDEX[l], cs = C ? (cids || []).map(id => CURIOS.find(c => c.id === id)).filter(c => c && c[l]).slice(0, 2) : [];
+  if (!gs.length && !cs.length) return '';
+  return `<div class="card prose more"><h2>${esc(MORE_H[l])}</h2><ul class="guides">${gs.map(g => `<li><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${cs.map(c => `<li><a href="${C.path_(c.slug[l])}">${esc(c[l].short)}</a></li>`).join('')}</ul><p class="allk">${GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path}">${esc(ALL_G[l])}</a>` : ''}${C ? ` · <a href="${C.path}">${esc(C.allNav)}</a>` : ''}</p></div>`; };
 const guidesMini = (l, d) => GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].guidesH)}</h2><ul class="guides">${((GL => d ? [...GL.filter(g => (g.dests || []).includes(d.slug)), ...GL.filter(g => !(g.dests || []).includes(d.slug))] : GL)(GUIDES.filter(g => !(g.movedTo && g.movedTo[l])))).map(g => `<li${d && (g.dests || []).includes(d.slug) ? ' class="rel"' : ''}><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${COUNTRY[l] ? `<li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].short)}</a></li>` : ''}</ul></div>` : '';
 
 function sugDialog(l) {
@@ -385,6 +396,12 @@ function page({ l, path: p, alts, title, desc, h1, lead, leadHtml = '', body, da
   const ogImg = og && fs.existsSync(path.join(OUT, 'og', og + '.jpg')) ? `/og/${og}.jpg` : '/icon-512.png';
   if (og) OG.push({ key: og, kicker: t.brand, title: h1 });
   const LD = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
+  // preguntas: como mucho 3 en cada página y el resto en la página de preguntas frecuentes (Jesús, 28 dic)
+  if (FAQP[l] && p !== FAQP[l]) {
+    const fh = UI[l].faqH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    body = body.replace(new RegExp(`(<div class="card prose"[^>]*><h2>${fh}</h2>)((?:<details class="qa">[\\s\\S]*?</details>)+)</div>`), (m, hd, items) => { const it = items.match(/<details class="qa">[\s\S]*?<\/details>/g); return `${hd}${it.slice(0, 3).join('')}<p class="allk"><a href="${FAQP[l]}">${esc(FAQ_ALL[l])}</a></p></div>`; });
+    for (const x of LD) if (x['@type'] === 'FAQPage' && x.mainEntity && x.mainEntity.length) { (FAQ_REG[l] = FAQ_REG[l] || []).push({ p, h: h1 || title, q: x.mainEntity }); x.mainEntity = x.mainEntity.slice(0, 3); }
+  }
   const dataAttr = Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
   return `<!DOCTYPE html>
 <html lang="${l}">
@@ -448,7 +465,7 @@ ${app ? '<p id="st"></p>' : ''}
 </details>
 ${side ? `<aside class="side">${side}</aside>` : ''}
 </main>
-<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a> · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${cmpPaths(l) ? ` · <a href="${cmpPaths(l).best('app')}">${l === 'es' ? 'Mejor app de auroras' : 'Best aurora app'}</a> · <a href="${cmpPaths(l).hub}">${l === 'es' ? 'Comparativas' : 'Comparisons'}</a>` : ''}${WK[l] ? ` · <a href="${WK[l].path}">${esc(WK[l].nav)}</a>` : ''}${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
+<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a>${FAQP[l] ? ` · <a href="${FAQP[l]}">${esc(UI[l].faqH)}</a>` : ''} · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${cmpPaths(l) ? ` · <a href="${cmpPaths(l).best('app')}">${l === 'es' ? 'Mejor app de auroras' : 'Best aurora app'}</a> · <a href="${cmpPaths(l).hub}">${l === 'es' ? 'Comparativas' : 'Comparisons'}</a>` : ''}${WK[l] ? ` · <a href="${WK[l].path}">${esc(WK[l].nav)}</a>` : ''}${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 <script defer src="/ev.js?v=${V}"></script><script defer src="/fav.js?v=${V}"></script>
@@ -545,7 +562,7 @@ ${(t2 => t2 ? `<div class="pair">${planMarkup(l, d)}${t2}</div>` : planMarkup(l,
 ${photosMarkup(l, d)}
 ${camsMarkup(l, d, n)}
 ${faqHtml(l, DD.faq)}
-${guidesMini(l, d)}${curioMini(l, CUR_BY_DEST[d.slug] || ['mitos', 'colores'])}
+${GUIDE_INDEX[l] ? moreCard(l, relGuides(l, d), CUR_BY_DEST[d.slug] || ['mitos', 'colores']) : ''}
 <div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
     const alts = allAlts(x => url.dest(x, d));
     write(url.dest(l, d), page({
@@ -581,8 +598,7 @@ ${guidesMini(l, d)}${curioMini(l, CUR_BY_DEST[d.slug] || ['mitos', 'colores'])}
       const body = `<article class="card prose">${x.by ? `<p class="by">${esc(x.by)}</p>` : ''}${x.sec.map((sc, si) => secH(sc, si)).join('')}${lessonsH}${(x.secEnd || []).map((sc, si) => secH(sc, si, 'h2', 'end-', '')).join('')}
 <p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>${x.src ? `<div class="card prose"><h2>${({ es: 'Fuentes y datos', en: 'Sources and data', fr: 'Sources et données', it: 'Fonti e dati', de: 'Quellen und Daten', zh: '来源与数据' })[l]}</h2><ul>${x.src.map(([n, u]) => `<li>${u ? `<a href="${u}" rel="noopener" target="_blank">${esc(n)}</a>` : esc(n)}</li>`).join('')}</ul></div>` : ''}
 <div class="card prose" id="faqg"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
-<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
-${curioMini(l, CUR_BY_GUIDE[g.id] || ['falsos', 'colores'])}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
+${moreCard(l, others.slice(0, 3), CUR_BY_GUIDE[g.id] || ['falsos', 'colores'])}`;
       write(gp, page({
         l, path: gp, alts: ga, title: x.title, desc: x.desc, h1: x.h1 || x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'guide-' + g.id + '-' + l, body, hero: null,
         side: `<nav class="toc card"><b>${esc(TOC_H[l])}</b>${x.sec.map((sc, i) => `<a href="#${hid(sc.h, i)}">${esc(sc.h)}</a>`).join('')}${(x.lessons || []).map(z => `<a href="#${z.id}" class="ljump">${z.n}. ${esc(z.short)}</a>`).join('')}<a href="#faqg">${t.faqH}</a><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></nav><div class="ad-side" hidden></div>`,
@@ -617,7 +633,7 @@ ${curioMini(l, CUR_BY_GUIDE[g.id] || ['falsos', 'colores'])}<div class="card pro
     const body = `<article class="card prose"><div class="lbar"><button type="button" class="lall" data-o="${OPEN_ALL[l]}" data-c="${CLOSE_ALL[l]}">${OPEN_ALL[l]}</button></div>${GROUPS.map(gr => `<h2 class="ggh" id="${gr.id}">${esc(gr.h[l])}</h2>${gr.items.map(item).join('')}`).join('')}<script defer src="/master.js?v=${V}"></script>
 <p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
 <div class="card prose" id="faqg"><h2>${t.faqH}</h2>${faqAll.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
-${GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2>${guideGroups(l, null)}</div>` : ''}`;
+${GUIDE_INDEX[l] ? moreCard(l, relGuides(l, null, ['que-es', 'master', 'epoca']), []) : ''}`;
     write(C.path, page({
       l, path: C.path, alts: cAlts, title: C.title, desc: C.desc, h1: C.h1, lead: C.lead, app: false, og: 'curios-' + l, body,
       side: `<nav class="toc card"><b>${esc(C.toc)}</b>${GROUPS.map(gr => `<a href="#${gr.id}">${esc(gr.nav[l])}</a>${gr.items.map(c => `<a class="ljump" href="#${c.slug[l]}">· ${esc(c[l].short)}</a>`).join('')}`).join('')}<a href="#faqg">${t.faqH}</a></nav><div class="ad-side" hidden></div>`,
@@ -654,7 +670,7 @@ ${GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2>${gui
 <div class="card prose"><h2>${esc(U.climH)}</h2>${M.weather.map(x => `<p>${esc(x)}</p>`).join('')}${cl.map(c => c.table).join('')}</div>
 <div class="card prose"><h2>${esc(U.lookH)}</h2>${M.look.map(x => `<p>${esc(x)}</p>`).join('')}</div>
 <div class="card prose"><h2>${esc(U.dayH)}</h2><ol>${U.day.map(x => `<li>${fill(x)}</li>`).join('')}</ol><p class="mute">${U.seeAlso(KP[l].path, ACC[l].path, METHOD[l].path)}</p></div>
-${faqHtml(l, M.faq)}<div class="card prose"><h2>${esc(U.moreH)}</h2><p class="ctry">${others.map(x => `<a href="${x.path}" hreflang="${x.l}">${esc(x.short)}</a>`).join(' · ')}${l === 'en' ? ` · <a href="/en/northern-lights-ireland/">Ireland</a> · ${Object.values(HUBS).map(H => `<a href="${H.path}">${esc(H.short)}</a>`).join(' · ')}` : ''}</p></div>${curioMini(l, ['mayo2024', 'raros', 'carrington'])}${guidesMini(l)}<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
+${faqHtml(l, M.faq)}<div class="card prose"><h2>${esc(U.moreH)}</h2><p class="ctry">${others.map(x => `<a href="${x.path}" hreflang="${x.l}">${esc(x.short)}</a>`).join(' · ')}${l === 'en' ? ` · <a href="/en/northern-lights-ireland/">Ireland</a> · ${Object.values(HUBS).map(H => `<a href="${H.path}">${esc(H.short)}</a>`).join(' · ')}` : ''}</p></div>${GUIDE_INDEX[l] ? moreCard(l, relGuides(l, null, ['epoca', 'master', 'consejos']), ['mayo2024', 'carrington']) : ''}`;
     write(M.path, page({
       l, path: M.path, alts: ca, title: M.title, desc: M.desc, h1: M.h1, lead: '', og: 'country-' + l,
       leadHtml: `<p class="lead tonight"${att}>${esc(FB)}</p>`, titleD: att,
@@ -712,7 +728,8 @@ ${accTxt ? `<div class="card prose"><h2>${esc(T.accH)}</h2><p>${esc(accTxt)} ${e
   }
   // kit de prensa (tools/press.mjs)
   if (PRESS[l]) {
-    const P = PRESS[l], pa = Object.fromEntries(Object.entries(PRESS).map(([k, x]) => [k, x.path]));
+    // cifras siempre sacadas del código (Jesús: «tener esto presente SIEMPRE para que no haya estos desfases»)
+    const P = JSON.parse(JSON.stringify(PRESS[l]).replaceAll('{nl}', LANGS.length).replaceAll('{nd}', DESTINATIONS.length).replaceAll('{langs}', LANGS.map(x => LANG_META[x].label).join(', '))), pa = Object.fromEntries(Object.entries(PRESS).map(([k, x]) => [k, x.path]));
     const mail = `<a href="mailto:${esc(CONF.contact)}">${esc(CONF.contact)}</a>`;
     const ctryL = MIDLAT.filter(x => x.l === l).map(x => `<a href="${x.path}">${esc(x.short)}</a>`).join(' · ');
     const body = `<div class="card prose"><h2>${esc(P.whatH)}</h2>${P.what.map(x => `<p>${esc(x)}</p>`).join('')}</div>
@@ -770,7 +787,7 @@ ${accTxt ? `<div class="card prose"><h2>${esc(T.accH)}</h2><p>${esc(accTxt)} ${e
 <h2>When to look</h2><p>The darkest hours, roughly 10 pm to 2 am local time, are usually best, but a strong storm can light up the sky right after dusk. Nights are dark enough from late August to April, and the weeks around the equinoxes (March and September) often bring more activity. If the activity is only just enough, avoid the nights around the full Moon.</p>
 <h2>How to tell if it is the aurora</h2><p>A faint aurora looks like a pale grey or whitish arc low in the north, like thin cloud that does not drift with the wind. Point your phone at it in night mode: if it turns green or pink in the photo, it is the aurora.</p>
 <h2>Get an alert</h2><p>Turn on an alert on this page with a low threshold (10%) and you will get a notification on your phone if the chance rises. The percentage is worked out for ${esc(R.r[2])}; tap "My location" to see it where you are.</p></div>
-${faqHtml(l, faq)}${more(R)}${guidesMini(l)}`;
+${faqHtml(l, faq)}${more(R)}${GUIDE_INDEX[l] ? moreCard(l, relGuides(l), []) : ''}`;
       let body2 = body;
       if (RR) { const X = richBody(R, K, RR); faq.splice(1, faq.length - 1, ...RR.faq, ...X.cl.map(c => c.faq).filter(Boolean).slice(0, 1)); body2 = `${X.html}${faqHtml(l, faq)}<div class="card prose"><h2>Nearby states and provinces</h2><p class="ctry">${H ? `<a href="${H.path}">${esc(H.short)}</a> · ` : ''}${X.see.map(x => `<a href="${x.path}">${esc(x.name)}</a>`).join(' · ')}</p></div>${guidesMini(l)}`; }
       write(R.path, page({ l, path: R.path, alts: { en: R.path }, title, desc: `Will the northern lights be visible in ${N} tonight? Live Kp forecast, the Kp you need (about ${K.kn} in the north, ${K.k} around ${R.r[2]}), the best dark-sky places and when to look.`, h1: `Northern lights in ${N} tonight?`, lead: '',
@@ -826,8 +843,7 @@ ${faqHtml(l, faq)}<div class="card prose"><h2>More</h2><p class="ctry">${otherHu
 <h2>${esc(U.tableH(cn))}</h2><table class="dk"><thead><tr>${U.th.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td><a href="${url.dest(l, r.d)}">${esc(dName(l, r.d))}</a> <span class="pp" data-pp="${r.d.slug}"></span></td><td>Kp ${r.k}</td><td>${nf(r.h.h)} h${r.h.polar ? ' · ' + esc(DEST_DATA[l].polar) : ''}</td></tr>`).join('')}</tbody></table></div>
 ${(() => { const B = CBEST[l], P = PLAN_X[l]; return B && P ? `<div class="card prose"><h2>${esc(B[0](cn))}</h2><p>${esc(B[1])}</p>${bestTable(l, ds.filter(d => CLIMATE[d.slug]), P.th)}<p>${esc(B[2])} <a href="${PLANNER[l].path}?d=${d0.slug}">${esc(B[3])}</a>.</p></div>` : ''; })()}
 ${faqHtml(l, faq)}
-${guidesMini(l)}${curioMini(l, ['mitos', 'mayo2024', 'colores'])}
-<div class="card prose"><h2>${t.more}</h2>${destLinks(l)}</div>`;
+${GUIDE_INDEX[l] ? moreCard(l, relGuides(l, d0), ['mitos', 'colores']) : ''}`;
     const cAttr = ` data-c="${c.id}" data-ds="${ds.map(d => d.slug).join(',')}" data-dn="${esc(ds.map(d => dName(l, d)).join('|'))}" data-n="${esc(cn)}" data-l="${l}"`;
     write(cp, page({ l, path: cp, alts: cAlts, title: U.title(cn), desc: U.desc(cn, ds.slice(0, 3).map(d => dName(l, d)).join(', ')), h1: U.h1(cn), lead: '', leadHtml: `<p class="lead tonight"${cAttr}>${esc(U.live(cn))}</p>`, titleD: cAttr, body: body + (l === 'en' && c.id === 'canada' ? provTable : ''), og: 'ctry-' + c.id + '-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [cn]],
@@ -862,7 +878,7 @@ ${guidesMini(l)}${curioMini(l, ['mitos', 'mayo2024', 'colores'])}
 <table class="kptab"><thead><tr><th>Kp</th><th></th><th>${esc(K.live.where)}</th></tr></thead><tbody>${scale}</tbody></table>
 ${Gk ? `<p><a href="${GUIDE_INDEX[l].path_(Gk.slug[l])}">${esc(Gk[l].short)}</a></p>` : ''}</div>
 ${faqHtml(l, K.faq)}
-<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>
+${GUIDE_INDEX[l] ? moreCard(l, relGuides(l, null, ['master', 'epoca']), ['carrington']) : ''}
 <script type="application/json" id="kpT">${JSON.stringify({ live: K.live, regions: K.regions, sun: SUN[l], exp: EXP[l] }).replace(/</g, '\\u003c')}</script>
 <script defer src="/kp.js?v=${V}"></script>`;
     write(K.path, page({ l, path: K.path, alts: kAlts, title: K.title, desc: K.desc, h1: K.h1, lead: K.lead, app: false, og: 'kp-' + l, body,
@@ -903,7 +919,7 @@ ${faqHtml(l, K.faq)}
       jsonld: [{ '@type': 'WebPage', name: A.h1, url: SITE + A.path, inLanguage: l }, faqLD([...(ACC_FAQ[l] || []), ...METHOD[l].faq].filter((f, i, arr) => arr.findIndex(g => g[0] === f[0]) === i))] }));
     pages.push([A.path, aAlts]); }
   // comparativas y «mejor app» (tools/compare.mjs)
-  buildCompare(l, { page, write, pages, esc, url, SITE, faqHtml, faqLD, UI2, ACC });
+  buildCompare(l, { page, write, pages, esc, url, SITE, faqHtml, faqLD, UI2, ACC, N: { d: DESTINATIONS.length, l: LANGS.length } });
   // widget para otras webs
   { const W = WIDGET[l], wAlts = Object.fromEntries(LANGS.map(x => [x, WIDGET[x].path])), F = W.f;
     const def = l === 'es' || l === 'en' ? 'rovaniemi' : 'tromso';
@@ -920,9 +936,23 @@ ${faqHtml(l, K.faq)}
   { const A = ABOUT[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ABOUT[x].path]));
     const rows = [[A.owner, esc(CONF.owner)], [A.contact, `<a href="mailto:${esc(CONF.contact)}">${esc(CONF.contact)}</a>`], ...(CONF.nif ? [[A.nif, esc(CONF.nif)]] : [])];
     write(A.path, page({ l, path: A.path, alts: aAlts, title: A.title, desc: A.desc, h1: A.h1, lead: '', app: false,
-      body: `<div class="card prose">${A.p(CONF.owner).map(x => `<p>${esc(x)}</p>`).join('')}<div class="me"><img src="/img/fotos/${ABOUT_PH.hero.img}-600.jpg" alt="${esc(ABOUT_PH.hero.alt[l])}" width="84" height="84" loading="lazy" style="object-position:${ABOUT_PH.hero.pos}"><div><b>${esc(CONF.owner)}</b><p>${esc(ABOUT_ME[l])}</p></div></div>${(() => { const S = SITE_MAP[l], L = SITE_L[l]; if (!S) return ''; const hr = { home: url.home(l), kp: KP[l].path, planner: PLANNER[l].path, acc: ACC[l].path, method: METHOD[l].path, guides: GUIDE_INDEX[l] ? GUIDE_INDEX[l].path : url.home(l), curios: CURIO_INDEX[l] ? CURIO_INDEX[l].path : url.home(l), widget: WIDGET[l].path }; return `<h2>${esc(S[0])}</h2><ul>${S[1].map(x => `<li>${esc(x).replace(/\{(\w+)\}/g, (m, k) => hr[k] ? `<a href="${hr[k]}">${esc(L[k])}</a>` : m)}</li>`).join('')}</ul>`; })()}<p><a class="cta sm" href="${METHOD[l].path}">${esc(METHOD[l].h1)}</a></p><h3>${esc(ABOUT_PH.galH[l])}</h3><div class="gal">${ABOUT_PH.gallery.map(([im, ds]) => { const d = DESTINATIONS.find(x => x.slug === ds); return `<a href="${url.dest(l, d)}"><img src="/img/fotos/${im}-600.jpg" alt="${esc(dName(l, d))}" loading="lazy"><span>${esc(dName(l, d))}</span></a>`; }).join('')}</div></div><div class="card prose"><h2>${esc(A.legalH)}</h2><ul>${rows.map(([k, v]) => `<li><b>${esc(k)}:</b> ${v}</li>`).join('')}</ul><p class="mute">${esc(A.legal)}</p></div>`,
+      body: `<div class="card prose">${A.p(CONF.owner).map(x => `<p>${esc(x)}</p>`).join('')}<div class="me"><img src="/img/fotos/${ABOUT_PH.hero.img}-600.jpg" alt="${esc(ABOUT_PH.hero.alt[l])}" width="84" height="84" loading="lazy" style="object-position:${ABOUT_PH.hero.pos}"><div><b>${esc(CONF.owner)}</b><p>${esc(ABOUT_ME[l])}</p></div></div>${(() => { const S = SITE_MAP[l], L = SITE_L[l]; if (!S) return ''; const hr = { home: url.home(l), kp: KP[l].path, planner: PLANNER[l].path, acc: ACC[l].path, method: METHOD[l].path, guides: GUIDE_INDEX[l] ? GUIDE_INDEX[l].path : url.home(l), curios: CURIO_INDEX[l] ? CURIO_INDEX[l].path : url.home(l), widget: WIDGET[l].path }; return `<h2>${esc(S[0])}</h2><ul>${S[1].map(x => `<li>${esc(x).replace(/\{(\w+)\}/g, (m, k) => k === 'nd' ? DESTINATIONS.length : hr[k] ? `<a href="${hr[k]}">${esc(L[k])}</a>` : m)}</li>`).join('')}</ul>`; })()}<p><a class="cta sm" href="${METHOD[l].path}">${esc(METHOD[l].h1)}</a></p><h3>${esc(ABOUT_PH.galH[l])}</h3><div class="gal">${ABOUT_PH.gallery.map(([im, ds]) => { const d = DESTINATIONS.find(x => x.slug === ds); return `<a href="${url.dest(l, d)}"><img src="/img/fotos/${im}-600.jpg" alt="${esc(dName(l, d))}" loading="lazy"><span>${esc(dName(l, d))}</span></a>`; }).join('')}</div></div><div class="card prose"><h2>${esc(A.legalH)}</h2><ul>${rows.map(([k, v]) => `<li><b>${esc(k)}:</b> ${v}</li>`).join('')}</ul><p class="mute">${esc(A.legal)}</p></div>`,
       jsonld: [{ '@type': 'AboutPage', name: A.title, url: SITE + A.path, inLanguage: l, mainEntity: { '@type': 'Person', name: CONF.owner, email: CONF.contact } }] }));
     pages.push([A.path, aAlts]); }
+}
+
+// página de preguntas frecuentes: todas las de la web, agrupadas por página (plegables)
+for (const l of LANGS) {
+  const R = FAQ_REG[l]; if (!R || !R.length) continue;
+  const P = FAQP[l], alts = Object.fromEntries(LANGS.filter(k => FAQ_REG[k] && FAQ_REG[k].length).map(k => [k, FAQP[k]]));
+  const seen = new Set(), groups = [];
+  for (const g of R) { const q = g.q.filter(x => !seen.has(x.name)); q.forEach(x => seen.add(x.name)); if (q.length) groups.push({ ...g, q }); }
+  const GO = { es: 'Ir a la página →', en: 'Go to the page →', fr: 'Aller à la page →', it: 'Vai alla pagina →', de: 'Zur Seite →', nl: 'Naar de pagina →', sv: 'Till sidan →', no: 'Til siden →', fi: 'Siirry sivulle →', ru: 'Перейти на страницу →', zh: '前往页面 →' };
+  const body = `<div class="card prose"><div class="lbar"><button type="button" class="lall" data-o="${OPEN_ALL[l] || OPEN_ALL.en}" data-c="${CLOSE_ALL[l] || CLOSE_ALL.en}">${OPEN_ALL[l] || OPEN_ALL.en}</button></div>${groups.map(g => `<details class="lesson" id="${g.p.replace(/^\/|\/$/g, '').replace(/[^\w-]+/g, '-') || 'inicio'}"><summary><span class="lnum">${g.q.length}</span><h2>${esc(g.h)}</h2></summary><div class="lbody">${g.q.map(x => `<details class="qa"><summary>${esc(x.name)}</summary><p>${esc(x.acceptedAnswer.text)}</p></details>`).join('')}<p class="lnav"><a href="${g.p}">${esc(GO[l])}</a><button type="button" class="lclose">↑</button></p></div></details>`).join('')}<script defer src="/master.js?v=${V}"></script></div>`;
+  write(P, page({ l, path: P, alts, title: FAQ_T[l][0] + ' | NowAurora', desc: FAQ_T[l][1], h1: FAQ_T[l][0], lead: FAQ_T[l][1], app: false, body,
+    crumbs: [[UI2[l].home, url.home(l)], [FAQ_T[l][0]]],
+    jsonld: [{ '@type': 'FAQPage', mainEntity: groups.flatMap(g => g.q) }] }));
+  pages.push([P, alts]);
 }
 
 // datos de los destinos para el widget del Worker (src/widget.js)

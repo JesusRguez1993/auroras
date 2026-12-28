@@ -36,7 +36,7 @@ export const ACC_FAQ = {
 export const SITE_MAP = {
   es: ['Qué encontrarás en NowAurora', [
     '{home}: la probabilidad de ver auroras hora a hora en cualquier lugar, con mapa de nubes y avisos al móvil.',
-    'Páginas de 25 destinos (Laponia, Noruega, Islandia, Canadá, Alaska…) con sus mejores sitios, el clima mes a mes y la previsión en directo.',
+    'Páginas de {nd} destinos con sus mejores sitios, el clima mes a mes y la previsión en directo: Laponia finlandesa y sueca, Noruega, Islandia, Groenlandia, Islas Feroe, Escocia, Svalbard, Siberia, Alaska y Canadá, y en el hemisferio sur Nueva Zelanda, Tasmania y Ushuaia.',
     '{kp}: la actividad geomagnética ahora y los próximos 3 días, y qué Kp basta en cada sitio.',
     '{planner}: qué semanas son mejores para tu viaje y cuántas noches necesitas.',
     '{guides} prácticas (mejor época, ropa, fotos con el móvil, nubes, rutas) y {curios} sobre mitos, historia y ciencia.',
@@ -45,7 +45,7 @@ export const SITE_MAP = {
   ]],
   en: ['What you will find on NowAurora', [
     '{home}: the hour-by-hour chance of seeing the aurora anywhere, with a cloud map and phone alerts.',
-    'Pages for 25 destinations (Lapland, Norway, Iceland, Canada, Alaska…) with the best spots, the climate month by month and the live forecast.',
+    'Pages for {nd} destinations with the best spots, the climate month by month and the live forecast: Finnish and Swedish Lapland, Norway, Iceland, Greenland, the Faroe Islands, Scotland, Svalbard, Siberia, Alaska and Canada, and in the southern hemisphere New Zealand, Tasmania and Ushuaia.',
     '{kp}: geomagnetic activity now and for the next 3 days, and the Kp each place needs.',
     '{planner}: which weeks are best for your trip and how many nights you need.',
     'Practical {guides} (best time, clothing, phone photos, clouds, itineraries) and {curios} about myths, history and science.',
@@ -54,7 +54,7 @@ export const SITE_MAP = {
   ]],
   fr: ['Ce que vous trouverez sur NowAurora', [
     '{home} : la probabilité de voir des aurores heure par heure partout, avec carte des nuages et alertes sur le téléphone.',
-    'Des pages pour 25 destinations (Laponie, Norvège, Islande, Canada, Alaska…) avec les meilleurs spots, le climat mois par mois et la prévision en direct.',
+    'Des pages pour {nd} destinations (Laponie, Norvège, Islande, Canada, Alaska…) avec les meilleurs spots, le climat mois par mois et la prévision en direct.',
     '{kp} : l\'activité géomagnétique maintenant et pour les 3 prochains jours, et le Kp qu\'il faut à chaque endroit.',
     '{planner} : les meilleures semaines pour votre voyage et le nombre de nuits nécessaires.',
     'Des {guides} pratiques (meilleure période, vêtements, photos au téléphone, nuages, itinéraires) et des {curios} sur les mythes, l\'histoire et la science.',
@@ -63,7 +63,7 @@ export const SITE_MAP = {
   ]],
   it: ['Cosa trovi su NowAurora', [
     '{home}: la probabilità di vedere l\'aurora ora per ora ovunque, con mappa delle nuvole e avvisi sul telefono.',
-    'Pagine per 25 destinazioni (Lapponia, Norvegia, Islanda, Canada, Alaska…) con i posti migliori, il clima mese per mese e la previsione in diretta.',
+    'Pagine per {nd} destinazioni (Lapponia, Norvegia, Islanda, Canada, Alaska…) con i posti migliori, il clima mese per mese e la previsione in diretta.',
     '{kp}: l\'attività geomagnetica adesso e nei prossimi 3 giorni, e il Kp che serve in ogni posto.',
     '{planner}: le settimane migliori per il tuo viaggio e quante notti servono.',
     '{guides} pratiche (periodo migliore, abbigliamento, foto col telefono, nuvole, itinerari) e {curios} su miti, storia e scienza.',
