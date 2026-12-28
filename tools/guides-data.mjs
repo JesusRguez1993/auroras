@@ -62,7 +62,7 @@ const CAL = {
       { h: 'Métodos y límites', ul: ['Kp: valores definitivos de 3 horas del GFZ de Potsdam, 1996-2025 (30 años, casi tres ciclos solares).', 'Oscuridad: Sol a más de 12° bajo el horizonte en el centro de cada periodo, calculado para cada destino.', 'Kp necesario: el mismo que usa la previsión de NowAurora, según la latitud magnética actual del sitio, fijo para todo el periodo.', 'Nubes: medias mensuales de NASA POWER, no solo de noche.', 'Es un punto de partida para elegir fechas. La noche del viaje manda la previsión: {planner} y la previsión en directo de cada destino.'] },
     ],
     faq: [['¿Cuál es el mejor mes para ver auroras?', 'Con los datos de 30 años, marzo sale el mejor en casi toda Laponia: mucha actividad por el equinoccio, noches todavía largas y menos nubes. Septiembre y octubre tienen la misma actividad pero más nubes.'], ['¿Cuántas noches de auroras hay al mes?', 'En el norte de Escandinavia, en invierno, unas 15-16 noches al mes tienen actividad buena (Kp 3 o más de noche). Despejadas y con actividad buena, entre 2 y 5 según el destino y el mes.'], ['¿Dónde hay menos nubes?', 'Entre nuestros destinos, Fairbanks y Yellowknife en febrero y marzo (50-60 % de nubosidad media frente al 80 % de la costa noruega).']],
-    src: [SRC_KP, SRC_NASA, ['Modelo de NowAurora: cómo calculamos', '/como-calculamos/']],
+    src: [SRC_KP, SRC_NASA, ['Modelo de NowAurora: cómo calculamos', '/aciertos/#como-calculamos']],
   },
   en: {
     title: 'Northern lights calendar: 11 destinations month by month with 30 years of data',
@@ -86,7 +86,7 @@ const CAL = {
       { h: 'Methods and limits', ul: ['Kp: GFZ Potsdam definitive 3-hour values, 1996-2025 (30 years, almost three solar cycles).', 'Darkness: Sun more than 12° below the horizon at the middle of each period, computed for each destination.', 'Required Kp: the same one NowAurora\'s forecast uses, from the place\'s current magnetic latitude, fixed for the whole period.', 'Clouds: NASA POWER monthly means, not night-only.', 'It is a starting point to choose dates. On the night itself the forecast rules: the {planner} and each destination\'s live forecast.'] },
     ],
     faq: [['What is the best month to see the northern lights?', 'On 30 years of data, March comes out best across most of Lapland: lots of equinox activity, still-long nights and fewer clouds. September and October have the same activity but more cloud.'], ['How many aurora nights are there per month?', 'In northern Scandinavia in winter, about 15-16 nights a month have good activity (Kp 3 or more at night). Clear and with good activity, between 2 and 5 depending on place and month.'], ['Where are there fewer clouds?', 'Among our destinations, Fairbanks and Yellowknife in February and March (50-60% average cloud versus 80% on the Norwegian coast).']],
-    src: [SRC_KP_EN, SRC_NASA_EN, ['NowAurora model: how it works', '/en/how-it-works/']],
+    src: [SRC_KP_EN, SRC_NASA_EN, ['NowAurora model: how it works', '/en/accuracy/#method']],
   },
 };
 
@@ -235,7 +235,7 @@ const MOON = {
       { h: 'Cómo elegir fechas con la luna', p: ['Junta la luna con el resto: en marzo, la luna nueva cae el 8; en septiembre, el 1 y el 30, en pleno efecto equinoccio. Nuestro {planner} ya tiene en cuenta la luna para cada noche, y cada destino muestra las próximas 3 semanas con la fase de la luna.'] },
     ],
     faq: [['¿Se ven auroras con luna llena?', 'Sí, si son moderadas o fuertes. Las débiles se pierden. Para fotos, la luna llena incluso ayuda a ver el paisaje.'], ['¿Cuándo es la luna nueva en marzo de 2027?', `El ${dd('es', moonMonths()[2].nw)} (hora UTC).`], ['¿Merece la pena ir con luna llena?', 'Si solo puedes esas fechas, sí: en Laponia la mayoría de auroras se siguen viendo. Si puedes elegir, mejor la semana de luna nueva.']],
-    src: [['Fases calculadas con el modelo astronómico de NowAurora (iluminación de la luna)', '/como-calculamos/']],
+    src: [['Fases calculadas con el modelo astronómico de NowAurora (iluminación de la luna)', '/aciertos/#como-calculamos']],
   },
   en: {
     title: 'Full moon and the northern lights: 2027 moon calendar to choose dates',
@@ -250,7 +250,7 @@ const MOON = {
       { h: 'Choosing dates with the Moon', p: ['Combine the Moon with everything else: in March 2027 new moon falls on the 8th; in September, on the 1st and the 30th, right in the equinox window. Our {planner} already accounts for the Moon each night, and every destination shows the next 3 weeks with the moon phase.'] },
     ],
     faq: [['Can you see the aurora with a full moon?', 'Yes, if it is moderate or strong. Faint displays get lost. For photos, a full moon even helps show the landscape.'], ['When is the new moon in March 2027?', `On ${dd('en', moonMonths()[2].nw)} (UTC).`], ['Is it worth going at full moon?', 'If those are your only dates, yes: in Lapland most auroras still show. If you can choose, go for new-moon week.']],
-    src: [['Phases computed with NowAurora\'s astronomy model (moon illumination)', '/en/how-it-works/']],
+    src: [['Phases computed with NowAurora\'s astronomy model (moon illumination)', '/en/accuracy/#method']],
   },
 };
 

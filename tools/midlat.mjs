@@ -3,6 +3,9 @@
 // historia de avistamientos comprobada, sitios oscuros con enlace a la previsión en directo y clima mes a mes (NASA POWER).
 // Kp por ciudad: valores para verla baja sobre el horizonte norte (sobre todo en foto) desde un sitio oscuro cercano,
 // ajustados a mano a lo observado en 2024-2026 (la fórmula general de magLat es optimista en Europa).
+import fs from 'node:fs';
+const KY = JSON.parse(fs.readFileSync(new URL('./data/kpstats.json', import.meta.url))).years;
+const g4 = y => KY[y] ? KY[y].g4 : 0, upto = JSON.parse(fs.readFileSync(new URL('./data/kpstats.json', import.meta.url))).until;
 
 // Frecuencia aproximada de noches que llegan a ese Kp en un año activo (misma tabla KPS que el planificador)
 const KPS = [1, .97, .86, .62, .36, .16, .07, .03, .012, .005];
@@ -141,6 +144,14 @@ export const MIDLAT = [
       ['10 de octubre de 2024', 'Otra tormenta extrema. De nuevo fotos desde muchas provincias, sobre todo del norte y del interior.'],
       ['12 de noviembre de 2025', 'Tormenta severa (G4). El Observatorio de Calar Alto, en Almería, captó la aurora en sus cámaras, y hubo fotos también desde la Comunitat Valenciana.'],
     ],
+    // Jesús (28 dic): «Me falta un "¿cuándo podría volver a verse?"». Cifras de días con Kp 8- o más del GFZ (tools/data/kpstats.json)
+    when: { h: '¿Cuándo podría volver a verse en España?', p: [
+      'Nadie puede dar una fecha. Las tormentas que llegan a España se anuncian con 1 a 3 días de margen, cuando el Sol lanza una eyección de masa coronal hacia la Tierra. Lo que sí se puede decir es en qué años es más probable.',
+      `Para verla aquí hace falta Kp 8 o más. Según los datos del GFZ alemán, hubo ${g4(2024)} días así en 2024, ${g4(2025)} en 2025 y ${g4(2026)} en 2026 (hasta el ${upto.slice(8, 10)}/${upto.slice(5, 7)}). Estamos en la bajada del ciclo solar 25, que tuvo su máximo hacia finales de 2024.`,
+      `La bajada no significa que se acaben. En el ciclo 23, con el máximo en 2000-2001, los años siguientes siguieron teniendo días de Kp 8 o más: ${g4(2003)} en 2003, ${g4(2004)} en 2004 y ${g4(2005)} en 2005, entre ellos las tormentas de Halloween de 2003. Después cayeron a ${g4(2007) + g4(2008) + g4(2009)} entre 2007 y 2009.`,
+      'Si el ciclo actual se comporta igual, los próximos dos o tres inviernos (2027 a 2029) siguen dando opciones razonables, cada año algo menos. A partir de 2030 serán raras hasta el siguiente máximo, que se espera hacia 2035.',
+      'Lo práctico: activa un aviso en esta página. Te avisaremos al móvil solo si una tormenta fuerte se acerca.',
+    ] },
     places: [
       ['Lagos de Covadonga, Picos de Europa', 43.27, -4.99, 'Altura, cielo muy oscuro y vistas abiertas. Desde aquí se fotografiaron auroras en 2024. Ojo con la carretera de noche: consulta el acceso antes.'],
       ['Somiedo, Asturias', 43.10, -6.25, 'Reserva Starlight y uno de los cielos más oscuros del norte. Los puertos de montaña dan horizonte norte despejado.'],
@@ -162,6 +173,7 @@ export const MIDLAT = [
     faq: [
       ['¿Se pueden ver auroras boreales en España?', 'Sí, pero solo con tormentas geomagnéticas fuertes o extremas, de Kp 8 o 9, unas pocas veces por ciclo solar. En 2024 y 2025 se vieron varias veces, casi siempre en foto y bajas sobre el horizonte norte.'],
       ['¿Cuál es el mejor sitio de España para ver auroras?', 'El norte, porque está más cerca del polo magnético: Galicia, Asturias, Cantabria, el País Vasco y los Pirineos, desde un sitio oscuro y alto con el horizonte norte despejado. Pero el día de una tormenta importa más tener el cielo despejado que estar un poco más al norte.'],
+      ['¿Cuándo se volverán a ver auroras en España?', 'No se puede saber la fecha: las tormentas fuertes se anuncian con 1 a 3 días. Pero los próximos inviernos, de 2027 a 2029, siguen siendo buenos años porque el ciclo solar está en su bajada, que también trae tormentas fuertes. A partir de 2030 serán más raras.'],
       ['¿Por qué las auroras en España son rojas?', 'Porque desde tan al sur solo vemos la parte más alta de la aurora, donde el oxígeno emite luz roja. La parte verde, más baja, queda tapada por el horizonte.'],
       ['¿A qué hora se ven las auroras en España?', 'Pueden aparecer en cualquier momento de la noche si la tormenta está activa. Lo más habitual es entre las 22:00 y las 3:00, pero en mayo de 2024 hubo fotos desde poco después de anochecer.'],
     ],

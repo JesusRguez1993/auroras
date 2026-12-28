@@ -571,10 +571,16 @@ details.lesson>summary{list-style:none;cursor:pointer;padding:.9em 2.6em .9em 1e
 details.lesson>summary::-webkit-details-marker{display:none}
 details.lesson>summary::after{content:'+';position:absolute;right:.9em;top:50%;transform:translateY(-50%);font-size:1.5rem;line-height:1;opacity:.7}
 details.lesson[open]>summary::after{content:'–'}
-details.lesson>summary h2{margin:.15em 0 0;font-size:1.12rem;line-height:1.3;border:0;padding:0}
-details.lesson>summary h2::after{display:none}
+details.lesson>summary h2,details.lesson>summary h3{margin:.15em 0 0;font-size:1.12rem;line-height:1.3;border:0;padding:0}
+details.lesson>summary h2::after,details.lesson>summary h3::after{display:none}
 .lnum{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
 .lbody{padding:0 1em 1em}
 .lbody h3{margin-top:1.3em}
 .lead2{font-size:1.02rem;opacity:.92}
 .lnav{display:flex;flex-wrap:wrap;gap:.6em 1em;align-items:center;justify-content:space-between;margin-top:1.4em;border-top:1px solid var(--line,#2a3550);padding-top:.8em}
+
+.toc a.ljump{padding-left:.8em;font-size:.88em;opacity:.85}
+.me{display:flex;gap:.9em;align-items:flex-start;margin:1.2em 0;padding:.8em;border:1px solid var(--line,#2a3550);border-radius:14px;font-size:.88rem}
+.me img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}
+.me p{margin:.2em 0 0;opacity:.85}
+.prose .me p,.prose .me b{font-size:.9rem;line-height:1.45}

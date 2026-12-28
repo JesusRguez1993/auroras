@@ -6,7 +6,7 @@ import path from 'path';
 import { DESTINATIONS, SPOTS } from './destinations.mjs';
 import { LANG_META, UI_X, HOME_X, PRIV_X, DEST_X, SPOT_X } from './i18n.mjs';
 import { UI2, PRIV_PUSH, SUG, PRIV_SUG, PRIV_STATS } from './ui2.mjs';
-import { GUIDES as GUIDES_ALL, GUIDE_LANGS, GUIDE_INDEX } from './guides.mjs';
+import { GUIDES as GUIDES_ALL, GUIDE_LANGS, GUIDE_INDEX, MOVED } from './guides.mjs';
 // guías que existen en el idioma que se está generando (las nuevas pueden empezar solo en es/en)
 let GUIDES = GUIDES_ALL;
 import { CURIOS, CURIO_GROUPS, CURIO_INDEX } from './curios.mjs';
@@ -31,10 +31,10 @@ const LOCAL = Object.fromEntries(Object.keys(LOCAL_ES_EN).map(k => [k, { ...LOCA
 const LOCAL_H = { es: n => `Guía local de ${n}`, en: n => `${n} local guide`, fr: n => `Guide local de ${n}`, it: n => `Guida locale di ${n}`, de: n => `Vor-Ort-Ratgeber ${n}`, nl: n => `Lokale gids ${n}`, sv: n => `Lokal guide för ${n}`, no: n => `Lokal guide for ${n}`, fi: n => `Paikallisopas: ${n}`, ru: n => `Местный гид: ${n}`, zh: n => `${n}当地指南` };
 const localMarkup = (l, d, n) => { const G = LOCAL[d.slug] && LOCAL[d.slug][l]; return G ? `<div class="card prose cols local"><h2>${esc(LOCAL_H[l](n))}</h2>${G.sec.map(x => `<h3>${esc(x.h)}</h3>${x.p.map(y => `<p>${esc(y)}</p>`).join('')}`).join('')}</div>` : ''; };
 const ABOUT_ME = {
-  es: 'Soy ingeniero informático y antes trabajé como ingeniero de datos. Hoy soy coordinador de viajes en grupo: he coordinado unos 15 viajes, cada uno a un destino distinto, entre ellos la Laponia finlandesa (Rovaniemi) y la sueca (Kiruna y Abisko). También he ido a ver auroras por mi cuenta a Noruega y como viajero a Siberia. NowAurora junta las dos cosas: los datos que miraba cada noche con un grupo esperando y lo que he aprendido sobre el terreno.',
-  en: 'I am a computer engineer and used to work as a data engineer. Today I coordinate group trips: I have led around 15 trips, each to a different destination, including Finnish Lapland (Rovaniemi) and Swedish Lapland (Kiruna and Abisko). I have also chased the northern lights on my own in Norway and as a traveller in Siberia. NowAurora brings both together: the data I checked every night with a group waiting, and what I have learned on the ground.',
+  es: 'Soy ingeniero de datos. Hoy soy coordinador de viajes en grupo: he coordinado unos 15 viajes, cada uno a un destino distinto, entre ellos la Laponia finlandesa (Rovaniemi) y la sueca (Kiruna y Abisko). También he ido a ver auroras por mi cuenta a Noruega y como viajero a Siberia. NowAurora junta las dos cosas: los datos que miraba cada noche con un grupo esperando y lo que he aprendido sobre el terreno.',
+  en: 'I am a data engineer. Today I coordinate group trips: I have led around 15 trips, each to a different destination, including Finnish Lapland (Rovaniemi) and Swedish Lapland (Kiruna and Abisko). I have also chased the northern lights on my own in Norway and as a traveller in Siberia. NowAurora brings both together: the data I checked every night with a group waiting, and what I have learned on the ground.',
   fr: 'Je suis ingénieur informaticien et j\'ai travaillé comme ingénieur de données. Aujourd\'hui je coordonne des voyages de groupe : j\'en ai accompagné une quinzaine, chacun vers une destination différente, dont la Laponie finlandaise (Rovaniemi) et suédoise (Kiruna et Abisko). Je suis aussi allé voir des aurores par mes propres moyens en Norvège et en tant que voyageur en Sibérie. NowAurora réunit les deux : les données que je consultais chaque nuit avec un groupe qui attendait, et ce que j\'ai appris sur le terrain.',
-  it: 'Sono ingegnere informatico e ho lavorato come data engineer. Oggi coordino viaggi di gruppo: ne ho accompagnati una quindicina, ognuno verso una destinazione diversa, tra cui la Lapponia finlandese (Rovaniemi) e svedese (Kiruna e Abisko). Sono andato a vedere l\'aurora anche per conto mio in Norvegia e da viaggiatore in Siberia. NowAurora unisce le due cose: i dati che controllavo ogni notte con un gruppo in attesa e ciò che ho imparato sul campo.',
+  it: 'Sono data engineer. Oggi coordino viaggi di gruppo: ne ho accompagnati una quindicina, ognuno verso una destinazione diversa, tra cui la Lapponia finlandese (Rovaniemi) e svedese (Kiruna e Abisko). Sono andato a vedere l\'aurora anche per conto mio in Norvegia e da viaggiatore in Siberia. NowAurora unisce le due cose: i dati che controllavo ogni notte con un gruppo in attesa e ciò che ho imparato sul campo.',
   de: 'Ich bin Informatikingenieur und habe früher als Data Engineer gearbeitet. Heute koordiniere ich Gruppenreisen: Rund 15 Reisen habe ich begleitet, jede an ein anderes Ziel, darunter das finnische (Rovaniemi) und das schwedische Lappland (Kiruna und Abisko). Polarlichter habe ich außerdem auf eigene Faust in Norwegen und als Reisender in Sibirien gesucht. NowAurora verbindet beides: die Daten, die ich jede Nacht mit einer wartenden Gruppe geprüft habe, und das, was ich vor Ort gelernt habe.',
   nl: 'Ik ben computeringenieur en werkte eerder als data engineer. Nu ben ik coördinator van groepsreizen: ik heb zo\'n 15 reizen begeleid, elk naar een andere bestemming, waaronder Fins Lapland (Rovaniemi) en Zweeds Lapland (Kiruna en Abisko). Noorderlicht heb ik daarnaast op eigen houtje in Noorwegen gezocht en als reiziger in Siberië. NowAurora brengt beide samen: de gegevens die ik elke nacht met een wachtende groep checkte, en wat ik ter plekke heb geleerd.',
   sv: 'Jag är dataingenjör och har tidigare jobbat som data engineer. Nu är jag reseledare för gruppresor: jag har lett ett femtontal resor, var och en till ett annat resmål, bland dem finska Lappland (Rovaniemi) och svenska Lappland (Kiruna och Abisko). Norrsken har jag dessutom letat efter på egen hand i Norge och som resenär i Sibirien. NowAurora förenar båda: de data jag kollade varje natt med en grupp som väntade, och det jag har lärt mig på plats.',
@@ -55,7 +55,7 @@ import { TOURS, gygSearch, viatorSearch } from './affiliates.mjs';
 import { WIDGET } from './widget-page.mjs';
 import { PLANNER } from './planner-page.mjs';
 import { ACC } from './accuracy-page.mjs';
-import { buildCompare, cmpPaths } from './compare-build.mjs';
+import { CMP_MOVED, buildCompare, cmpPaths } from './compare-build.mjs';
 import { LOG_DESTS } from '../src/ledger-dests.js';
 import { ROUTES } from './routes.mjs';
 import { TIPS, TIP_H, TIP_R } from './tips.mjs';
@@ -68,7 +68,8 @@ import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO, GUIDE_PH, GUIDE
 // lista de guías agrupada y con miniatura (portada e índice de guías)
 // Sin fotos en la lista (Jesús, 19 dic): GUIDE_PH se queda en photos.mjs por si más adelante hay colección propia
 const guideLi = (l, g, desc) => { const G = GUIDE_INDEX[l]; return `<li><div><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a>${desc ? `<span>${esc(desc(g))}</span>` : ''}</div></li>`; };
-const guideGroups = (l, desc, H = 'h3') => GUIDE_GROUPS.map(gr => { const gs = gr.ids.map(id => GUIDES.find(g => g.id === id)).filter(Boolean); return gs.length ? `<${H} class="ggh" id="${gr.id}">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; }).join('') + (() => { const rest = GUIDES.filter(g => !GUIDE_GROUPS.some(gr => gr.ids.includes(g.id))); return rest.length ? `<ul class="guides gl">${rest.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; })();
+const OPEN_ALL = { es: 'Abrir todo', en: 'Open all', fr: 'Tout ouvrir', it: 'Apri tutto', de: 'Alle öffnen', zh: '全部展开' }, CLOSE_ALL = { es: 'Cerrar todo', en: 'Close all', fr: 'Tout fermer', it: 'Chiudi tutto', de: 'Alle schließen', zh: '全部收起' };
+const guideGroups = (l, desc, H = 'h3') => GUIDE_GROUPS.map(gr => { const gs = gr.ids.map(id => GUIDES.find(g => g.id === id)).filter(g => g && !(g.movedTo && g.movedTo[l])); return gs.length ? `<${H} class="ggh" id="${gr.id}">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; }).join('') + (() => { const rest = GUIDES.filter(g => !GUIDE_GROUPS.some(gr => gr.ids.includes(g.id))); return rest.length ? `<ul class="guides gl">${rest.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; })();
 import '../public/model.js';
 import { HUBS, REGIONS, KP_FIX } from './regions-en.mjs';
 import { REGION_RICH } from './regions-rich.mjs';
@@ -80,6 +81,12 @@ const AM = globalThis.AuroraModel;
 
 const CONF = JSON.parse(fs.readFileSync(new URL('./site.json', import.meta.url), 'utf8'));
 const SITE = (process.env.SITE_URL || CONF.siteUrl).replace(/\/$/, '');
+const MOVED_ALL = [...MOVED, ...CMP_MOVED];
+// «Cómo calculamos» va dentro de «¿Acertamos?» como desplegables (Jesús, 28 dic)
+const MANCHOR = l => l === 'es' ? 'como-calculamos' : 'method';
+for (const [l, M] of Object.entries(METHOD)) { if (!ACC[l]) continue; MOVED_ALL.push([M.path, ACC[l].path + '#' + MANCHOR(l)]); M.path = ACC[l].path + '#' + MANCHOR(l); }
+// curiosidades: una sola página con anclas (28 dic)
+for (const [l, C] of Object.entries(CURIO_INDEX)) { const old = C.path_; for (const c of CURIOS) if (c[l]) MOVED_ALL.push([old(c.slug[l]), C.path + '#' + c.slug[l]]); C.path_ = s => C.path + '#' + s; }
 const OUT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const V = Date.now().toString(36); // evita que el navegador use app.js/app.css viejos
@@ -353,7 +360,7 @@ const CUR_BY_DEST = { siberia: ['supersticiones', 'mitos', 'historia'], rovaniem
 const curioMini = (l, ids) => { const C = CURIO_INDEX[l]; if (!C || !ids || !ids.length) return ''; const cs = ids.map(id => CURIOS.find(c => c.id === id)).filter(c => c && c[l]); if (!cs.length) return '';
   return `<div class="card prose"><h2>${esc(CUR_H[l])}</h2><ul class="guides">${cs.map(c => `<li><a href="${C.path_(c.slug[l])}">${esc(c[l].short)}</a></li>`).join('')}<li><a href="${C.path}">${esc(C.allNav)}</a></li></ul></div>`; };
 const TOC_H = { es: 'En esta guía', en: 'In this guide', fr: 'Dans ce guide', it: 'In questa guida', de: 'In diesem Ratgeber', nl: 'In deze gids', sv: 'I den här guiden', no: 'I denne guiden', fi: 'Tässä oppaassa', ru: 'В этом гиде', zh: '本指南内容' };
-const guidesMini = (l, d) => GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].guidesH)}</h2><ul class="guides">${(d ? [...GUIDES.filter(g => (g.dests || []).includes(d.slug)), ...GUIDES.filter(g => !(g.dests || []).includes(d.slug))] : GUIDES).map(g => `<li${d && (g.dests || []).includes(d.slug) ? ' class="rel"' : ''}><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${COUNTRY[l] ? `<li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].short)}</a></li>` : ''}</ul></div>` : '';
+const guidesMini = (l, d) => GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].guidesH)}</h2><ul class="guides">${((GL => d ? [...GL.filter(g => (g.dests || []).includes(d.slug)), ...GL.filter(g => !(g.dests || []).includes(d.slug))] : GL)(GUIDES.filter(g => !(g.movedTo && g.movedTo[l])))).map(g => `<li${d && (g.dests || []).includes(d.slug) ? ' class="rel"' : ''}><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${COUNTRY[l] ? `<li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].short)}</a></li>` : ''}</ul></div>` : '';
 
 function sugDialog(l) {
   const S = SUG[l], data = DESTINATIONS.map(d => ({ s: d.slug, n: dName(l, d), p: SPOTS[d.slug].map(x => [x.id, sName(l, x)]) }));
@@ -508,6 +515,7 @@ const allAlts = f => Object.fromEntries(LANGS.map(x => [x, f(x)]));
 const pages = [];
 for (const l of LANGS) {
   GUIDES = GUIDES_ALL.filter(g => g[l]);
+  const live = g => !(g.movedTo && g.movedTo[l]);
   const H = SEO_HOME[l] ? { ...HOME[l], title: SEO_HOME[l].title, desc: SEO_HOME[l].desc, faq: [...SEO_HOME[l].faq, ...HOME[l].faq] } : HOME[l], t = UI[l];
   // inicio
   const faq = `<div class="card prose" id="faq"><h2>${t.faqH}</h2>${H.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
@@ -564,13 +572,13 @@ ${guidesMini(l, d)}${curioMini(l, CUR_BY_DEST[d.slug] || ['mitos', 'colores'])}
       jsonld: [{ '@type': 'CollectionPage', name: G.title, url: SITE + G.path, inLanguage: l }],
     }));
     pages.push([G.path, gAlts]);
-    for (const g of GUIDES) {
+    for (const g of GUIDES.filter(live)) {
       const x = g[l], gp = G.path_(g.slug[l]), ga = Object.fromEntries(GUIDE_LANGS.filter(k => g[k]).map(k => [k, GUIDE_INDEX[k].path_(g.slug[k])]));
-      const others = GUIDES.filter(o => o !== g);
+      const others = GUIDES.filter(o => o !== g && live(o));
       const hid = (h, i) => 's' + (i + 1);
-      const secH = (sc, si, H = 'h2', pre = '') => `<${H} id="${pre}${hid(sc.h, si)}">${esc(sc.h)}</${H}>${(sc.p || []).map(pp => `<p>${linkify(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkify(li)}</li>`).join('')}</ul>` : ''}${sc.table ? `<div class="cmpt${sc.table.wide ? ' wide' : ''}"><table class="dt">${sc.table.cap ? `<caption>${esc(sc.table.cap)}</caption>` : ''}<thead><tr>${sc.table.head.map(h => `<th>${linkify(String(h))}</th>`).join('')}</tr></thead><tbody>${sc.table.rows.map(r => `<tr>${r.map((c, ci) => ci ? `<td>${linkify(String(c))}</td>` : `<th scope="row">${linkify(String(c))}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}${sc.html || ''}${sc.after ? sc.after.map(pp => `<p>${linkify(pp)}</p>`).join('') : ''}${(pre ? [] : FIGS[g.id] || []).filter(([i]) => i === si).map(([, fn]) => fn(l)).join('')}`;
-      const lessonsH = x.lessons ? `<div class="lbar"><button type="button" class="lall" data-o="${l === 'es' ? 'Abrir todas las lecciones' : 'Open all lessons'}" data-c="${l === 'es' ? 'Cerrar todas' : 'Close all'}">${l === 'es' ? 'Abrir todas las lecciones' : 'Open all lessons'}</button></div>${x.lessons.map(z => `<details class="lesson" id="${z.id}"><summary><span class="lnum">${esc(z.label)} · 5 min</span><h2>${esc(z.h)}</h2></summary><div class="lbody"><p class="lead2">${linkify(z.lead)}</p>${z.sec.map((sc, si) => secH(sc, si, 'h3', z.id + '-')).join('')}<p class="lnav">${z.n < 9 ? `<a href="#${x.lessons[z.n].id}" class="ljump">${l === 'es' ? 'Siguiente' : 'Next'}: ${esc(x.lessons[z.n].label)} →</a>` : ''}<button type="button" class="lclose">${l === 'es' ? 'Cerrar lección ↑' : 'Close lesson ↑'}</button></p></div></details>`).join('')}<script defer src="/master.js?v=${V}"></script>` : '';
-      const body = `<article class="card prose">${x.by ? `<p class="by">${esc(x.by)}</p>` : ''}${x.sec.map((sc, si) => secH(sc, si)).join('')}${lessonsH}${(x.secEnd || []).map((sc, si) => secH(sc, si, 'h2', 'end-')).join('')}
+      const secH = (sc, si, H = 'h2', pre = '', fid = g.id) => `<${H} id="${pre}${hid(sc.h, si)}">${esc(sc.h)}</${H}>${(sc.p || []).map(pp => `<p>${linkify(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkify(li)}</li>`).join('')}</ul>` : ''}${sc.table ? `<div class="cmpt${sc.table.wide ? ' wide' : ''}"><table class="dt">${sc.table.cap ? `<caption>${esc(sc.table.cap)}</caption>` : ''}<thead><tr>${sc.table.head.map(h => `<th>${linkify(String(h))}</th>`).join('')}</tr></thead><tbody>${sc.table.rows.map(r => `<tr>${r.map((c, ci) => ci ? `<td>${linkify(String(c))}</td>` : `<th scope="row">${linkify(String(c))}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}${sc.html || ''}${sc.after ? sc.after.map(pp => `<p>${linkify(pp)}</p>`).join('') : ''}${(FIGS[fid] || []).filter(([i]) => i === si).map(([, fn]) => fn(l)).join('')}`;
+      const lessonsH = x.lessons && x.lessons.length ? `${x.lessons.length > 2 ? `<div class="lbar"><button type="button" class="lall" data-o="${OPEN_ALL[l]}" data-c="${CLOSE_ALL[l]}">${OPEN_ALL[l]}</button></div>` : ''}${x.lessons.map((z, zi) => `<details class="lesson" id="${z.id}"><summary><span class="lnum">${esc(z.label)}</span><h2>${esc(z.h)}</h2></summary><div class="lbody"><p class="lead2">${linkify(z.lead)}</p>${z.sec.map((sc, si) => secH(sc, si, 'h3', z.id + '-', z.figId || '')).join('')}<p class="lnav">${x.lessons[zi + 1] ? `<a href="#${x.lessons[zi + 1].id}" class="ljump">${({ es: 'Siguiente', en: 'Next', fr: 'Suivant', it: 'Successivo', de: 'Weiter', zh: '下一部分' })[l]}: ${esc(x.lessons[zi + 1].short.replace(/^(Lección|Lesson) \d+:\s*/, ''))} →</a>` : ''}<button type="button" class="lclose">${({ es: 'Cerrar ↑', en: 'Close ↑', fr: 'Fermer ↑', it: 'Chiudi ↑', de: 'Schließen ↑', zh: '收起 ↑' })[l]}</button></p></div></details>`).join('')}<script defer src="/master.js?v=${V}"></script>` : '';
+      const body = `<article class="card prose">${x.by ? `<p class="by">${esc(x.by)}</p>` : ''}${x.sec.map((sc, si) => secH(sc, si)).join('')}${lessonsH}${(x.secEnd || []).map((sc, si) => secH(sc, si, 'h2', 'end-', '')).join('')}
 <p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>${x.src ? `<div class="card prose"><h2>${({ es: 'Fuentes y datos', en: 'Sources and data', fr: 'Sources et données', it: 'Fonti e dati', de: 'Quellen und Daten', zh: '来源与数据' })[l]}</h2><ul>${x.src.map(([n, u]) => `<li>${u ? `<a href="${u}" rel="noopener" target="_blank">${esc(n)}</a>` : esc(n)}</li>`).join('')}</ul></div>` : ''}
 <div class="card prose" id="faqg"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
 <div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${others.map(o => `<li><a href="${G.path_(o.slug[l])}">${esc(o[l].short)}</a></li>`).join('')}</ul></div>
@@ -590,41 +598,34 @@ ${curioMini(l, CUR_BY_GUIDE[g.id] || ['falsos', 'colores'])}<div class="card pro
     }
   }
   // curiosidades (tools/curios.mjs)
+  // Curiosidades en UNA página (Jesús, 28 dic): cada curiosidad es un plegable con ancla; las antiguas páginas redirigen (301) aquí
   if (CURIO_INDEX[l] && CURIOS.some(c => c[l])) {
-    const C = CURIO_INDEX[l], cs = CURIOS.filter(c => c[l]), cLangs = GUIDE_LANGS.filter(k => CURIOS.some(c => c[k]));
+    const C = CURIO_INDEX[l], cLangs = GUIDE_LANGS.filter(k => CURIOS.some(c => c[k]));
     const cAlts = Object.fromEntries(cLangs.map(k => [k, CURIO_INDEX[k].path]));
+    // guías que se mudaron aquí (tormentas, a simple vista)
+    const gx = GUIDES_ALL.filter(g => g.movedTo && g.movedTo[l] === 'curios' && g[l]).map(g => ({ id: g.id, gid: g.id, slug: { [l]: g.slug[l].split('#')[1] }, [l]: g[l] }));
+    const cs = [...CURIOS.filter(c => c[l]), ...gx];
     const cLink = c => `<a href="${C.path_(c.slug[l])}">${esc(c[l].short)}</a>`;
-    const linkC = txt => esc(txt).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; }).replace(/\{planner\}/g, () => `<a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a>`).replace(/\{guide:([\w-]+)\}/g, (m, id) => { const g = GUIDES.find(x => x.id === id); return g && g[l] && GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : id; }).replace(/\{curio:([\w-]+)\}/g, (m, id) => { const c = CURIOS.find(x => x.id === id); return c && c[l] ? cLink(c) : id; });
-    const groups = (desc, H) => CURIO_GROUPS.map(gr => { const gs = gr.ids.map(id => cs.find(c => c.id === id)).filter(Boolean); return gs.length ? `<${H} class="ggh" id="${gr.id}">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(c => `<li><div>${cLink(c)}${desc ? `<span>${esc(c[l].desc)}</span>` : ''}</div></li>`).join('')}</ul>` : ''; }).join('');
+    const linkC = txt => esc(txt).replace(/\{kp\}/g, () => `<a href="${KP[l].path}">${esc(KP[l].short)}</a>`).replace(/\{dest:([\w-]+)\}/g, (m, sl) => { const d = DESTINATIONS.find(x => x.slug === sl); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : sl; }).replace(/\{planner\}/g, () => `<a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a>`).replace(/\{guide:([\w-]+)\}/g, (m, id) => { const g = GUIDES_ALL.find(x => x.id === id); return g && g[l] && GUIDE_INDEX[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a>` : id; }).replace(/\{curio:([\w-]+)\}/g, (m, id) => { const c = cs.find(x => x.id === id); return c ? cLink(c) : id; });
+    const secC = (c, sc, si) => { const a = c.slug[l] + '-' + (si + 1); return `<h3 id="${a}">${esc(sc.h)}</h3>${(sc.p || []).map(pp => `<p>${linkC(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkC(li)}</li>`).join('')}</ul>` : ''}${sc.table ? `<div class="cmpt${sc.table.wide ? ' wide' : ''}"><table class="dt">${sc.table.cap ? `<caption>${esc(sc.table.cap)}</caption>` : ''}<thead><tr>${sc.table.head.map(h => `<th>${linkC(String(h))}</th>`).join('')}</tr></thead><tbody>${sc.table.rows.map(r => `<tr>${r.map((v, ci) => ci ? `<td>${linkC(String(v))}</td>` : `<th scope="row">${linkC(String(v))}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}${sc.html || ''}${sc.after ? sc.after.map(pp => `<p>${linkC(pp)}</p>`).join('') : ''}${((c.gid ? FIGS[c.gid] : CFIGS[c.id]) || []).filter(([k]) => k === si).map(([, fn]) => fn(l)).join('')}`; };
+    const MINR = { es: ' min de lectura', en: ' min read', fr: ' min de lecture', it: ' min di lettura', de: ' Min. Lesezeit', zh: ' 分钟阅读' };
+    const mins = x => Math.max(2, Math.round(x.sec.reduce((n, sc) => n + [...(sc.p || []), ...(sc.ul || []), ...(sc.after || [])].join(' ').split(/\s+/).length, 0) / 180));
+    const GROUPS = CURIO_GROUPS.map(gr => ({ ...gr, items: [...gr.ids, ...(gr.id === 'eventos' ? ['tormentas'] : gr.id === 'ciencia' ? ['simple-vista'] : [])].map(id => cs.find(c => c.id === id)).filter(Boolean) })).filter(gr => gr.items.length);
+    const faqAll = [], seenQ = new Set();
+    for (const c of cs) for (const f of c[l].faq || []) if (!seenQ.has(f[0])) { seenQ.add(f[0]); faqAll.push(f); }
+    const item = (c, ci, arr) => { const x = c[l], nx = arr[ci + 1]; return `<details class="lesson" id="${c.slug[l]}"><summary><span class="lnum">${mins(x)}${MINR[l]}</span><h3>${esc(x.title.split(/[:：]/)[0].trim())}</h3></summary><div class="lbody"><p class="lead2">${linkC(x.lead)}</p>${x.sec.map((sc, si) => secC(c, sc, si)).join('')}<p class="lnav">${nx ? `<a href="#${nx.slug[l]}" class="ljump">${({ es: 'Siguiente', en: 'Next', fr: 'Suivant', it: 'Successivo', de: 'Weiter', zh: '下一个' })[l]}: ${esc(nx[l].short)} →</a>` : ''}<button type="button" class="lclose">${({ es: 'Cerrar ↑', en: 'Close ↑', fr: 'Fermer ↑', it: 'Chiudi ↑', de: 'Schließen ↑', zh: '收起 ↑' })[l]}</button></p></div></details>`; };
+    const body = `<article class="card prose"><div class="lbar"><button type="button" class="lall" data-o="${OPEN_ALL[l]}" data-c="${CLOSE_ALL[l]}">${OPEN_ALL[l]}</button></div>${GROUPS.map(gr => `<h2 class="ggh" id="${gr.id}">${esc(gr.h[l])}</h2>${gr.items.map(item).join('')}`).join('')}<script defer src="/master.js?v=${V}"></script>
+<p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
+<div class="card prose" id="faqg"><h2>${t.faqH}</h2>${faqAll.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+${GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2>${guideGroups(l, null)}</div>` : ''}`;
     write(C.path, page({
-      l, path: C.path, alts: cAlts, title: C.title, desc: C.desc, h1: C.h1, lead: C.lead, app: false, og: 'curios-' + l,
+      l, path: C.path, alts: cAlts, title: C.title, desc: C.desc, h1: C.h1, lead: C.lead, app: false, og: 'curios-' + l, body,
+      side: `<nav class="toc card"><b>${esc(C.toc)}</b>${GROUPS.map(gr => `<a href="#${gr.id}">${esc(gr.nav[l])}</a>${gr.items.map(c => `<a class="ljump" href="#${c.slug[l]}">· ${esc(c[l].short)}</a>`).join('')}`).join('')}<a href="#faqg">${t.faqH}</a></nav><div class="ad-side" hidden></div>`,
       crumbs: [[UI2[l].home, url.home(l)], [C.nav]],
-      body: `<div class="card prose">${groups(true, 'h2')}</div>${GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2>${guideGroups(l, null)}</div>` : ''}`,
-      jsonld: [{ '@type': 'CollectionPage', name: C.title, url: SITE + C.path, inLanguage: l }],
+      jsonld: [{ '@type': 'CollectionPage', name: C.title, url: SITE + C.path, inLanguage: l, hasPart: cs.map(c => ({ '@type': 'Article', headline: c[l].title, url: SITE + C.path_(c.slug[l]) })) },
+        { '@type': 'FAQPage', mainEntity: faqAll.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
     }));
     pages.push([C.path, cAlts]);
-    for (const c of cs) {
-      const x = c[l], cp = C.path_(c.slug[l]), ca = Object.fromEntries(cLangs.filter(k => c[k]).map(k => [k, CURIO_INDEX[k].path_(c.slug[k])]));
-      const gr = CURIO_GROUPS.find(g => g.ids.includes(c.id)), same = cs.filter(o => o !== c && gr && gr.ids.includes(o.id)), rest = cs.filter(o => o !== c && !same.includes(o));
-      const hid = (h, i) => 's' + (i + 1);
-      const body = `<article class="card prose">${x.sec.map((sc, si) => `<h2 id="${hid(sc.h, si)}">${esc(sc.h)}</h2>${(sc.p || []).map(pp => `<p>${linkC(pp)}</p>`).join('')}${sc.ul ? `<ul>${sc.ul.map(li => `<li>${linkC(li)}</li>`).join('')}</ul>` : ''}${(CFIGS[c.id] || []).filter(([i]) => i === si).map(([, fn]) => fn(l)).join('')}`).join('')}
-<p><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></p></article>
-<div class="card prose" id="faqg"><h2>${t.faqH}</h2>${x.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
-<div class="card prose"><h2>${esc(C.more)}</h2><ul class="guides">${[...same, ...rest].map(o => `<li>${cLink(o)}</li>`).join('')}</ul><p><a href="${C.path}">${esc(C.h1)} →</a></p></div>
-${(() => { const gs = GUIDES.filter(g => g[l] && (CUR_BY_GUIDE[g.id] || []).includes(c.id)); const ds = DESTINATIONS.filter(d => (CUR_BY_DEST[d.slug] || []).includes(c.id)).slice(0, 8); return (gs.length || ds.length) && GUIDE_INDEX[l] ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2><ul class="guides">${gs.map(g => `<li><a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(g[l].short)}</a></li>`).join('')}${ds.map(d => `<li><a href="${url.dest(l, d)}">${esc(dName(l, d))}</a></li>`).join('')}</ul></div>` : ''; })()}
-<div class="card prose"><h2>${t.destTitle}</h2>${destLinks(l)}</div>`;
-      write(cp, page({
-        l, path: cp, alts: ca, title: x.title, desc: x.desc, h1: x.title.split(/[:：]/)[0].trim(), lead: x.lead, app: false, og: 'curio-' + c.id + '-' + l, body, hero: null,
-        side: `<nav class="toc card"><b>${esc(C.toc)}</b>${x.sec.map((sc, i) => `<a href="#${hid(sc.h, i)}">${esc(sc.h)}</a>`).join('')}<a href="#faqg">${t.faqH}</a><a class="cta" href="${url.home(l)}">${esc(UI2[l].openApp)}</a></nav><div class="ad-side" hidden></div>`,
-        crumbs: [[UI2[l].home, url.home(l)], [C.nav, C.path], [x.short]],
-        jsonld: [
-          { '@type': 'Article', headline: x.title, description: x.desc, inLanguage: l, url: SITE + cp, datePublished: '2026-12-22', dateModified: today, author: { '@type': 'Organization', name: t.brand, url: SITE + url.home(l) }, publisher: { '@type': 'Organization', name: t.brand, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, image: SITE + '/icon-512.png' },
-          { '@type': 'FAQPage', mainEntity: x.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-          { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: SITE + url.home(l) }, { '@type': 'ListItem', position: 2, name: C.nav, item: SITE + C.path }, { '@type': 'ListItem', position: 3, name: x.short, item: SITE + cp }] },
-        ],
-      }));
-      pages.push([cp, ca]);
-    }
   }
   // páginas «¿auroras esta noche en <país>?» de latitud media (tools/midlat.mjs): España, Italia, Reino Unido, Alemania, Francia, Países Bajos
   for (const M of MIDLAT.filter(x => x.l === l)) {
@@ -648,7 +649,7 @@ ${(() => { const gs = GUIDES.filter(g => g[l] && (CUR_BY_GUIDE[g.id] || []).incl
     const others = MIDLAT.filter(x => x !== M && x.path !== (M.alt || {})[x.l]);
     const body = `<div class="card prose"><p><b>${esc(M.lead)}</b></p>${M.intro.map(x => `<p>${esc(x)}</p>`).join('')}</div>
 <div class="card prose"><h2>${esc(U.kpH(M.nameIn))}</h2><p>${esc(U.kpP)}</p>${tt}<p>${U.kpMore(KP[l].path)}</p></div>
-<div class="card prose"><h2>${esc(U.histH(M.nameIn))}</h2>${hist}</div>
+<div class="card prose"><h2>${esc(U.histH(M.nameIn))}</h2>${hist}</div>${M.when ? `<div class="card prose" id="cuando"><h2>${esc(M.when.h)}</h2>${M.when.p.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
 <div class="card prose"><h2>${esc(U.placesH(M.nameIn))}</h2><p>${esc(U.placesP)}</p>${pl}</div>
 <div class="card prose"><h2>${esc(U.climH)}</h2>${M.weather.map(x => `<p>${esc(x)}</p>`).join('')}${cl.map(c => c.table).join('')}</div>
 <div class="card prose"><h2>${esc(U.lookH)}</h2>${M.look.map(x => `<p>${esc(x)}</p>`).join('')}</div>
@@ -887,15 +888,19 @@ ${faqHtml(l, K.faq)}
       scripts: `<script type="application/json" id="plData">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n<script>window.PLFN={${Object.entries(fn).map(([k, v]) => `${k}:${v}`).join(',')}}</script>\n<script defer src="/model.js?v=${V}"></script>\n<script defer src="/planner.js?v=${V}"></script>`,
       jsonld: [{ '@type': 'WebApplication', name: PL.h1, url: SITE + PL.path, inLanguage: l, applicationCategory: 'TravelApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } }, ...(PLAN_X[l] ? [faqLD(PLAN_X[l].faq)] : [])] }));
     pages.push([PL.path, plAlts]); }
+  // «Cómo calculamos»: tarjeta de desplegables al final de «¿Acertamos?»
+  const methodCard = l => { const M = METHOD[l];
+    const lk = x => esc(x).replace('{acc}', `<a href="#accOut">${esc(M.accL)}</a>`).replace('{kp}', `<a href="${KP[l].path}">${esc(M.kpL)}</a>`).replace('{about}', `<a href="${ABOUT[l].path}">${esc(M.aboutL)}</a>`);
+    return `<div class="card prose" id="${MANCHOR(l)}"><h2>${esc(M.h1)}</h2><p>${esc(M.lead)}</p>${M.sec.map(x => `<details class="qa"${x.id ? ` id="${x.id}"` : ''}><summary>${esc(x.h)}</summary>${(x.p || []).map(i => `<p>${lk(i)}</p>`).join('')}${x.ul ? `<ul>${x.ul.map(i => `<li>${lk(i)}</li>`).join('')}</ul>` : ''}</details>`).join('')}${M.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}<p class="mute">${lk(M.by)}</p></div>`; };
   // registro público de aciertos
   { const A = ACC[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ACC[x].path]));
     const names = Object.fromEntries(LOG_DESTS.map(s => { const d = DESTINATIONS.find(x => x.slug === s); return [s, [dName(l, d), url.dest(l, d)]]; }));
     const fns = Object.fromEntries(Object.entries(A.t).filter(([, v]) => typeof v === 'function').map(([k, v]) => [k, v.toString()]));
     write(A.path, page({ l, path: A.path, alts: aAlts, title: A.title, desc: A.desc, h1: A.h1, lead: A.lead, app: false,
       crumbs: [[UI2[l].home, url.home(l)], [A.short]],
-      body: `<div id="accOut"><div class="card"><p class="mute">…</p></div></div><div class="card prose"><h2>${esc(A.how[0])}</h2>${A.how[1].map(x => `<p>${esc(x)}</p>`).join('')}</div>${ACC_FAQ[l] ? faqHtml(l, ACC_FAQ[l]) : ''}`,
+      body: `<div id="accOut"><div class="card"><p class="mute">…</p></div></div><div class="card prose"><h2>${esc(A.how[0])}</h2>${A.how[1].map(x => `<p>${esc(x)}</p>`).join('')}</div>${methodCard(l)}${ACC_FAQ[l] ? faqHtml(l, ACC_FAQ[l].filter(f => !METHOD[l].faq.some(g => g[0] === f[0]))) : ''}`,
       scripts: `<script type="application/json" id="accData">${JSON.stringify({ l, loc: LANG_META[l].loc.replace('_', '-'), names, t: Object.fromEntries(Object.entries(A.t).filter(([, v]) => typeof v !== 'function')) }).replace(/</g, '\\u003c')}</script>\n<script>window.ACCFN={${Object.entries(fns).map(([k, v]) => `${k}:${v}`).join(',')}}</script>\n<script defer src="/acc.js?v=${V}"></script>`,
-      jsonld: [{ '@type': 'WebPage', name: A.h1, url: SITE + A.path, inLanguage: l }, ...(ACC_FAQ[l] ? [faqLD(ACC_FAQ[l])] : [])] }));
+      jsonld: [{ '@type': 'WebPage', name: A.h1, url: SITE + A.path, inLanguage: l }, faqLD([...(ACC_FAQ[l] || []), ...METHOD[l].faq].filter((f, i, arr) => arr.findIndex(g => g[0] === f[0]) === i))] }));
     pages.push([A.path, aAlts]); }
   // comparativas y «mejor app» (tools/compare.mjs)
   buildCompare(l, { page, write, pages, esc, url, SITE, faqHtml, faqLD, UI2, ACC });
@@ -914,23 +919,22 @@ ${faqHtml(l, K.faq)}
   // sobre nosotros + aviso legal
   { const A = ABOUT[l], aAlts = Object.fromEntries(LANGS.map(x => [x, ABOUT[x].path]));
     const rows = [[A.owner, esc(CONF.owner)], [A.contact, `<a href="mailto:${esc(CONF.contact)}">${esc(CONF.contact)}</a>`], ...(CONF.nif ? [[A.nif, esc(CONF.nif)]] : [])];
-    write(A.path, page({ l, path: A.path, alts: aAlts, title: A.title, desc: A.desc, h1: A.h1, lead: ABOUT_PH.tag[l], app: false, hero: ABOUT_PH.hero,
-      body: `<div class="card prose">${A.p(CONF.owner).map(x => `<p>${esc(x)}</p>`).join('')}<p>${esc(ABOUT_ME[l])}</p>${(() => { const S = SITE_MAP[l], L = SITE_L[l]; if (!S) return ''; const hr = { home: url.home(l), kp: KP[l].path, planner: PLANNER[l].path, acc: ACC[l].path, method: METHOD[l].path, guides: GUIDE_INDEX[l] ? GUIDE_INDEX[l].path : url.home(l), curios: CURIO_INDEX[l] ? CURIO_INDEX[l].path : url.home(l), widget: WIDGET[l].path }; return `<h2>${esc(S[0])}</h2><ul>${S[1].map(x => `<li>${esc(x).replace(/\{(\w+)\}/g, (m, k) => hr[k] ? `<a href="${hr[k]}">${esc(L[k])}</a>` : m)}</li>`).join('')}</ul>`; })()}<p><a class="cta sm" href="${METHOD[l].path}">${esc(METHOD[l].h1)}</a></p><h3>${esc(ABOUT_PH.galH[l])}</h3><div class="gal">${ABOUT_PH.gallery.map(([im, ds]) => { const d = DESTINATIONS.find(x => x.slug === ds); return `<a href="${url.dest(l, d)}"><img src="/img/fotos/${im}-600.jpg" alt="${esc(dName(l, d))}" loading="lazy"><span>${esc(dName(l, d))}</span></a>`; }).join('')}</div></div><div class="card prose"><h2>${esc(A.legalH)}</h2><ul>${rows.map(([k, v]) => `<li><b>${esc(k)}:</b> ${v}</li>`).join('')}</ul><p class="mute">${esc(A.legal)}</p></div>`,
+    write(A.path, page({ l, path: A.path, alts: aAlts, title: A.title, desc: A.desc, h1: A.h1, lead: '', app: false,
+      body: `<div class="card prose">${A.p(CONF.owner).map(x => `<p>${esc(x)}</p>`).join('')}<div class="me"><img src="/img/fotos/${ABOUT_PH.hero.img}-600.jpg" alt="${esc(ABOUT_PH.hero.alt[l])}" width="84" height="84" loading="lazy" style="object-position:${ABOUT_PH.hero.pos}"><div><b>${esc(CONF.owner)}</b><p>${esc(ABOUT_ME[l])}</p></div></div>${(() => { const S = SITE_MAP[l], L = SITE_L[l]; if (!S) return ''; const hr = { home: url.home(l), kp: KP[l].path, planner: PLANNER[l].path, acc: ACC[l].path, method: METHOD[l].path, guides: GUIDE_INDEX[l] ? GUIDE_INDEX[l].path : url.home(l), curios: CURIO_INDEX[l] ? CURIO_INDEX[l].path : url.home(l), widget: WIDGET[l].path }; return `<h2>${esc(S[0])}</h2><ul>${S[1].map(x => `<li>${esc(x).replace(/\{(\w+)\}/g, (m, k) => hr[k] ? `<a href="${hr[k]}">${esc(L[k])}</a>` : m)}</li>`).join('')}</ul>`; })()}<p><a class="cta sm" href="${METHOD[l].path}">${esc(METHOD[l].h1)}</a></p><h3>${esc(ABOUT_PH.galH[l])}</h3><div class="gal">${ABOUT_PH.gallery.map(([im, ds]) => { const d = DESTINATIONS.find(x => x.slug === ds); return `<a href="${url.dest(l, d)}"><img src="/img/fotos/${im}-600.jpg" alt="${esc(dName(l, d))}" loading="lazy"><span>${esc(dName(l, d))}</span></a>`; }).join('')}</div></div><div class="card prose"><h2>${esc(A.legalH)}</h2><ul>${rows.map(([k, v]) => `<li><b>${esc(k)}:</b> ${v}</li>`).join('')}</ul><p class="mute">${esc(A.legal)}</p></div>`,
       jsonld: [{ '@type': 'AboutPage', name: A.title, url: SITE + A.path, inLanguage: l, mainEntity: { '@type': 'Person', name: CONF.owner, email: CONF.contact } }] }));
     pages.push([A.path, aAlts]); }
-  // cómo calculamos (metodología)
-  { const M = METHOD[l], mAlts = Object.fromEntries(LANGS.map(x => [x, METHOD[x].path]));
-    const lk = s => esc(s).replace('{acc}', `<a href="${ACC[l].path}">${esc(M.accL)}</a>`).replace('{kp}', `<a href="${KP[l].path}">${esc(M.kpL)}</a>`).replace('{about}', `<a href="${ABOUT[l].path}">${esc(M.aboutL)}</a>`);
-    const secs = M.sec.map(x => `<h2${x.id ? ` id="${x.id}"` : ''}>${esc(x.h)}</h2>${(x.p || []).map(i => `<p>${lk(i)}</p>`).join('')}${x.ul ? `<ul>${x.ul.map(i => `<li>${lk(i)}</li>`).join('')}</ul>` : ''}`).join('');
-    write(M.path, page({ l, path: M.path, alts: mAlts, title: M.title, desc: M.desc, h1: M.h1, lead: M.lead, app: false,
-      body: `<div class="card prose">${secs}<p class="mute">${lk(M.by)}</p></div>${faqHtml(l, M.faq)}`,
-      jsonld: [{ '@type': 'TechArticle', headline: M.h1, url: SITE + M.path, inLanguage: l, author: { '@type': 'Person', name: CONF.owner, url: SITE + ABOUT[l].path }, publisher: { '@type': 'Organization', name: 'NowAurora' }, dateModified: today }, faqLD(M.faq)] }));
-    pages.push([M.path, mAlts]); }
 }
 
 // datos de los destinos para el widget del Worker (src/widget.js)
 fs.writeFileSync(path.join(path.dirname(OUT), 'src', 'widget-dests.js'), '// Generado por tools/build.mjs: nombre y ruta de cada destino por idioma, para el widget.\nexport const WD = ' + JSON.stringify(Object.fromEntries(DESTINATIONS.map(d => [d.slug, Object.fromEntries(LANGS.map(l => [l, [dName(l, d), url.dest(l, d)]]))]))) + ';\n');
 
+// direcciones que ya no existen (páginas juntadas): redirección 301 en src/worker.js y fuera de public/
+{
+  const live = new Set(pages.map(p => p[0]));
+  const moved = Object.fromEntries(MOVED_ALL.filter(([a]) => !live.has(a)));
+  fs.writeFileSync(path.join(OUT, '..', 'src', 'moved.json'), JSON.stringify(moved, null, 0) + '\n');
+  for (const a of Object.keys(moved)) { const d = path.join(OUT, a); if (a.endsWith('/') && fs.existsSync(path.join(d, 'index.html'))) fs.rmSync(d, { recursive: true }); }
+}
 // sitemap y robots
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

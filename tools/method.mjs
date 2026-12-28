@@ -24,7 +24,7 @@ export const METHOD = {
       ['¿Por qué otras webs dan números distintos?', 'Muchas solo muestran el Kp o el óvalo de la NOAA y no tienen en cuenta las nubes, la oscuridad ni la Luna en tu sitio. Nosotros lo combinamos todo para ese punto y esa hora, y por eso los porcentajes suelen ser más bajos y más realistas.'],
       ['¿Cada cuánto se actualiza?', 'La actividad solar en tiempo real, cada pocos minutos; las nubes, cada vez que los modelos publican una pasada nueva, normalmente cada hora.'],
     ],
-    by: 'Lo ha creado y lo mantiene Jesús, ingeniero informático y coordinador de viajes que ha llevado grupos a la Laponia finlandesa y sueca. Más sobre él en {about}.',
+    by: 'Lo ha creado y lo mantiene Jesús, ingeniero de datos y coordinador de viajes que ha llevado grupos a la Laponia finlandesa y sueca. Más sobre él en {about}.',
     accL: 'registro de aciertos', kpL: 'índice Kp', aboutL: 'Sobre NowAurora',
   },
   en: {
@@ -51,7 +51,7 @@ export const METHOD = {
       ['Why do other sites give different numbers?', 'Many only show Kp or NOAA\'s oval and ignore clouds, darkness and the Moon where you are. We combine everything for that spot and that hour, which is why our percentages tend to be lower and more realistic.'],
       ['How often is it updated?', 'Real-time solar activity every few minutes; clouds whenever the models publish a new run, usually every hour.'],
     ],
-    by: 'Built and maintained by Jesús, a computer engineer and group trip coordinator who has led groups in Finnish and Swedish Lapland. More about him on {about}.',
+    by: 'Built and maintained by Jesús, a data engineer and group trip coordinator who has led groups in Finnish and Swedish Lapland. More about him on {about}.',
     accL: 'accuracy log', kpL: 'live Kp index', aboutL: 'About NowAurora',
   },
   fr: {

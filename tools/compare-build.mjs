@@ -1,8 +1,10 @@
 // Monta las páginas de tools/compare.mjs. Se llama desde build.mjs dentro del bucle de idiomas.
 import { CHECKED, CMP_LANGS, ROWS, APPS, RIVALS, SRC, VS, CU, BEST, SELL, BEST_X, SHOTS, BEST_KW } from './compare.mjs';
 
-export const cmpPaths = l => CMP_LANGS.includes(l) ? { hub: CU[l].hub.path, vs: id => CU[l].hub.path + APPS[id].slug[l] + '/', best: k => BEST[k][l].path } : null;
+export const cmpPaths = l => CMP_LANGS.includes(l) ? { hub: CU[l].hub.path, vs: id => CU[l].hub.path + '#' + APPS[id].slug[l], best: k => BEST[k][l].path } : null;
 
+// las páginas «vs» pasan a ser plegables dentro de la comparativa (Jesús, 28 dic): direcciones antiguas → ancla
+export const CMP_MOVED = CMP_LANGS.flatMap(l => RIVALS.map(id => [CU[l].hub.path + APPS[id].slug[l] + '/', CU[l].hub.path + '#' + APPS[id].slug[l]]));
 export function buildCompare(l, { page, write, pages, esc, url, SITE, faqHtml, faqLD, UI2, ACC }) {
   if (!CMP_LANGS.includes(l)) return;
   const C = CU[l], P = cmpPaths(l), alt = f => Object.fromEntries(CMP_LANGS.map(k => [k, f(k)]));
@@ -14,25 +16,15 @@ export function buildCompare(l, { page, write, pages, esc, url, SITE, faqHtml, f
   const vsLinks = skip => `<ul class="guides">${RIVALS.filter(x => x !== skip).map(id => `<li><a href="${P.vs(id)}">${esc(C.vsShort(APPS[id].name))}</a></li>`).join('')}</ul>`;
   const crumbsHub = [[UI2[l].home, url.home(l)], [C.hub.short, P.hub]];
 
-  // índice
+  // índice con cada «NowAurora vs X» plegable
+  const OPEN = { es: 'Abrir todo', en: 'Open all' }, CLOSE = { es: 'Cerrar todo', en: 'Close all' }, CL = { es: 'Cerrar ↑', en: 'Close ↑' };
+  const vsBlock = id => { const A = APPS[id], X = VS[id][l]; return `<details class="lesson" id="${A.slug[l]}"><summary><span class="lnum">${esc(A.name)}</span><h3>${esc(C.vsShort(A.name))}</h3></summary><div class="lbody"><p class="lead2">${esc(X.lead)}</p><div class="cmp2"><div><h4>${esc(C.h.wins)}</h4><ul>${X.wins.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(C.h.lose)} ${esc(A.name)}</h4><ul>${X.lose.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div><h4>${esc(C.h.who)}</h4><ul>${X.who.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ul>${X.faq.map(([q, a]) => `<p><b>${esc(q)}</b> ${esc(a)}</p>`).join('')}<p class="lnav"><a class="cta" href="${url.home(l)}">${esc(C.open)}</a><button type="button" class="lclose">${CL[l] || CL.en}</button></p></div></details>`; };
+  const FQ = RIVALS.flatMap(id => VS[id][l].faq);
   write(P.hub, page({ l, path: P.hub, alts: alt(k => CU[k].hub.path), title: C.hub.title, desc: C.hub.desc, h1: C.hub.h1, lead: C.hub.lead, app: false,
     crumbs: [[UI2[l].home, url.home(l)], [C.hub.short]],
-    body: `<div class="card prose"><h2>${esc(C.h.table)}</h2>${table(['nowaurora', ...RIVALS])}</div><div class="card prose"><h2>NowAurora vs …</h2>${vsLinks()}</div><div class="card prose"><h2>${esc(C.h.best)}</h2>${bestLinks}</div>${src}`,
-    jsonld: [{ '@type': 'CollectionPage', name: C.hub.title, url: SITE + P.hub, inLanguage: l }] }));
+    body: `<div class="card prose"><h2>${esc(C.h.table)}</h2>${table(['nowaurora', ...RIVALS])}</div><div class="card prose"><h2>NowAurora vs …</h2><div class="lbar"><button type="button" class="lall" data-o="${OPEN[l] || OPEN.en}" data-c="${CLOSE[l] || CLOSE.en}">${OPEN[l] || OPEN.en}</button></div>${RIVALS.map(vsBlock).join('')}</div><div class="card prose"><h2>${esc(C.h.best)}</h2>${bestLinks}</div>${src}<script defer src="/master.js"></script>`,
+    jsonld: [{ '@type': 'CollectionPage', name: C.hub.title, url: SITE + P.hub, inLanguage: l }, faqLD(FQ)] }));
   pages.push([P.hub, alt(k => CU[k].hub.path)]);
-
-  // NowAurora vs X
-  for (const id of RIVALS) {
-    const A = APPS[id], X = VS[id][l], p = P.vs(id), alts = alt(k => cmpPaths(k).vs(id));
-    const body = `<div class="card prose"><h2>${esc(C.h.verdict)}</h2><p>${esc(X.lead)}</p><div class="cmp2"><div><h3>${esc(C.h.wins)}</h3><ul>${X.wins.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h3>${esc(C.h.lose)} ${esc(A.name)}</h3><ul>${X.lose.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div><p><a class="cta" href="${url.home(l)}">${esc(C.open)}</a></p></div>
-<div class="card prose"><h2>${esc(C.h.table)}</h2>${table(['nowaurora', id])}</div>
-<div class="card prose"><h2>${esc(C.h.who)}</h2><ul>${X.who.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ul></div>
-${faqHtml(l, X.faq)}<div class="card prose"><h2>${esc(C.h.more)}</h2>${vsLinks(id)}${bestLinks}</div>${src}`;
-    write(p, page({ l, path: p, alts, title: C.vsTitle(A.name), desc: C.vsDesc(A.name), h1: C.vsShort(A.name), lead: X.lead.split('. ')[0] + '.', app: false,
-      crumbs: [...crumbsHub, [A.name]], body,
-      jsonld: [{ '@type': 'Article', headline: C.vsTitle(A.name), description: C.vsDesc(A.name), inLanguage: l, url: SITE + p, dateModified: new Date().toISOString().slice(0, 10), author: { '@type': 'Organization', name: 'NowAurora' } }, faqLD(X.faq)] }));
-    pages.push([p, alts]);
-  }
 
   // mejor app / gratis / web
   const S = SELL[l], sh = SHOTS(l);

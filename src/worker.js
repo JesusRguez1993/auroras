@@ -1,3 +1,4 @@
+import MOVED from './moved.json';
 // Worker de Cloudflare: sirve la web (carpeta public/) y hace de caché para las fuentes de datos.
 // Así, aunque la usen muchas personas, cada servicio externo recibe pocas peticiones.
 //
@@ -65,9 +66,10 @@ export default {
     // Widget para otras webs (iframe)
     if (url.pathname.startsWith('/w/')) { if (url.pathname.startsWith('/w/spot') && await overLimit(req, env, '/api/point')) return tooMany(); return widgetRoute(req, env, ctx, url); }
     if (!url.pathname.startsWith('/api/')) {
-      // Máster en una sola página (27 dic): las lecciones antiguas apuntan a su ancla
-      const mv = url.pathname.match(/^\/(guias\/master-auroras|en\/guides\/aurora-masterclass)-(\d)-[\w-]+\/?$/);
-      if (mv) return new Response(null, { status: 301, headers: { location: `/${mv[1]}/#${mv[1].startsWith('en') ? 'lesson' : 'leccion'}-${mv[2]}`, 'cache-control': 'public, max-age=86400' } });
+      // Páginas juntadas (27-28 dic): las direcciones antiguas apuntan a su sección (src/moved.json lo escribe tools/build.mjs)
+      { const p0 = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/', mv = url.pathname.match(/^\/(guias\/master-auroras|en\/guides\/aurora-masterclass)-(\d)-[\w-]+\/?$/);
+        const to = MOVED[p0] || (mv && (mv[1].startsWith('en') ? `/en/guides/understand-the-northern-lights/#lesson-${mv[2]}` : `/guias/entender-las-auroras/#leccion-${mv[2]}`));
+        if (to) return new Response(null, { status: 301, headers: { location: to, 'cache-control': 'public, max-age=86400' } }); }
       const r = await (env.DEV ? devAsset(req, env, url) : env.ASSETS.fetch(req));
       // barra final e index.html: Workers Assets redirige con 307 (temporal); para Google, 301 (permanente)
       if (r.status === 307 && r.headers.get('location')) return new Response(null, { status: 301, headers: { location: r.headers.get('location'), 'cache-control': 'public, max-age=86400' } });

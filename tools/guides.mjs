@@ -10,6 +10,8 @@ import { GUIDES_PRACTICAL } from './guides-practical.mjs';
 import { GUIDES_MASTER } from './guides-master.mjs';
 import { applyBoost } from './guides-boost.mjs';
 import { applyDeep } from './guides-deep.mjs';
+import { applyMerge } from './guides-merge.mjs';
+import { CURIO_INDEX } from './curios.mjs';
 // Guías para Google: contenido que la gente busca meses antes de viajar.
 // Cada guía: slug por idioma, título, descripción, introducción, secciones y preguntas frecuentes.
 // Las secciones admiten párrafos (p) y listas (ul). {dest:slug} en el texto se convierte en enlace al destino.
@@ -142,3 +144,6 @@ Object.assign(GUIDE_INDEX, GUIDE_INDEX_X);
 GUIDES.push(...GUIDES_NEW, ...GUIDES_CMP, GUIDE_AUSTRAL, ...GUIDES_ROUTES, ...GUIDES_NOCHES, ...GUIDES_NUBES, ...GUIDES_DATA, ...GUIDES_PRACTICAL, ...GUIDES_MASTER);
 applyBoost(GUIDES);
 applyDeep(GUIDES);
+// menos páginas (28 dic): guías que se juntan como plegables en otra
+applyMerge(GUIDES, GUIDE_INDEX, GUIDE_LANGS, Object.fromEntries(Object.entries(CURIO_INDEX).map(([l, c]) => [l, c.path])));
+export { MOVED } from './guides-merge.mjs';

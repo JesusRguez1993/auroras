@@ -5,7 +5,7 @@ import { bars, C1, C2, C3 } from './charts.mjs';
 import { MASTER_EN } from './guides-master-en.mjs';
 
 export const MASTER_IDS = ['master', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9'];
-const NEXT = { es: 'Siguiente lección', en: 'Next lesson' }, PREV = { es: 'Lección anterior', en: 'Previous lesson' }, HUB = { es: 'Volver al índice del máster', en: 'Back to the course index' };
+const NEXT = { es: 'Siguiente lección', en: 'Next lesson' }, PREV = { es: 'Lección anterior', en: 'Previous lesson' }, HUB = { es: 'Volver al índice de la guía', en: 'Back to the course index' };
 
 // llegada de una eyección según su velocidad (150 millones de km, sin frenar)
 const cmeChart = (l, title) => { const v = [500, 800, 1000, 1500, 2000, 3000]; return bars({ labels: v.map(x => x + ''), series: [v.map(x => Math.round(1.5e8 / x / 3600))], colors: [C3], unit: ' h', title }); };
@@ -33,19 +33,19 @@ const ES = {
 const MASTER = {
   id: 'master', dests: [], slug: { es: 'master-auroras', en: 'aurora-masterclass' },
   es: {
-    title: 'Máster en auroras: curso gratis para entender las auroras y su previsión',
-    h1: 'Máster en auroras: aprende a entender las auroras',
-    short: 'Máster en auroras (curso gratis)',
-    desc: 'Curso gratis para entender las auroras boreales y aprender a interpretar su previsión: índice Kp, viento solar, Bz, llamaradas, eyecciones, agujeros coronales y magnetómetros.',
-    lead: '¿Quieres entender las auroras boreales y saber leer su previsión? Este curso gratuito lo tiene todo en esta página: nueve lecciones cortas, de lo más básico a lo que miran los expertos. Pulsa en cada una para abrirla. Sin fórmulas y con ejemplos: al terminar sabrás por qué una noche con Kp 3 puede ser espectacular y otra con Kp 5 un fracaso, y decidirás tú si merece la pena salir.',
+    title: 'Cómo entender las auroras: guía paso a paso para leer su previsión',
+    h1: 'Guía para entender las auroras',
+    short: 'Guía para entender las auroras',
+    desc: 'Guía paso a paso para entender las auroras boreales y aprender a interpretar su previsión: índice Kp, viento solar, Bz, llamaradas, eyecciones, agujeros coronales y magnetómetros.',
+    lead: '¿Quieres entender las auroras boreales y saber leer su previsión? Esta guía lo tiene todo en esta página: nueve lecciones cortas, de lo más básico a lo que miran los expertos. Pulsa en cada una para abrirla. Sin fórmulas y con ejemplos: al terminar sabrás por qué una noche con Kp 3 puede ser espectacular y otra con Kp 5 un fracaso, y decidirás tú si merece la pena salir.',
     sec: [
       { h: 'Qué vas a aprender', p: ['Cómo entender las auroras boreales de verdad: por qué se forman, cómo interpretar el índice Kp, cómo leer el viento solar y el Bz, qué significa una llamarada o una eyección de masa coronal, para qué sirve un magnetómetro y cómo leer el mapa del óvalo. En resumen: cómo leer una previsión de auroras y decidir si salir esta noche.'] },
-      { h: 'Para quién es este máster', p: ['Para cualquiera que haya abierto una web de auroras y se haya quedado mirando números sin saber qué significan. No hace falta saber física. Si sabes leer un parte del tiempo, puedes con esto.', 'También sirve si ya sabes lo básico (que el Kp alto es bueno) y quieres dar el salto: entender por qué la aurora explota a las 23:10 y no a las 21:00, o por qué una llamarada enorme a veces no trae nada.', 'En los viajes en grupo que coordinamos a Laponia, esta era la conversación de cada noche. Aquí la hemos ordenado para que la puedas aprender en una tarde.'] },
+      { h: 'Para quién es esta guía', p: ['Para cualquiera que haya abierto una web de auroras y se haya quedado mirando números sin saber qué significan. No hace falta saber física. Si sabes leer un parte del tiempo, puedes con esto.', 'También sirve si ya sabes lo básico (que el Kp alto es bueno) y quieres dar el salto: entender por qué la aurora explota a las 23:10 y no a las 21:00, o por qué una llamarada enorme a veces no trae nada.', 'En los viajes en grupo que coordinamos a Laponia, esta era la conversación de cada noche. Aquí la hemos ordenado para que la puedas aprender en una tarde.'] },
       { h: 'El temario', p: ['Las nueve lecciones están aquí debajo, en esta misma página. Cada una se lee en unos 5 minutos y termina con el dato concreto que puedes mirar en directo en nuestra web. Te recomendamos seguirlas en orden: cada una se apoya en la anterior. Pulsa en una lección de la tabla para ir directo a ella.'], table: syllabus('es') },
       { h: 'Cómo sacarle partido', p: ['Abre el {kp} en otra pestaña mientras lees. Cuando una lección hable de un dato, búscalo allí y mira qué marca ahora mismo. Así lo que lees se convierte en algo que reconoces.', 'Si tienes poco tiempo, lee la lección 1 (la cadena completa), la 3 (el Bz) y la 9 (el caso práctico). Con esas tres ya decides mejor que la mayoría.', 'Y recuerda: el dato más importante para ver una aurora no viene del espacio. Son las nubes. Ningún Kp sirve con el cielo tapado.'] },
       { h: 'Los tres niveles', p: ['Lo hemos dividido en tres bloques para que sepas dónde estás:'], ul: ['Nivel 1, entender: lecciones 1 y 2. Qué es una aurora, qué mide el Kp y qué significan los avisos oficiales.', 'Nivel 2, anticipar: lecciones 3 a 6. Lo que pasa en el Sol y en el viento solar horas o días antes de la aurora.', 'Nivel 3, cazar: lecciones 7 a 9. Cómo saber que la aurora está pasando ahora y cómo juntarlo todo en una decisión.'] },
     ],
-    faq: [['¿Cómo se entienden las auroras boreales?', 'Siguiendo la cadena del Sol a tu cielo: lo que sale del Sol, el viento solar que lo trae, el campo magnético de la Tierra que lo deja entrar y el óvalo donde brilla. La lección 1 lo explica en 5 minutos.'], ['¿Cómo se interpreta una previsión de auroras?', 'Mirando en orden nubes, oscuridad y luna, después el Kp previsto y los avisos, luego el Bz y el viento solar, y por último los magnetómetros. Es la rutina de la lección 9.'], ['¿Dónde aprender sobre auroras gratis?', 'Este máster es gratuito: nueve lecciones cortas, con tablas y ejemplos, para entender cada dato de la previsión.'], ['¿El máster en auroras es gratis?', 'Sí. Son nueve lecciones gratuitas en una sola página, sin registro.'], ['¿Necesito saber física para entenderlo?', 'No. Está escrito para viajeros. Hay alguna cifra, pero siempre explicada con ejemplos.'], ['¿Por dónde empiezo si tengo poco tiempo?', 'Lee la lección 1, la 3 (el Bz) y la 9 (el caso práctico).'], ['¿Dónde veo los datos de los que habla?', 'En nuestra página del índice Kp en directo: avisos de NOAA, viento solar, rayos X, eyecciones, magnetómetros y el óvalo en 3D.']],
+    faq: [['¿Cómo se entienden las auroras boreales?', 'Siguiendo la cadena del Sol a tu cielo: lo que sale del Sol, el viento solar que lo trae, el campo magnético de la Tierra que lo deja entrar y el óvalo donde brilla. La lección 1 lo explica en 5 minutos.'], ['¿Cómo se interpreta una previsión de auroras?', 'Mirando en orden nubes, oscuridad y luna, después el Kp previsto y los avisos, luego el Bz y el viento solar, y por último los magnetómetros. Es la rutina de la lección 9.'], ['¿Dónde aprender sobre auroras gratis?', 'En esta guía: nueve lecciones cortas, con tablas y ejemplos, para entender cada dato de la previsión.'], ['¿Necesito saber física para entenderlo?', 'No. Está escrito para viajeros. Hay alguna cifra, pero siempre explicada con ejemplos.'], ['¿Por dónde empiezo si tengo poco tiempo?', 'Lee la lección 1, la 3 (el Bz) y la 9 (el caso práctico).'], ['¿Dónde veo los datos de los que habla?', 'En nuestra página del índice Kp en directo: avisos de NOAA, viento solar, rayos X, eyecciones, magnetómetros y el óvalo en 3D.']],
   },
 };
 
@@ -54,11 +54,11 @@ const M1 = {
   es: {
     title: 'Lección 1: cómo se forma una aurora boreal, del Sol a tu cielo',
     short: 'Lección 1: del Sol a tu cielo',
-    desc: 'Primera lección del máster en auroras: la cadena completa desde el Sol hasta tu cielo y qué dato de la previsión mide cada paso.',
+    desc: 'Primera lección de la guía en auroras: la cadena completa desde el Sol hasta tu cielo y qué dato de la previsión mide cada paso.',
     lead: 'Lección 1 de 9. Antes de mirar ningún número conviene tener el mapa completo. Una aurora es el último paso de una cadena que empieza en el Sol y termina sobre tu cabeza. Cada dato de la previsión mide un eslabón de esa cadena. Si entiendes la cadena, entiendes la previsión.',
     sec: [
       { h: 'La cadena en una frase', p: ['El Sol suelta partículas cargadas, el viento solar las trae hasta la Tierra, el campo magnético terrestre las deja entrar si el viento viene «bien orientado», y al chocar con el aire a 100-300 km de altura lo hacen brillar. Eso es la aurora.', 'Parece simple, pero cada paso puede fallar. Por eso hay tantos datos: cada uno vigila una parte distinta.'] },
-      { h: 'Los cinco eslabones y su dato', p: ['Esta tabla es la columna vertebral del máster. Vuelve a ella cuando te pierdas:'],
+      { h: 'Los cinco eslabones y su dato', p: ['Esta tabla es la columna vertebral de la guía. Vuelve a ella cuando te pierdas:'],
         table: { head: ['Eslabón', 'Qué pasa', 'Qué dato lo mide', 'Antelación'], rows: [['1. El Sol', 'Llamaradas, eyecciones y agujeros coronales', 'Rayos X, coronógrafo, imagen del Sol', 'De 1 a 27 días'], ['2. El viaje', 'El viento solar cruza 150 millones de km', 'Previsión de llegada de eyecciones', 'De 1 a 4 días'], ['3. La puerta', 'El viento llega a 1,5 millones de km y se mide', 'Velocidad, densidad y Bz', 'De 15 a 60 minutos'], ['4. La Tierra responde', 'El campo magnético se agita', 'Kp, Hp30, magnetómetros', 'Ahora mismo'], ['5. Tu cielo', 'El aire brilla dentro del óvalo', 'Óvalo OVATION, nubes, oscuridad, luna', 'Ahora y próxima media hora']], wide: true },
         after: ['Fíjate en la última columna. Cuanto más cerca de la Tierra está el dato, más fiable es pero menos tiempo te da para reaccionar. Lo que pasa en el Sol te avisa con días, pero con mucha duda. Lo que miden los magnetómetros es casi seguro, pero ya está pasando.'] },
       { h: 'Eslabón 1: el Sol', p: ['Todo empieza aquí. El Sol tiene tres maneras de mandarnos auroras: las llamaradas (destellos de luz y rayos X que llegan en 8 minutos pero no traen auroras por sí solas), las eyecciones de masa coronal (nubes enormes de partículas que tardan de 1 a 4 días) y los agujeros coronales (zonas por donde se escapa viento rápido, que vuelven cada 27 días).', 'Lo veremos en las lecciones 4, 5 y 6. Por ahora quédate con esto: una llamarada es un aviso, una eyección es el paquete y un agujero coronal es un grifo abierto.'] },
@@ -77,7 +77,7 @@ const M2 = {
   es: {
     title: 'Lección 2: cómo interpretar el índice Kp, la escala G y los avisos de NOAA',
     short: 'Lección 2: Kp, escala G y avisos',
-    desc: 'Segunda lección del máster en auroras: qué mide el Kp, en qué se diferencia del Hp30, qué es la escala G y cómo leer los avisos, vigilancias y alertas de NOAA.',
+    desc: 'Segunda lección de la guía en auroras: qué mide el Kp, en qué se diferencia del Hp30, qué es la escala G y cómo leer los avisos, vigilancias y alertas de NOAA.',
     lead: 'Lección 2 de 9. El Kp es el número que todo el mundo mira y casi nadie entiende del todo. Aquí verás qué mide de verdad, por qué siempre va un poco tarde y cómo encajan con él la escala G y los avisos oficiales de NOAA que ponemos traducidos en nuestra página.',
     sec: [
       { h: 'Qué mide el Kp', p: ['El Kp mide cuánto se ha agitado el campo magnético de la Tierra en un bloque de 3 horas, en una escala de 0 a 9. Se calcula con magnetómetros repartidos por el mundo. El definitivo lo publica el centro GFZ de Potsdam; NOAA da una estimación casi en directo.', 'Va en tercios: 4-, 4o, 4+. Un 4+ está más cerca de 5 que de 4. En nuestra página lo ves con decimales (4,7, por ejemplo), que es lo mismo.'] },
@@ -101,7 +101,7 @@ const M3 = {
   es: {
     title: 'Lección 3: cómo leer el viento solar y el Bz para ver auroras',
     short: 'Lección 3: viento solar y Bz',
-    desc: 'Tercera lección del máster en auroras: qué son la velocidad, la densidad y el Bz del viento solar, qué valores son buenos y cuánto margen te dan.',
+    desc: 'Tercera lección de la guía en auroras: qué son la velocidad, la densidad y el Bz del viento solar, qué valores son buenos y cuánto margen te dan.',
     lead: 'Lección 3 de 9. Si solo pudieras mirar un dato del espacio para saber si habrá aurora en la próxima hora, sería este: el Bz. Aquí aprenderás qué es, por qué un número negativo es una buena noticia y cómo combinarlo con la velocidad y la densidad del viento solar.',
     sec: [
       { h: 'El vigía en L1', p: ['Recuerda la lección 1: a 1,5 millones de kilómetros hay satélites que miden el viento solar antes de que llegue. Lo que miden tarda en llegarnos entre 15 y 60 minutos, según lo rápido que venga. Ese es tu margen.'], html: l1Chart('es', 'Minutos de aviso desde L1 según la velocidad del viento solar (km/s)'), after: ['Con viento lento (300-400 km/s) tienes cerca de una hora. Con una eyección rápida, apenas un cuarto de hora. Por eso en las noches de tormenta conviene estar ya cerca del sitio oscuro.'] },
@@ -124,7 +124,7 @@ const M4 = {
   es: {
     title: 'Lección 4: qué es una llamarada solar y cómo leer los rayos X (clases A a X)',
     short: 'Lección 4: llamaradas y rayos X',
-    desc: 'Cuarta lección del máster en auroras: qué es una llamarada solar, las clases A, B, C, M y X, cómo leer la gráfica de rayos X y por qué una llamarada sola no trae auroras.',
+    desc: 'Cuarta lección de la guía en auroras: qué es una llamarada solar, las clases A, B, C, M y X, cómo leer la gráfica de rayos X y por qué una llamarada sola no trae auroras.',
     lead: 'Lección 4 de 9. Cada vez que hay una llamarada grande, aparecen titulares sobre auroras. Muchas veces no llega nada. Aquí verás qué es una llamarada, cómo se mide y qué tiene que pasar después para que acabe en aurora.',
     sec: [
       { h: 'Qué es una llamarada', p: ['Es un destello en la superficie del Sol: una región con el campo magnético muy retorcido libera de golpe su energía en forma de luz, sobre todo rayos X. Esa luz viaja a la velocidad de la luz y llega en unos 8 minutos.', 'La luz no hace auroras. Lo que puede hacerlas es lo que a veces sale disparado a la vez: una eyección de masa coronal (lección 5). La llamarada es el fogonazo; la eyección, la bala.'] },
@@ -145,7 +145,7 @@ const M5 = {
   es: {
     title: 'Lección 5: qué es una eyección de masa coronal y cuándo llega a la Tierra',
     short: 'Lección 5: eyecciones de masa coronal',
-    desc: 'Quinta lección del máster en auroras: qué es una eyección de masa coronal, cómo se ve en el coronógrafo, cuánto tarda en llegar según su velocidad y por qué la hora de llegada falla.',
+    desc: 'Quinta lección de la guía en auroras: qué es una eyección de masa coronal, cómo se ve en el coronógrafo, cuánto tarda en llegar según su velocidad y por qué la hora de llegada falla.',
     lead: 'Lección 5 de 9. Las grandes tormentas de auroras, las que se ven desde España o Italia, casi siempre vienen de una eyección de masa coronal. Aquí aprenderás a reconocerlas, a calcular cuándo llegan y a no fiarte demasiado de la hora exacta.',
     sec: [
       { h: 'Qué es una eyección', p: ['Es una nube gigantesca de partículas y campo magnético que el Sol lanza al espacio. Puede tener miles de millones de toneladas y viajar a cientos o miles de kilómetros por segundo. Si viene hacia la Tierra y llega con el Bz hacia el sur, provoca una tormenta geomagnética.', 'En inglés se llaman CME (coronal mass ejection), y así las verás en muchas webs.'] },
@@ -166,7 +166,7 @@ const M6 = {
   es: {
     title: 'Lección 6: qué es un agujero coronal y por qué las auroras vuelven cada 27 días',
     short: 'Lección 6: agujeros coronales',
-    desc: 'Sexta lección del máster en auroras: qué es un agujero coronal, cómo se ve en la imagen del Sol, qué auroras trae su viento rápido y por qué se repiten cada 27 días.',
+    desc: 'Sexta lección de la guía en auroras: qué es un agujero coronal, cómo se ve en la imagen del Sol, qué auroras trae su viento rápido y por qué se repiten cada 27 días.',
     lead: 'Lección 6 de 9. No todas las auroras vienen de explosiones. Muchas de las noches buenas en Laponia las traen los agujeros coronales: zonas del Sol por donde se escapa viento rápido de forma continua. Lo mejor es que son bastante previsibles.',
     sec: [
       { h: 'Qué es un agujero coronal', p: ['Es una zona de la corona del Sol donde el campo magnético no se cierra sobre sí mismo, sino que se abre al espacio. Por ahí el viento solar sale mucho más rápido de lo normal: 550-750 km/s en lugar de 300-450.', 'En la imagen ultravioleta del Sol que mostramos en nuestra página (NASA SDO, 193 Å) se ven como manchas oscuras, a veces enormes. Oscuras porque allí hay menos material caliente brillando.'] },
@@ -186,7 +186,7 @@ const M7 = {
   es: {
     title: 'Lección 7: cómo leer un magnetómetro para saber si hay aurora ahora',
     short: 'Lección 7: magnetómetros',
-    desc: 'Séptima lección del máster en auroras: qué mide un magnetómetro, cómo leer sus gráficas, qué es una subtormenta y cómo usar nuestro aviso en directo de Laponia.',
+    desc: 'Séptima lección de la guía en auroras: qué mide un magnetómetro, cómo leer sus gráficas, qué es una subtormenta y cómo usar nuestro aviso en directo de Laponia.',
     lead: 'Lección 7 de 9. Todo lo anterior es previsión. Los magnetómetros no prevén: miden. Cuando una aurora fuerte pasa por encima de una estación, su gráfica se desploma. Es lo más parecido a ver el cielo de Laponia desde casa.',
     sec: [
       { h: 'Qué mide un magnetómetro', p: ['Un magnetómetro mide el campo magnético de la Tierra en un punto, minuto a minuto, en nanoteslas (nT). Las auroras van acompañadas de corrientes eléctricas enormes a unos 100 km de altura. Esas corrientes alteran el campo magnético en el suelo, y el magnetómetro lo nota.', 'Los que mostramos son de la red IMAGE del Instituto Meteorológico de Finlandia: estaciones como Kevo, Kilpisjärvi, Ivalo, Pello o Ranua, justo bajo el óvalo de auroras. Usamos la componente norte-sur (X), que es la que más reacciona.'] },
@@ -209,7 +209,7 @@ const M8 = {
   es: {
     title: 'Lección 8: qué es el óvalo de auroras y cómo leer el mapa de previsión',
     short: 'Lección 8: el óvalo de auroras',
-    desc: 'Octava lección del máster en auroras: qué es el óvalo de auroras, cómo leer el mapa de probabilidad OVATION y el globo 3D, y desde dónde se ve una aurora que no tienes encima.',
+    desc: 'Octava lección de la guía en auroras: qué es el óvalo de auroras, cómo leer el mapa de probabilidad OVATION y el globo 3D, y desde dónde se ve una aurora que no tienes encima.',
     lead: 'Lección 8 de 9. La aurora no aparece en cualquier sitio: lo hace en un anillo alrededor del polo magnético. Saber dónde está ese anillo esta noche, y desde dónde se ve, es la diferencia entre conducir 30 minutos hacia el lugar correcto o quedarte mirando un cielo vacío.',
     sec: [
       { h: 'Qué es el óvalo', p: ['Las partículas que entran en la Tierra bajan por las líneas del campo magnético hacia los polos y acaban en un anillo de unos 3.000 a 4.000 km de diámetro alrededor de cada polo magnético. Ese anillo es el óvalo de auroras.', 'No está centrado en el polo geográfico, sino en el magnético, que está desplazado hacia Canadá. Por eso en Alaska o el norte de Canadá se ven auroras a latitudes más bajas que en Siberia.'] },
@@ -229,7 +229,7 @@ const M9 = {
   es: {
     title: 'Lección 9: cómo saber si habrá auroras esta noche, caso práctico',
     short: 'Lección 9: caso práctico',
-    desc: 'Última lección del máster en auroras: el orden para mirar los datos, una tabla de decisiones según lo que veas y un repaso final con preguntas para comprobar lo aprendido.',
+    desc: 'Última lección de la guía en auroras: el orden para mirar los datos, una tabla de decisiones según lo que veas y un repaso final con preguntas para comprobar lo aprendido.',
     lead: 'Lección 9 de 9. Ya conoces cada dato por separado. Ahora toca juntarlos. Esta es la rutina que seguimos nosotros, en el orden en que la seguimos, y lo que hacemos según lo que veamos. Al final tienes un repaso con preguntas para comprobar que lo tienes.',
     sec: [
       { h: 'La rutina en 6 pasos', p: ['Este es el orden. Va de lo que más noches estropea a lo más fino:'],
@@ -241,20 +241,20 @@ const M9 = {
       { h: 'Un consejo de quien lo ha vivido', p: ['En los viajes en grupo a Laponia aprendimos que la mejor estrategia casi nunca es esperar al dato perfecto. Es estar cerca de un sitio oscuro, abrigado, con la rutina hecha, y salir a mirar cada media hora entre las 21:00 y la 1:00. Las mejores noches a menudo empezaron con datos normales.', 'Y la peor decisión suele ser quedarse en el hotel porque «el Kp es solo 2». En el norte de Laponia, con el cielo limpio, Kp 2 puede dar una gran noche.'] },
       { h: 'Repaso final: ¿lo tienes?', p: ['Intenta responder antes de leer la solución:'],
         ul: ['1. Hay una llamarada X1 en el centro del Sol. ¿Salgo esta noche? No por eso: espera a ver si sale una eyección hacia la Tierra y cuándo llega (lecciones 4 y 5).', '2. El Kp previsto es 5, pero el Bz lleva una hora en +8. ¿Qué pasa? La puerta está casi cerrada: la actividad será menor de lo previsto hasta que el Bz gire al sur (lección 3).', '3. Una buena noche fue el 10 de un mes por un agujero coronal. ¿Cuándo vigilo? Hacia el 6 o 7 del mes siguiente, 27 días después (lección 6).', '4. El magnetómetro de Kilpisjärvi cae 500 nT y estoy en Abisko con el cielo despejado. ¿Qué hago? Salir ya: la aurora está encima (lección 7).', '5. Estoy en el sur de Suecia y el globo pinta el óvalo justo al norte. ¿Merece la pena? Sí, mirando bajo hacia el norte, con el horizonte despejado y la cámara del móvil (lección 8).'] },
-      { h: 'Has terminado el máster', p: ['Ya sabes más que la mayoría de quienes miran una web de auroras. Ahora lo importante es practicar: abre el {kp} unos días, sigue la cadena del Sol a la Tierra y compara lo que veías con lo que pasó. En dos o tres semanas lo leerás de un vistazo.', 'Si quieres volver a algún tema, tienes el temario arriba: {lesson:top}.'] },
+      { h: 'Has terminado la guía', p: ['Ya sabes más que la mayoría de quienes miran una web de auroras. Ahora lo importante es practicar: abre el {kp} unos días, sigue la cadena del Sol a la Tierra y compara lo que veías con lo que pasó. En dos o tres semanas lo leerás de un vistazo.', 'Si quieres volver a algún tema, tienes el temario arriba: {lesson:top}.'] },
     ],
     faq: [['¿En qué orden miro los datos de auroras?', 'Nubes, oscuridad y luna primero; luego el Kp previsto y los avisos; después el Bz y el viento solar; y por último los magnetómetros y el óvalo.'], ['¿Merece la pena salir con Kp 2?', 'En el norte de Laponia, Tromsø o Islandia, sí, si está despejado y oscuro. Más al sur, no suele bastar.'], ['¿Cuál es el mejor momento para salir?', 'Entre las 21:00 y la 1:00 hora local suele haber más actividad, y en cualquier momento si los magnetómetros caen o el Bz lleva un rato al sur.']],
   },
 };
 
 const LESSONS = [M1, M2, M3, M4, M5, M6, M7, M8, M9];
-const END = { es: [{ h: 'Lo que NO te va a enseñar', p: ['No te prometemos acertar siempre. Nadie puede: la previsión de auroras a más de unas horas tiene mucha incertidumbre, y lo decimos en cada lección. Lo que sí conseguirás es entender esa incertidumbre, saber cuándo una previsión es fiable y cuándo es una moneda al aire, y no perderte una noche buena por no saber leer las señales.', 'Tampoco necesitas mirar todos los datos cada noche. Para salir o no, nuestro % por destino ya junta lo esencial. Este máster es para entender lo que hay detrás y para las noches en que quieres afinar.'] }], en: null };
+const END = { es: [{ h: 'Lo que NO te va a enseñar', p: ['No te prometemos acertar siempre. Nadie puede: la previsión de auroras a más de unas horas tiene mucha incertidumbre, y lo decimos en cada lección. Lo que sí conseguirás es entender esa incertidumbre, saber cuándo una previsión es fiable y cuándo es una moneda al aire, y no perderte una noche buena por no saber leer las señales.', 'Tampoco necesitas mirar todos los datos cada noche. Para salir o no, nuestro % por destino ya junta lo esencial. Esta guía es para entender lo que hay detrás y para las noches en que quieres afinar.'] }], en: null };
 // inglés
 for (const g of [MASTER, ...LESSONS]) if (MASTER_EN[g.id]) g.en = MASTER_EN[g.id](syllabus, l1Chart, cmeChart);
-// Una sola página (27 dic, Jesús): las 9 lecciones van dentro del máster, plegables (<details>), sin páginas aparte.
+// Una sola página (27 dic, Jesús): las 9 lecciones van dentro de la guía, plegables (<details>), sin páginas aparte.
 // Ids de ancla: leccion-N / lesson-N. Las direcciones antiguas redirigen (src/worker.js).
 export const LESSON_ANCHOR = { es: n => 'leccion-' + n, en: n => 'lesson-' + n };
-const LBL = { es: n => `Lección ${n} de 9`, en: n => `Lesson ${n} of 9` };
+const LBL = { es: n => `Lección ${n} de 9 · 5 min`, en: n => `Lesson ${n} of 9 · 5 min` };
 for (const l of ['es', 'en']) {
   const x = MASTER[l];
   if (!x) continue;
