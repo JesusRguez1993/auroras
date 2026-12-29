@@ -6,7 +6,7 @@
 const PUB = 'OQtSSnuvqp5qxUDDwDgnKrwSeyQvZ2ZvKQqF6NqFibU';
 const B = 'https://bsky.social/xrpc/';
 const GETS = new Set(['app.bsky.actor.getProfile', 'app.bsky.actor.getProfiles', 'app.bsky.actor.searchActors', 'app.bsky.notification.listNotifications',
-  'app.bsky.feed.searchPosts', 'app.bsky.feed.getAuthorFeed', 'app.bsky.feed.getTimeline', 'app.bsky.feed.getPostThread', 'app.bsky.feed.getPosts',
+  'app.bsky.feed.searchPosts', 'com.atproto.repo.listRecords', 'app.bsky.feed.getAuthorFeed', 'app.bsky.feed.getTimeline', 'app.bsky.feed.getPostThread', 'app.bsky.feed.getPosts',
   'app.bsky.graph.getFollows', 'app.bsky.graph.getFollowers', 'app.bsky.unspecced.getPopularFeedGenerators', 'app.bsky.feed.getFeed',
   'chat.bsky.convo.listConvos', 'chat.bsky.convo.getMessages']);
 // lo que puede escribir: publicar, me gusta, republicar y seguir (nada de bloquear, listas ni cambiar el perfil)
