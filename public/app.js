@@ -165,13 +165,13 @@ function render(){
   const g=$('gauge');if(g){g.style.setProperty('--p',Math.round(r.p*100));const c=solid(r.p);g.style.setProperty('--c',c||'var(--track)');}
   $('when').textContent=fmtT(r.t)+(tzDiff(r.t)?' '+tx('hora local','local time'):'')+(selH===i0?tx(' (ahora)',' (now)'):'')+(tzDiff(r.t)?' · '+hmB(r.t)+' '+tx('en tu hora','your time'):'')+' · '+r.mc.length+(r.mc.length===1?tx(' fuente de nubes',' cloud source'):tx(' fuentes de nubes',' cloud sources'))+
     (r.mc.length<r.tr?tx(' · ⚠ falta alguna fuente, poco fiable',' · ⚠ a source is missing, less reliable'):r.mc.length<2?tx(' · previsión ECMWF vía MET Norway',' · ECMWF forecast via MET Norway'):r.sd<15?tx(' · coinciden',' · sources agree'):r.sd<30?tx(' · discrepan algo',' · sources differ a little'):tx(' · discrepan mucho',' · sources differ a lot'))+
-    (r.usedObs?tx(' · nubes observadas: ',' · observed clouds: ')+wx.obs.octas+tx('/8 octas en estación a ','/8 oktas at a station ')+Math.round(wx.obs.dist)+tx(' km',' km away'):'');
+    (r.usedObs?tx(' · nubes observadas: ',' · observed clouds: ')+(wx.obs.st?Math.round(wx.obs.cl)+tx(' % en ',' % at ')+esc(wx.obs.st)+tx(' a ',' '):wx.obs.octas+tx('/8 octas en estación a ','/8 oktas at a station '))+Math.round(wx.obs.dist)+tx(' km',' km away'):'');
   const F=[[tx('Actividad auroral','Aurora activity'),r.a],[tx('Oscuridad','Darkness'),r.dk],[tx('Cielo despejado','Clear sky'),r.clear],[tx('Luna','Moon'),r.moon]];
   $('factors').innerHTML=F.map(([n,v])=>'<div class="f"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div><span>'+pct(v)+'</span></div>').join('');
   // reloj de 36 horas: empieza arriba (ahora) y sigue como las agujas; tocar o girar elige la hora
   renderKp(r,selH===i0);
   drawDial(i0,N,r);{const hp=$('hxPlace');if(hp)hp.textContent=placeName();}
-  const obsRow=wx.obs?'<tr><td><b>'+tx('Observado FMI','FMI observed')+'</b> ('+Math.round(wx.obs.dist)+' km, '+esc(hmP(wx.obs.t))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+tx('/8 octas','/8 oktas')+'</td></tr>':'';
+  const obsRow=wx.obs?'<tr><td><b>'+(wx.obs.st?tx('Observado ','Observed ')+esc(wx.obs.st):tx('Observado FMI','FMI observed'))+'</b> ('+Math.round(wx.obs.dist)+' km, '+esc(hmP(wx.obs.t))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+tx('/8 octas','/8 oktas')+'</td></tr>':'';
   const errRows=Object.entries(wx.errs||{}).filter(([k,v])=>v).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td colspan="4" class="ko">✗ '+esc(v)+'</td></tr>').join('');
   $('mods').innerHTML=obsRow+r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')+errRows||'<tr><td colspan="5">'+tx('Sin datos','No data')+'</td></tr>';
   renderSpace(r);renderHeat(r.t);renderFresh();
@@ -197,7 +197,7 @@ function renderSpace(r){
   $('sw').innerHTML=K.map(([b,sp])=>'<div class="k"><b>'+esc(b)+'</b><span>'+esc(sp)+'</span></div>').join('');
   const st=s.st||{},nm={ovation:'OVATION',kp:tx('Kp previsto','Kp forecast'),kp1m:'Kp 1 min',hp30:'Hp30 GFZ',mag:tx('Campo magnético','Magnetic field'),plasma:'Plasma'};
   $('st').innerHTML=tx('Estado: ','Status: ')+Object.keys(nm).map(k=>'<span class="'+(st[k]?'ok':'ko')+'">'+nm[k]+(st[k]?' ✓':' ✗')+'</span>').join(' · ')+
-    ' · <span class="'+(wx&&wx.models.length>=wx.tried?'ok':'ko')+'">'+tx('Nubes: ','Clouds: ')+(wx?wx.models.length+'/'+wx.tried+tx(' fuentes',' sources'):'✗')+'</span> · <span class="'+(wx&&wx.obs?'ok':'ko')+'">'+tx('Observación FMI ','FMI observation ')+(wx&&wx.obs?'✓':'✗')+'</span>'+(s.ovTime?tx(' · OVATION válido para ',' · OVATION valid for ')+esc(fmtT(tt(s.ovTime))):'');
+    ' · <span class="'+(wx&&wx.models.length>=wx.tried?'ok':'ko')+'">'+tx('Nubes: ','Clouds: ')+(wx?wx.models.length+'/'+wx.tried+tx(' fuentes',' sources'):'✗')+'</span> · <span class="'+(wx&&wx.obs?'ok':'ko')+'">'+tx('Nubes observadas ','Observed clouds ')+(wx&&wx.obs?'✓':'✗')+'</span>'+(s.ovTime?tx(' · OVATION válido para ',' · OVATION valid for ')+esc(fmtT(tt(s.ovTime))):'');
 }
 // colores de probabilidad: transparente si no hay opciones, de turquesa a verde aurora, amarillo y magenta
 const PAL=[[0,[0,170,200,0]],[.03,[0,190,210,.30]],[.12,[30,230,140,.55]],[.25,[150,255,60,.70]],[.4,[255,235,40,.80]],[.55,[255,140,30,.86]],[.75,[255,40,140,.90]]];

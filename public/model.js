@@ -73,7 +73,11 @@
     const ahead = (t - Date.now()) / 36e5;
     let { cl, sd } = consensus(mc), usedObs = false;
     // la observación real manda en la hora actual (estación a menos de 60 km, dato de menos de 2 h)
-    if (obs && obs.dist < 60 && Math.abs(t - obs.t) < 2 * 36e5 && Math.abs(t - Date.now()) < 2 * 36e5) { cl = cl == null ? obs.cl : .65 * obs.cl + .35 * cl; usedObs = true; }
+    // peso: 0,75 hasta 30 km, baja a 0,4 a 120 km; se mantiene 1 h y se apaga en las 2 h siguientes
+    if (obs && obs.dist < 120 && Date.now() - obs.t < 2 * 36e5 && t - Date.now() < 3 * 36e5 && Date.now() - t < 2 * 36e5) {
+      const fut = Math.max(0, (t - Date.now()) / 36e5 - 1), w = (obs.dist <= 30 ? .75 : .75 - .35 * (obs.dist - 30) / 90) * Math.max(0, 1 - fut / 2);
+      if (w > 0) { cl = cl == null ? obs.cl : w * obs.cl + (1 - w) * cl; usedObs = true; }
+    }
     // si falta alguna fuente: se asume algo más de nubes de lo que dicen las que quedan
     if (cl != null && mc.length < tried && !usedObs) cl = Math.max(cl, cl + (100 - cl) * .35);
     const a = pAurora(S, lat, lon, t, ahead), dk = dark(sunEl(t, lat, lon)), clear = clearOf(cl), moon = 1 - .25 * moonIllum(t);

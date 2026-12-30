@@ -162,6 +162,24 @@ async function fmiForecast(lat, lon, lite) {
   const time = [...by.keys()].sort((a, b) => a - b), f = k => time.map(x => by.get(x)[k] ?? null);
   return { n: 'FMI MEPS', src: 'FMI', time, t: f('TotalCloudCover'), l: f('LowCloudCover'), m: f('MediumCloudCover'), h: f('HighCloudCover') };
 }
+// Nubes observadas en aeropuertos (METAR, aviationweather.gov): la estación más cercana a menos de 120 km con dato de menos de 2 h.
+// Sirve para corregir la previsión cuando falla (29 dic 2026: MET daba 66 % de nubes en Hella y el cielo estaba despejado).
+const COVER = { SKC: 0, CLR: 0, NSC: 0, NCD: 0, CAVOK: 0, FEW: 20, SCT: 45, BKN: 75, OVC: 100, OVX: 100, VV: 100 };
+async function metarObs(lat, lon) {
+  const b = [lat - 1.2, lon - 2.5, lat + 1.2, lon + 2.5].map(x => x.toFixed(1)).join(',');
+  const j = await get(`https://aviationweather.gov/api/data/metar?bbox=${b}&format=json&hours=2`, 600, 'json', 4000);
+  let best = null;
+  for (const m of Array.isArray(j) ? j : []) {
+    const cs = (Array.isArray(m.clouds) ? m.clouds : []).map(c => COVER[c.cover]).filter(v => v != null);
+    const top = String(m.cover || '').toUpperCase(), cl = cs.length ? Math.max(...cs) : COVER[top] ?? (/CAVOK|NSC|SKC|CLR/.test(m.rawOb || '') ? 0 : null);
+    const t = m.obsTime ? m.obsTime * 1000 : Date.parse(m.reportTime || '');
+    if (cl == null || !isFinite(t) || !isFinite(m.lat) || !isFinite(m.lon)) continue;
+    const dist = Math.hypot((m.lat - lat) * 111, (m.lon - lon) * 111 * Math.cos((lat * Math.PI) / 180));
+    if (dist > 120 || Date.now() - t > 2 * 36e5) continue;
+    if (!best || dist < best.dist || (Math.round(dist) === Math.round(best.dist) && t > best.t)) best = { cl, t, dist: Math.round(dist), st: m.icaoId || '' };
+  }
+  return best;
+}
 async function fmiObs(lat, lon) {
   const st = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 19) + 'Z';
   const rs = fmiParse(await get(FMI + `fmi::observations::weather::simple&latlon=${lat},${lon}&maxlocations=1&parameters=n_man&timestep=10&starttime=${st}`, 300, 'text')).filter(r => isFinite(r.v) && r.v >= 0);
@@ -172,11 +190,13 @@ async function fmiObs(lat, lon) {
 
 export async function point(lat, lon, lite = false) {
   const nordic = inNordic(lat, lon);
-  const [mt, fm, ob] = await settle([met(lat, lon, 1200), nordic ? fmiForecast(lat, lon, lite) : Promise.reject(new Error('fuera de zona')), nordic && !lite ? fmiObs(lat, lon) : Promise.resolve(null)]);
+  const [mt, fm, ob, mo] = await settle([met(lat, lon, 1200), nordic ? fmiForecast(lat, lon, lite) : Promise.reject(new Error('fuera de zona')), nordic && !lite ? fmiObs(lat, lon) : Promise.resolve(null), metarObs(lat, lon)]);
   const models = [mt, fm].filter(r => r.status === 'fulfilled').map(r => r.value);
   const errs = { 'MET Norway': mt.status === 'rejected' ? mt.reason.message : null, FMI: nordic && fm.status === 'rejected' ? fm.reason.message : null };
   if (!models.length) { const e = new Error('ninguna fuente de nubes ha respondido'); e.status = 502; throw e; }
-  return { models, errs, obs: ob.status === 'fulfilled' ? ob.value : null, nordic };
+  // observación real: la estación más cercana entre FMI (Finlandia) y METAR de aeropuertos (todo el mundo)
+  const obs = [ob, mo].map(r => (r.status === 'fulfilled' ? r.value : null)).filter(Boolean).sort((a, b) => a.dist - b.dist)[0] || null;
+  return { models, errs, obs, nordic };
 }
 
 // ---------- tesela de nubes para el mapa de calor ----------
@@ -244,7 +264,7 @@ export async function spaceModel(ctx) {
 export function outlook(S, lat, lon, P, hours = 18, tonight = false) {
   const tried = P.nordic ? 2 : 1, now = Date.now(), h0 = Math.floor(now / 36e5) * 36e5;
   if (tonight) { const off = lon / 15 * 36e5, day = Math.floor((now + off) / 864e5) * 864e5; let end = day + 10 * 36e5 - off; while (end < now + 3 * 36e5) end += 864e5; hours = Math.min(hours, Math.floor((end - h0) / 36e5)); }
-  const at = t => { const ts = Math.round(t / 1000); return AM.prob(S, lat, lon, t, AM.cloudsAt(P.models, ts), AM.triedAt(P.models, ts, tried), null); };
+  const at = t => { const ts = Math.round(t / 1000); return AM.prob(S, lat, lon, t, AM.cloudsAt(P.models, ts), AM.triedAt(P.models, ts, tried), P.obs || null); };
   const cur = at(now);
   let best = null, sky = 0, dkMax = 0; const hs = [];
   for (let h = 1; h <= hours; h++) { const r = at(h0 + h * 36e5); hs.push(r); if (!best || r.p > best.p) best = r; sky = Math.max(sky, r.a * r.dk * r.moon); dkMax = Math.max(dkMax, r.dk); }
