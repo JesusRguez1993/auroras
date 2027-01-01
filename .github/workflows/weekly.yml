@@ -34,17 +34,21 @@ jobs:
           if [ ! -f tools/weekly-fetch.mjs ]; then echo "::notice::La web real aún no tiene el resumen semanal"; exit 0; fi
           case "$WEEK" in ""|[0-9][0-9][0-9][0-9]-[0-9][0-9]) ;; *) echo "semana no válida"; exit 1;; esac
           node tools/weekly-fetch.mjs $WEEK
+      - name: Previsión de la semana que empieza
+        continue-on-error: true
+        run: |
+          if [ -f tools/forecast-fetch.mjs ]; then node tools/forecast-fetch.mjs; fi
       - name: Guardar en la rama cloudflare
         id: cf
         run: |
-          f=$(git status --porcelain --untracked-files=all tools/weekly | awk '{print $2}' | head -1)
+          f=$(git status --porcelain --untracked-files=all tools/weekly tools/forecast | awk '{print $2}' | head -1)
           if [ -z "$f" ]; then echo "Nada nuevo"; exit 0; fi
           wk=$(basename "$f" .json)
           echo "wk=$wk" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           node tools/build.mjs
-          git add -A tools/weekly public src/widget-dests.js
+          git add -A tools/weekly tools/forecast public src/widget-dests.js
           git commit -q -m "Resumen semanal $wk"
           git push origin HEAD:cloudflare
       # un push hecho con el token de Actions no lanza deploy.yml: se publica aquí con los mismos pasos
@@ -68,7 +72,7 @@ jobs:
           sleep 20
           node -e '
             const fs=require("fs"),[key,site,wk]=process.argv.slice(1);
-            const urls=[...fs.readFileSync("public/sitemap.xml","utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).filter(u=>u.includes(wk)||/weekly|semanal|hebdo|settimanale|wochen|weekoverzicht/.test(u));
+            const urls=[...fs.readFileSync("public/sitemap.xml","utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).filter(u=>u.includes(wk)||/weekly|semanal|hebdo|settimanale|wochen|weekoverzicht|weekverwachting|veckoprognos|ukesvarsel|viikkoennuste|nedelyu/.test(u));
             fetch("https://api.indexnow.org/indexnow",{method:"POST",headers:{"content-type":"application/json; charset=utf-8"},body:JSON.stringify({host:new URL(site).host,key,keyLocation:site+"/"+key+".txt",urlList:urls})})
               .then(r=>console.log("IndexNow",r.status,urls.length,"URLs"));
           ' "$KEY" "$SITE" "$WK"
