@@ -13,7 +13,7 @@ const n1 = (l, x) => (Math.round(x * 10) / 10).toLocaleString(l === 'es' ? 'es-E
 const pc = (l, x) => `${Math.round(x)}${l === 'es' ? ' %' : '%'}`;
 const MS = { es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
 const DIM = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-const need = d => Math.min(9, Math.max(1, Math.ceil((62.5 - Math.abs(AM.magLat(d.lat, d.lon))) / 2)));
+const need = d => AM.kpNeed(d.lat, d.lon);
 const clearGood = (s, m) => K.cal[s] && CL[s] ? K.cal[s].nights[1][m] * (1 - CL[s].c[m] / 100) : null;
 const dl = s => `{dest:${s}}`;
 const SRC = { es: [['GFZ Potsdam: índice Kp desde 1932 (CC BY 4.0)', 'https://kp.gfz.de/en/data'], ['NASA POWER: nubosidad y temperatura medias', 'https://power.larc.nasa.gov/']], en: [['GFZ Potsdam: Kp index since 1932 (CC BY 4.0)', 'https://kp.gfz.de/en/data'], ['NASA POWER: mean cloud cover and temperature', 'https://power.larc.nasa.gov/']] };

@@ -13,7 +13,7 @@
   async function kp() {
     try {
       const r = await ((window.HXF && HXF.k) || fetch('/api/kp', { cache: 'no-store' })); if (window.HXF) HXF.k = null; if (!r.ok) throw 0;
-      const s = await r.json(), now = Date.now(), cur = s.kp1m != null ? s.kp1m : s.hp30;
+      const s = await r.json(), now = Date.now(), cur = (window.AuroraModel && AuroraModel.kpNowRT(s)) ?? (s.kp1m != null ? s.kp1m : s.hp30);
       $('hxT').textContent = hm(now);
       if (cur != null) {
         curKp = cur;
@@ -32,7 +32,7 @@
       const hk = t => new Date(t).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }), wdd = t => new Date(t).toLocaleDateString(loc, { weekday: 'short', day: 'numeric' });
       const curI = list.findIndex(x => x.t <= now && now < x.t + 3 * 36e5);
       $('hxKpc').innerHTML = list.map((x, i) => { const fut = x.t > now, h = new Date(x.t).getHours(), day = h < 3; return `<button type="button" class="kb${fut ? ' fut' : ''}${i === curI ? ' now' : ''}${day ? ' day' : ''}" data-i="${i}" aria-label="${wdd(x.t)} ${hk(x.t)}–${hk(x.t + 3 * 36e5)} · Kp ${f1(x.kp)}"><span>${f1(x.kp)}</span><i style="height:${Math.max(4, x.kp / 9 * 100)}%;background:${col(x.kp)}"></i>${day ? `<small>${wdd(x.t)}</small>` : ''}<em>${String(h).padStart(2, '0')}h</em></button>`; }).join('');
-      const sel = i => { const x = list[i]; if (!x) return; $('hxKpc').querySelectorAll('.kb').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); $('hxKpd').innerHTML = `<b>${wdd(x.t)}, ${hk(x.t)}–${hk(x.t + 3 * 36e5)}</b> · Kp ${f1(x.kp)} · ${i === curI ? T.kpNow : x.t > now ? T.kpLeg[1] : T.kpLeg[0]}`; };
+      const sel = i => { const x = list[i]; if (!x) return; $('hxKpc').querySelectorAll('.kb').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); $('hxKpd').innerHTML = `<b>${wdd(x.t)}, ${hk(x.t)}–${hk(x.t + 3 * 36e5)}</b> · Kp ${f1(x.kp)} · ${i === curI ? (T.kpBlk || T.kpNow) : x.t > now ? T.kpLeg[1] : T.kpLeg[0]}`; };
       $('hxKpc').onclick = e => { const b = e.target.closest('.kb'); if (b) sel(+b.dataset.i); };
       sel(curI >= 0 ? curI : 0);
     } catch (e) {}

@@ -222,7 +222,7 @@ function appMarkup(l) {
 <div class="top">
 <section class="card hero" id="hero" aria-live="polite">
 <div class="hero-top">
-<div class="gauge" id="gauge"><div><b id="big">–</b><small>${esc(u.now)}</small></div></div>
+<div class="gauge" id="gauge"><div><b id="big">–</b><small id="bigW">${esc(u.now)}</small></div></div>
 <div>
 <div class="where">${ICON.pin}<span id="where"></span></div>
 <div id="verdict">${t.pick}</div>
@@ -296,7 +296,7 @@ function darkHours(lat, lon, m) {
   for (let k = 0; k < 144; k++) { const el = AM.sunEl(t0 + k * 6e5, lat, lon); if (el < -12) n++; if (el > 0) up = true; }
   return { h: Math.round(n / 6 * 10) / 10, polar: !up };
 }
-function kpNeed(lat, lon) { const ml = Math.abs(AM.magLat(lat, lon)); return { k: Math.min(9, Math.max(1, Math.ceil((62.5 - ml) / 2))), ml: ml.toFixed(1) }; }
+function kpNeed(lat, lon) { const ml = Math.abs(AM.magLat(lat, lon)); return { k: AM.kpNeed(lat, lon), ml: ml.toFixed(1) }; }
 function destData(l, d) {
   const T = DEST_DATA[l], n = dName(l, d), MONTHS = d.south ? SOUTH_MONTHS : MONTHS_N, rows = MONTHS.map(m => ({ m, ...darkHours(d.lat, d.lon, m) }));
   const ok = rows.filter(r => r.h >= 2), best = [...rows].sort((a, b) => b.h - a.h).slice(0, 2).sort((a, b) => MONTHS.indexOf(a.m) - MONTHS.indexOf(b.m));
@@ -492,7 +492,7 @@ function homeNew(l) {
 <div class="magnow" data-mg="home" data-l="${l}" hidden></div>
 <section class="hx">
 <div class="hx-row"><span class="hx-live"><i></i>${esc(T.live)} · <span id="hxT">–</span></span><span class="hx-lv1" id="hxLv1"></span></div>
-<div class="hx-row hx-tt"><h1>${esc(T.h1)}</h1><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b></div></div>
+<div class="hx-row hx-tt"><h1>${esc(T.h1)}</h1><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b>${T.kpEst ? `<small class="hx-kps">${esc(T.kpEst)}</small>` : ''}</div></div>
 <div class="hx-bar" role="img" aria-labelledby="hxKpL"><i id="hxNd"></i></div>
 <p class="hx-lvl"><span id="hxBz">–</span> <span id="hxBzT"></span> · <span id="hxV">–</span> km/s · ${esc(T.max24)} <span id="hxMax">–</span> · <span id="hxLvl"></span></p>
 <div class="hx-act"><button type="button" id="hxGeo">${ICON.pin}${esc(T.geo)}</button><button type="button" class="alt" id="hxAlert">${ICON.bell}${esc(T.alert)}</button></div>

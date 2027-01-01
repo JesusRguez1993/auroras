@@ -196,7 +196,10 @@ export async function point(lat, lon, lite = false) {
   if (!models.length) { const e = new Error('ninguna fuente de nubes ha respondido'); e.status = 502; throw e; }
   // observación real: la estación más cercana entre FMI (Finlandia) y METAR de aeropuertos (todo el mundo)
   const obs = [ob, mo].map(r => (r.status === 'fulfilled' ? r.value : null)).filter(Boolean).sort((a, b) => a.dist - b.dist)[0] || null;
-  return { models, errs, obs, nordic };
+  // zona horaria del destino más cercano (a menos de 500 km) para enseñar las horas en la hora del lugar
+  let tz = null, bd = 500;
+  for (const d of DESTINATIONS) { const k = Math.hypot((d.lat - lat) * 111, (d.lon - lon) * 111 * Math.cos((lat * Math.PI) / 180)); if (k < bd && TZ[d.slug]) { bd = k; tz = TZ[d.slug]; } }
+  return { models, errs, obs, nordic, tz };
 }
 
 // ---------- tesela de nubes para el mapa de calor ----------

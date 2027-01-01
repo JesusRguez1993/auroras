@@ -15,7 +15,7 @@ for (const ln of fs.readFileSync(file, 'utf8').split('\n')) {
   rows.push({ t: Date.UTC(+f[0], +f[1] - 1, +f[2], Math.floor(+f[3])), y: +f[0], m: +f[1] - 1, d: +f[2], kp, ap: +f[8], def: f[9] === '1' });
 }
 const last = rows[rows.length - 1];
-const need = d => Math.min(9, Math.max(1, Math.ceil((62.5 - Math.abs(AM.magLat(d.lat, d.lon))) / 2)));
+const need = d => AM.kpNeed(d.lat, d.lon);
 // 1) calendario: noches al mes (media 1996-2025) con al menos un intervalo de 3 h de noche cerrada (Sol < -12°) y Kp >= el que necesita el sitio
 const CAL = ['tromso', 'abisko', 'kiruna', 'rovaniemi', 'levi', 'alta', 'lofoten', 'reikiavik', 'fairbanks', 'yellowknife', 'escocia', 'tasmania', 'nueva-zelanda', 'ushuaia'];
 const y0 = 1996, y1 = 2025, NY = y1 - y0 + 1;

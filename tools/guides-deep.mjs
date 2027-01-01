@@ -19,7 +19,7 @@ export const H = {
   pc: (l, x) => `${Math.round(x)}${l === 'es' ? ' %' : '%'}`,
   dl: s => `{dest:${s}}`,
   name: s => (ALL.find(d => d.slug === s) || {}).name || s,
-  need: s => { const d = ALL.find(x => x.slug === s); return Math.min(9, Math.max(1, Math.ceil((62.5 - Math.abs(AM.magLat(d.lat, d.lon))) / 2))); },
+  need: s => { const d = ALL.find(x => x.slug === s); return AM.kpNeed(d.lat, d.lon); },
   clearGood: (s, m) => K.cal[s] && CL[s] ? K.cal[s].nights[1][m] * (1 - CL[s].c[m] / 100) : null,
   avgY: f => { let s = 0, n = 0; for (let y = 1996; y <= 2025; y++) { s += f(K.years[y]); n++; } return s / n; },
   SRC_KP: { es: ['GFZ Potsdam: índice Kp desde 1932 (CC BY 4.0)', 'https://kp.gfz.de/en/data'], en: ['GFZ Potsdam: Kp index since 1932 (CC BY 4.0)', 'https://kp.gfz.de/en/data'] },

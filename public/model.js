@@ -90,5 +90,13 @@
     for (const M of models) { const T = M.time || []; if (T.length && (ts < T[0] - 1800 || ts > T[T.length - 1] + 1800)) n--; }
     return Math.max(1, n);
   }
-  G.AuroraModel = { sunEl, dark, moonIllum, magLat, ovGrid, kpAt, ovEff, pAurora, effCloud, clearOf, consensus, cloudsAt, triedAt, prob, clamp };
+  // Kp que hace falta para verla a simple vista en un lugar (una sola fórmula para toda la web).
+  // Norte: calibrada con lo observado en 2024-26 (Lerwick 4, Inverness 5, Edimburgo 6, Ámsterdam/Berlín 7, París 8; Laponia 1-2),
+  // porque la latitud del dipolo exagera la de Europa. Sur: fórmula simple del dipolo. Con cámara suele bastar un punto menos.
+  function kpNeed(lat, lon) {
+    const ml = Math.abs(magLat(lat, lon));
+    const k = lat < 0 ? (62.5 - ml) / 2 : ml >= 64 ? 1 : ml >= 61.8 ? 1 + (64 - ml) / 2.2 * 3 : 4 + (61.8 - ml) * 0.36;
+    return Math.min(9, Math.max(1, Math.ceil(k - 1e-9)));
+  }
+  G.AuroraModel = { kpNeed, kpNowRT, sunEl, dark, moonIllum, magLat, ovGrid, kpAt, ovEff, pAurora, effCloud, clearOf, consensus, cloudsAt, triedAt, prob, clamp };
 })(typeof self !== 'undefined' ? self : globalThis);
