@@ -17,7 +17,7 @@ import { socialTick } from './social.js';
 import { botRoute } from './bskybot.js';
 import { tonightRewriter, titleRewriter, homeCardRewriter, homeKpRewriter, regionRewriter, regionTitleRewriter, regionRowRewriter, countryRewriter, countryTitleRewriter, stormRewriter } from './tonight.js';
 import { widgetRoute } from './widget.js';
-import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError, evRoute } from './admin.js';
+import { suggestRoute, sightingRoute, photoRoute, spotsRoute, hasExtraSpot, adminRoute, healthCheck, logApiError, evRoute, hmacHex } from './admin.js';
 export { Votes } from './votes.js';
 export { Alerts } from './alerts.js';
 export { Inbox } from './inbox.js';
@@ -166,7 +166,7 @@ export default {
         case '/api/votes': {
           const d = q.get('d');
           if (!SPOTS[d]) throw bad('destino no válido');
-          return json(await env.VOTES.get(env.VOTES.idFromName(d)).tally(await voterId(req, d)));
+          return json(await env.VOTES.get(env.VOTES.idFromName(d)).tally(await voterId(req, d, env)));
         }
         default:
           return json({ error: 'no existe' }, 404);
@@ -187,10 +187,9 @@ export default {
 };
 
 // ---------- votos ----------
-async function voterId(req, d) {
+async function voterId(req, d, env) {
   const ip = req.headers.get('cf-connecting-ip') || 'local';
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('auroras-votos|' + d + '|' + ip));
-  return [...new Uint8Array(buf)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+  return hmacHex(env, 'auroras-votos|' + d + '|' + ip, 16);
 }
 async function vote(req, env) {
   let b;
@@ -198,5 +197,5 @@ async function vote(req, env) {
   const list = SPOTS[b && b.d], v = b && +b.v;
   const extra = list && /^u\d{1,6}$/.test(b.spot || '') && (await hasExtraSpot(env, b.d, +b.spot.slice(1)));
   if (!list || !(extra || list.some(s => s.id === b.spot)) || ![1, -1, 0].includes(v)) throw bad('voto no válido');
-  return env.VOTES.get(env.VOTES.idFromName(b.d)).vote(b.spot, await voterId(req, b.d), v);
+  return env.VOTES.get(env.VOTES.idFromName(b.d)).vote(b.spot, await voterId(req, b.d, env), v);
 }

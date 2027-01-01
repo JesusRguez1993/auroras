@@ -7,10 +7,15 @@ const alerts = env => env.ALERTS.get(env.ALERTS.idFromName('global'));
 const LANGS = ['es', 'en', 'fr', 'it', 'de', 'nl', 'sv', 'no', 'fi', 'ru', 'zh'];
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 
-async function whoId(req) {
+// Seudónimo de la IP con HMAC y una clave secreta (la del panel): sin la clave no se puede sacar la IP probando todas.
+export async function hmacHex(env, msg, n) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode('ip|' + (env.ADMIN_KEY || 'sin-clave')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const buf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
+  return [...new Uint8Array(buf)].slice(0, n).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function whoId(req, env) {
   const ip = req.headers.get('cf-connecting-ip') || 'local';
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('auroras-buzon|' + ip));
-  return [...new Uint8Array(buf)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  return hmacHex(env, 'auroras-buzon|' + ip, 12);
 }
 
 // POST /api/suggest {kind:'spot'|'comment'|'idea', dest?, spot?, place?, url?, text, lang, web (trampa para bots)}
@@ -26,7 +31,7 @@ export async function suggestRoute(req, env) {
   if (text.length < 3) throw bad('texto demasiado corto');
   let url = clean(b.url, 300);
   if (url && !/^https:\/\//.test(url)) url = '';
-  const r = await inbox(env).suggest({ kind, dest, spot, place: clean(b.place, 120) || null, url: url || null, text, lang: LANGS.includes(b.lang) ? b.lang : null, who: await whoId(req) });
+  const r = await inbox(env).suggest({ kind, dest, spot, place: clean(b.place, 120) || null, url: url || null, text, lang: LANGS.includes(b.lang) ? b.lang : null, who: await whoId(req, env) });
   if (r.ok) {
     const what = { spot: 'Nuevo spot', comment: 'Comentario', idea: 'Idea' }[kind];
     try { await alerts(env).adminNotify({ title: '📬 ' + what + (dest ? ' · ' + dest : ''), body: (b.place ? clean(b.place, 60) + ': ' : '') + text.slice(0, 120), url: '/admin/#sugg', tag: 'admin-sugg' }); } catch (e) {}
@@ -61,7 +66,7 @@ export async function sightingRoute(req, env) {
     const town = a.city || a.town || a.village || a.municipality || a.county || a.state || '';
     place = clean([town, a.country].filter(Boolean).join(', '), 80) || null;
   } catch (e) {}
-  const r = await inbox(env).addSighting({ lvl, lat: la, lon: lo, place, who: await whoId(req) });
+  const r = await inbox(env).addSighting({ lvl, lat: la, lon: lo, place, who: await whoId(req, env) });
   if (r.ok) try { await alerts(env).adminNotify({ title: '🌌 Avistamiento: ' + ['nublado', 'tenue', 'clara', 'muy activa'][lvl], body: place || la + ', ' + lo, url: '/', tag: 'admin-seen' }); } catch (e) {}
   return r.ok ? json(r) : json(r, 429);
 }
@@ -98,7 +103,7 @@ export async function photoRoute(req, env, url) {
   if (!isJpeg(ib) || !isJpeg(tb)) throw bad('foto no válida');
   const w = Math.min(4000, Math.trunc(+f.get('w')) || 0), h = Math.min(4000, Math.trunc(+f.get('h')) || 0);
   const lang = LANGS.includes(f.get('lang')) ? f.get('lang') : null;
-  const r = await inbox(env).addPhoto({ dest, name, date, lang, w, h, img: ib, th: tb, who: await whoId(req) });
+  const r = await inbox(env).addPhoto({ dest, name, date, lang, w, h, img: ib, th: tb, who: await whoId(req, env) });
   if (r.ok) try { await alerts(env).adminNotify({ title: '📷 Foto nueva · ' + dest, body: name + (date ? ' · ' + date : '') + '. Revísala en el Buzón.', url: '/admin/#buzon', tag: 'admin-photo' }); } catch (e) {}
   return r.ok ? json(r) : json(r, 429);
 }
