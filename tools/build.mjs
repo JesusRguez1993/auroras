@@ -13,6 +13,7 @@ import { CURIOS, CURIO_GROUPS, CURIO_INDEX } from './curios.mjs';
 import { CFIGS } from './curio-figs.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { MIDLAT, ML_UI } from './midlat.mjs';
+import { FWEEKS, FC, FLOCAL, FLV, FCOL } from './forecast.mjs';
 import { WEEKS, WK, WK_LANGS, weekStats, kpBars, G as GSC, LV as WLV, f1, moons as wkMoons } from './weekly.mjs';
 import { PRESS } from './press.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
@@ -465,7 +466,7 @@ ${app ? '<p id="st"></p>' : ''}
 </details>
 ${side ? `<aside class="side">${side}</aside>` : ''}
 </main>
-<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a>${FAQP[l] ? ` · <a href="${FAQP[l]}">${esc(UI[l].faqH)}</a>` : ''} · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${cmpPaths(l) ? ` · <a href="${cmpPaths(l).best('app')}">${l === 'es' ? 'Mejor app de auroras' : 'Best aurora app'}</a> · <a href="${cmpPaths(l).hub}">${l === 'es' ? 'Comparativas' : 'Comparisons'}</a>` : ''}${WK[l] ? ` · <a href="${WK[l].path}">${esc(WK[l].nav)}</a>` : ''}${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
+<footer class="sitef"><a href="${ABOUT[l].path}">${esc(ABOUT[l].nav)}</a>${FAQP[l] ? ` · <a href="${FAQP[l]}">${esc(UI[l].faqH)}</a>` : ''} · <a href="${METHOD[l].path}">${esc(METHOD[l].nav)}</a> · <a href="${url.privacy(l)}">${t.privacy}</a> · <a href="${PLANNER[l].path}">${esc(PLANNER[l].short)}</a> · <a href="${WIDGET[l].path}">${esc(WIDGET[l].short)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${cmpPaths(l) ? ` · <a href="${cmpPaths(l).best('app')}">${l === 'es' ? 'Mejor app de auroras' : 'Best aurora app'}</a> · <a href="${cmpPaths(l).hub}">${l === 'es' ? 'Comparativas' : 'Comparisons'}</a>` : ''}${WK[l] ? ` · <a href="${WK[l].path}">${esc(WK[l].nav)}</a>` : ''}${FC[l] ? ` · <a href="${FC[l].path}">${esc(FC[l].nav)}</a>` : ''}${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}${CONF.contact ? ` · <a href="mailto:${esc(CONF.contact)}">${esc(CONTACT[l])}: ${esc(CONF.contact)}</a>` : ''}</footer>
 ${sugDialog(l)}
 <script defer src="/theme.js?v=${V}"></script>
 <script defer src="/ev.js?v=${V}"></script><script defer src="/fav.js?v=${V}"></script>
@@ -697,7 +698,7 @@ ${faqHtml(l, M.faq)}<div class="card prose"><h2>${esc(U.moreH)}</h2><p class="ct
     const dl = slug => { const d = DESTINATIONS.find(x => x.slug === slug); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : esc(slug); };
     const dn = slug => { const d = DESTINATIONS.find(x => x.slug === slug); return d ? dName(l, d) : slug; };
     const sum = W => { const S = weekStats(W, LOG_DESTS); const [a, b] = span(W); return { S, a, b, k: f1(S.peak.k, l), lead: T.lead1(T.kind[WLV(S.peak.k)], f1(S.peak.k, l), dw(S.peak.d), GSC(S.peak.k)) }; };
-    const links = `<p class="ctry"><a href="${KP[l].path}">${esc(T.kpL)}</a> · <a href="${PLANNER[l].path}">${esc(T.planL)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a></p>`;
+    const links = `<p class="ctry">${FC[l] && FWEEKS.length ? `<a href="${FC[l].path}${FWEEKS[0].id}/">${esc(FC[l].nav)}</a> · ` : ''}<a href="${KP[l].path}">${esc(T.kpL)}</a> · <a href="${PLANNER[l].path}">${esc(T.planL)}</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a></p>`;
     WEEKS.forEach((W, i) => {
       const { S, a, b, k, lead } = sum(W), wp = T.path + W.id + '/', wa = Object.fromEntries(WK_LANGS.map(x => [x, WK[x].path + W.id + '/']));
       const peakH = S.peak.t ? ` ${new Date(S.peak.t).toISOString().slice(11, 16)} UTC` : '';
@@ -726,6 +727,59 @@ ${accTxt ? `<div class="card prose"><h2>${esc(T.accH)}</h2><p>${esc(accTxt)} ${e
       crumbs: [[UI2[l].home, url.home(l)], [T.h1]], body: `<div class="card prose">${list}${links}</div>`,
       jsonld: [{ '@type': 'CollectionPage', name: T.h1, url: SITE + T.path, inLanguage: l }] }));
     pages.push([T.path, wAlts]);
+  }
+  // previsión semanal (tools/forecast.mjs + tools/forecast/*.json)
+  if (FC[l]) {
+    const T = FC[l], loc = LANG_META[l].loc.replace('_', '-'), FL = Object.keys(FC);
+    const dm = (d, y) => new Date(d + 'T12:00:00Z').toLocaleDateString(loc, { day: 'numeric', month: 'long', ...(y ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+    const dw = d => { const x = new Date(d + 'T12:00:00Z').toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); return l === 'de' ? x : x.replace(',', ''); };
+    const wd = d => new Date(d + 'T12:00:00Z').toLocaleDateString(loc, { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
+    const span = W => W.from.slice(0, 7) === W.to.slice(0, 7) ? [String(+W.from.slice(8)) + (l === 'de' ? '.' : ''), dm(W.to, true)] : [dm(W.from), dm(W.to, true)];
+    const DD = slug => DESTINATIONS.find(x => x.slug === slug);
+    const dn = slug => { const d = DD(slug); return d ? dName(l, d) : slug; };
+    const dl = slug => { const d = DD(slug); return d ? `<a href="${url.dest(l, d)}">${esc(dName(l, d))}</a>` : esc(slug); };
+    const fAlts = Object.fromEntries(FL.map(x => [x, FC[x].path]));
+    const sum = W => {
+      const all = Object.entries(W.dests).flatMap(([s, a]) => a.map(x => ({ s, ...x })));
+      const best = all.reduce((a, b) => (b.p > (a ? a.p : -1) ? b : a), null);
+      const top = Object.entries(W.dests).map(([s, a]) => [s, Math.max(...a.map(x => x.p))]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+      const ki = W.kpd.reduce((a, b, i) => (b > W.kpd[a] ? i : a), 0), kmax = W.kpd[ki], kday = new Date(Date.parse(W.from + 'T00:00:00Z') + ki * 864e5).toISOString().slice(0, 10);
+      const [a, b] = span(W);
+      const head = best && best.p >= 10 ? T.head(dn(best.s), dw(best.d)) : T.headNone;
+      return { best, top, kmax, kday, a, b, head };
+    };
+    FWEEKS.forEach((W, i) => {
+      const x = sum(W), wp = T.path + W.id + '/', wa = Object.fromEntries(FL.map(k => [k, FC[k].path + W.id + '/']));
+      const t0 = Date.parse(W.from + 'T00:00:00Z'), MS = wkMoons(t0 - 20 * 864e5, 2).flatMap(m => [['n', m.nw], ['f', m.fu]]).filter(([, t]) => t >= t0 && t < t0 + 7 * 864e5);
+      const moonTxt = MS.map(([w, t]) => (w === 'n' ? T.moonNew : T.moonFull)(dw(new Date(t).toISOString().slice(0, 10)))).join(' ');
+      const s3 = [T.act(f1(x.kmax, l), dw(x.kday)) + ' ' + (x.kmax >= 6 ? T.actStorm : T.actCalm), T.top(x.top.map(dn).join(', ')), moonTxt].filter(Boolean);
+      const days = W.dests[Object.keys(W.dests)[0]].map(n => n.d);
+      const rows = Object.entries(W.dests).sort((a, b) => Math.max(...b[1].map(n => n.p)) - Math.max(...a[1].map(n => n.p)))
+        .map(([s, a]) => `<tr><th>${dl(s)}</th>${a.map(n => `<td style="color:${FCOL[FLV(n.p)]}" title="${esc(T.lv[FLV(n.p)])} · Kp ${f1(n.k, l)}${n.cl != null ? ` · ☁ ${n.cl} %` : ''}">${n.p}</td>`).join('')}</tr>`).join('');
+      const tbl = `<div class="fctw"><table class="fct"><thead><tr><th>${esc(T.dest)}</th>${days.map(d => `<th>${esc(wd(d))}<small>${+d.slice(8)}</small></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="fclg">${T.lv.map((t, k) => `<span style="--c:${FCOL[k]}">${esc(t)}</span>`).join('')}</p>`;
+      const [c, la, lo] = FLOCAL[l], need = AM.kpNeed(la, lo), kx = Math.max(...W.kpd);
+      const loc2 = (kx >= need ? T.locYes : T.locNo)(c, need, f1(kx, l));
+      const news = W.news ? `<div class="card prose"><h2>${esc(T.newsH)}</h2><p>${esc(T.news(W.news.n, W.news.kmax, W.news.gmax))}</p></div>` : '';
+      const wk = WEEKS.find(V => V.pub === W.from || V.to < W.from);
+      const prev = FWEEKS.slice(i + 1, i + 9);
+      const links = `<p class="ctry"><a href="${url.home(l)}">${esc(T.liveL)}</a>${wk && WK[l] ? ` · <a href="${WK[l].path}${wk.id}/">${esc(T.wkL)}</a>` : ''} · <a href="${KP[l].path}">Kp</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}</p>`;
+      const body = `${W.recon ? `<div class="card prose fcrec"><p>${esc(T.recon(dw(W.pub)))}</p></div>` : ''}
+<div class="card prose"><h2>${esc(T.s3H)}</h2>${s3.map(t => `<p>${esc(t)}</p>`).join('')}</div>
+<div class="card prose"><h2>${esc(T.tblH)}</h2><p>${esc(T.tblP)}</p>${tbl}<p class="mute">${esc(T.src(W.issued, W.cl))}</p></div>
+<div class="card prose"><h2>${esc(T.locH(c))}</h2><p>${esc(loc2)}</p></div>
+${news}
+<div class="card prose"><h2>${esc(prev.length ? T.archH : T.more)}</h2>${prev.length ? `<ul class="guides">${prev.map(P => { const y = sum(P); return `<li><a href="${T.path}${P.id}/">${esc(T.wH1(y.a, y.b))}</a><span>${esc(y.head)}</span></li>`; }).join('')}</ul>` : ''}<p><a href="${T.path}">${esc(T.h1)}</a></p>${links}</div>`;
+      const bd = x.best ? dn(x.best.s) : '', bn = x.best ? dw(x.best.d) : '';
+      write(wp, page({ l, path: wp, alts: wa, title: T.wTitle(x.a, x.b), desc: T.wDesc(x.a, x.b, bd, bn), h1: T.wH1(x.a, x.b), lead: x.head, app: false,
+        crumbs: [[UI2[l].home, url.home(l)], [T.h1, T.path], [W.id]], body,
+        jsonld: [{ '@type': 'Article', headline: T.wH1(x.a, x.b), description: T.wDesc(x.a, x.b, bd, bn), inLanguage: l, url: SITE + wp, datePublished: W.recon ? new Date().toISOString().slice(0, 10) : W.pub, dateModified: W.recon ? new Date().toISOString().slice(0, 10) : W.pub, author: { '@type': 'Organization', name: 'NowAurora' } }] }));
+      pages.push([wp, wa]);
+    });
+    const list = FWEEKS.length ? `<ul class="guides">${FWEEKS.map(W => { const y = sum(W); return `<li><a href="${T.path}${W.id}/">${esc(T.wH1(y.a, y.b))}</a><span>${esc(y.head)}</span></li>`; }).join('')}</ul>` : `<p>${esc(T.empty)}</p>`;
+    write(T.path, page({ l, path: T.path, alts: fAlts, title: T.title, desc: T.desc, h1: T.h1, lead: T.lead, app: false,
+      crumbs: [[UI2[l].home, url.home(l)], [T.h1]], body: `<div class="card prose">${list}</div>`,
+      jsonld: [{ '@type': 'CollectionPage', name: T.h1, url: SITE + T.path, inLanguage: l }] }));
+    pages.push([T.path, fAlts]);
   }
   // kit de prensa (tools/press.mjs)
   if (PRESS[l]) {
