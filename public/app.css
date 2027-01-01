@@ -598,3 +598,5 @@ ol.steps{padding-left:1.3em}ol.steps li{margin:.4em 0}
 @media(min-width:760px){.vrow{grid-template-columns:1.2fr 1fr 1.3fr;align-items:center}}
 .vrow .me{color:#a5e8cd}.vrow .ot{opacity:.8;font-size:.92rem}
 .hx-kps{display:block;font:500 11px/1.2 var(--body,inherit);color:var(--mute);text-align:right;margin-top:2px}
+.lbar-h{display:flex;align-items:center;justify-content:space-between;gap:12px}.lbar-h h2{margin:0}
+.plan-cta{margin:0 0 18px}.plan-cta .cta{font-size:17px;padding:14px 22px}

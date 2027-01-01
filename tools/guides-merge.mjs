@@ -86,7 +86,7 @@ export function applyMerge(GUIDES, GUIDE_INDEX, LANGS, CURIO_PATH) {
         const P = byId(pid), y = P && P[l];
         if (!y || (P.movedTo && P.movedTo[l])) continue;
         const old = GUIDE_INDEX[l].path_(P.slug[l]), anchor = P.slug[l];
-        x.lessons.push({ id: anchor, key: pid, figId: pid, n: x.lessons.length + 1, label: (label ? label[l] || label.en + ' · ' : '') + Math.max(2, Math.round(words(y.sec) / 180)) + MIN[l], h: head(y.title), short: y.short, lead: y.lead, sec: y.sec });
+        x.lessons.push({ id: anchor, key: pid, figId: pid, n: x.lessons.length + 1, label: label ? label[l] || label.en : '', h: head(y.title), short: y.short, lead: y.lead, sec: y.sec });
         for (const f of y.faq) if (!seen.has(f[0])) { seen.add(f[0]); x.faq.push(f); }
         if (y.src) x.src = [...(x.src || []), ...y.src.filter(s => !(x.src || []).some(z => z[0] === s[0]))];
         H.dests = [...new Set([...(H.dests || []), ...(P.dests || [])])];
