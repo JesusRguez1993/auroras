@@ -57,7 +57,9 @@ nav.bn a em{position:absolute;top:0;left:calc(50% + 6px);background:var(--pink);
 <section class="tab" id="t-resumen" hidden>
   <div id="rAlert"></div>
   <div class="tiles" id="rTiles"></div>
-  <div class="card"><h2>Visitas, últimos 7 días <a href="#trafico">ver tráfico ›</a></h2><div class="bars" id="r7"></div></div>
+  <div class="card"><h2>Personas por día <a href="#trafico">ver tráfico ›</a></h2><div class="bars" id="r7"></div><p class="note" style="margin:6px 0 0">Dispositivos distintos con el contador propio: sin robots ni tus visitas.</p></div>
+  <div class="card"><h2>Embudo de hoy</h2><div id="rFun"></div></div>
+  <div class="card"><h2>De dónde vienen <small class="mute" style="font:400 12px var(--body)">últimas 24 h</small></h2><div id="rRefs"></div></div>
   <div class="card"><h2>Estado <a href="#sistema">detalle ›</a></h2><div id="rState"></div></div>
 </section>
 
@@ -77,6 +79,13 @@ nav.bn a em{position:absolute;top:0;left:calc(50% + 6px);background:var(--pink);
   <p class="note">Se actualiza solo a las 7:05 y a las 19:05. Datos de Cloudflare Web Analytics, en bloques de 24 h hacia atrás.</p>
 </section>
 
+<section class="tab" id="t-widget" hidden>
+  <div class="tiles" id="wTiles"></div>
+  <div class="card"><h2>Webs con tu widget</h2><div id="wHosts"></div></div>
+  <div class="card"><h2>Vistas del widget por día</h2><div class="bars" id="wDays"></div></div>
+  <p class="note">Solo cuenta cuando el navegador dice desde qué web se ve (no cuenta abrirlo a mano ni las capturas).</p>
+</section>
+
 <section class="tab" id="t-buzon" hidden>
   <div class="chips" id="bF"><button type="button" data-f="pend" class="on">Pendientes</button><button type="button" data-f="fotos">Fotos</button><button type="button" data-f="done">Hechas</button><button type="button" data-f="pub">Spots publicados</button></div>
   <div id="sugg"></div><div id="pspots" hidden></div><div id="pfotos" hidden></div>
@@ -94,7 +103,7 @@ nav.bn a em{position:absolute;top:0;left:calc(50% + 6px);background:var(--pink);
 
 <nav class="bn" id="bn" hidden>
   <a href="#resumen" data-t="resumen"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Resumen</a>
-  <a href="#trafico" data-t="trafico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Tráfico</a>
+  <a href="#widget" data-t="widget"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 2 4-4"/></svg>Widget</a>
   <a href="#buzon" data-t="buzon"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 6l9 7 9-7"/></svg>Buzón<em id="badge"></em></a>
   <a href="#sistema" data-t="sistema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Sistema</a>
 </nav>
@@ -122,12 +131,12 @@ const DEST = /^\/(?:auroras|(?:en|fr|it|de|zh)\/(?:northern-lights|southern-ligh
 const HOMES = new Set(['/', '/en/', '/fr/', '/it/', '/de/', '/zh/']);
 
 // ---------- pestañas ----------
-const TITLES = { resumen: () => { const h = +new Date().toLocaleString('en-US', { ...TZ, hour: 'numeric', hourCycle: 'h23' }); return h < 6 ? 'Buenas noches, Jesús' : h < 14 ? 'Buenos días, Jesús' : h < 21 ? 'Buenas tardes, Jesús' : 'Buenas noches, Jesús'; }, trafico: () => 'Tráfico', buzon: () => 'Buzón', sistema: () => 'Sistema' };
+const TITLES = { resumen: () => { const h = +new Date().toLocaleString('en-US', { ...TZ, hour: 'numeric', hourCycle: 'h23' }); return h < 6 ? 'Buenas noches, Jesús' : h < 14 ? 'Buenos días, Jesús' : h < 21 ? 'Buenas tardes, Jesús' : 'Buenas noches, Jesús'; }, trafico: () => 'Tráfico', widget: () => 'Widget', buzon: () => 'Buzón', sistema: () => 'Sistema' };
 function show() {
   if (!J) return;
   let t = location.hash.slice(1); if (t === 'sugg') t = 'buzon'; if (!TITLES[t]) t = 'resumen';
   document.querySelectorAll('.tab').forEach(s => (s.hidden = s.id !== 't-' + t));
-  document.querySelectorAll('#bn a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
+  document.querySelectorAll('#bn a').forEach(a => a.classList.toggle('on', a.dataset.t === t || (t === 'trafico' && a.dataset.t === 'resumen')));
   $('ttl').textContent = TITLES[t](); window.scrollTo(0, 0);
 }
 addEventListener('hashchange', show);
@@ -181,8 +190,16 @@ function paintWg() {
   const W = J.wg || [], ago = t => { const h = (Date.now() - t) / 36e5; return h < 1 ? 'hace un rato' : h < 48 ? 'hace ' + Math.round(h) + ' h' : 'hace ' + Math.round(h / 24) + ' días'; };
   $('dWg').innerHTML = W.length ? W.map(w => `<div class="st"><span><a href="https://${esc(w.host)}" target="_blank" rel="noopener">${esc(w.host)}</a> <small class="mute">${esc(w.dest || '')} · ${ago(w.last)}</small></span><b>${nf(w.n)}</b></div>`).join('') : '<p class="mute">Ninguna todavía. Cuando una web lo ponga, sale aquí con su nombre.</p>';
 }
+function paintWidget() {
+  const W = [...(J.wg || [])].sort((a, b) => b.n - a.n), E = J.ev || [], days = [...new Set(E.map(r => r.day))].sort().reverse(), evd = (day, n) => (E.find(r => r.day === day && r.name === n) || {}).n || 0;
+  const tot = W.reduce((a, w) => a + w.n, 0), wk = days.slice(0, 7).reduce((a, d) => a + evd(d, 'wg_view'), 0), cp = days.slice(0, 30).reduce((a, d) => a + evd(d, 'wg_copy'), 0);
+  $('wTiles').innerHTML = [[nf(W.length), W.length === 1 ? 'web lo tiene' : 'webs lo tienen'], [nf(tot), 'vistas en total'], [nf(wk), 'vistas · 7 días'], [nf(cp), 'copias del código · 30 días']].map(([v, n]) => `<div class="tile"><b>${v}</b><span>${n}</span></div>`).join('');
+  $('wHosts').innerHTML = W.length ? `<div class="st mute" style="font-size:12px"><span>Web</span><span>vistas · última</span></div>` + W.map(w => `<div class="st"><span><a href="https://${esc(w.host)}" target="_blank" rel="noopener">${esc(w.host)}</a> <small class="mute">${esc(w.dest || '')} · desde ${new Date(w.first).toLocaleDateString('es-ES', { ...TZ, day: 'numeric', month: 'short' })}</small></span><b>${nf(w.n)} <small class="mute">${ago(w.last)}</small></b></div>`).join('') : '<p class="mute">Ninguna todavía.</p>';
+  const d = days.slice(0, 14).reverse(), mx = Math.max(1, ...d.map(x => evd(x, 'wg_view')));
+  $('wDays').innerHTML = d.map((x, i) => `<div><b>${evd(x, 'wg_view') || ''}</b><i class="${i === d.length - 1 ? 'on' : ''}" style="height:${evd(x, 'wg_view') / mx * 100}%"></i><span>${i % 2 ? '' : +x.slice(8)}</span></div>`).join('');
+}
 function paintEv() {
-  paintWg();
+  paintWg(); paintWidget();
   const E = J.ev || [], days = [...new Set(E.map(r => r.day))].sort().reverse(), cur = new Set(days.slice(0, WIN)), prv = new Set(days.slice(WIN, WIN * 2));
   if (!E.length) { $('dEv').innerHTML = '<p class="mute">Aún no hay datos: empiezan a sumarse con las primeras visitas.</p>'; return; }
   const sum = set => { const o = {}; for (const r of E) if (set.has(r.day)) o[r.name] = (o[r.name] || 0) + r.n; return o; }, a = sum(cur), b = prv.size ? sum(prv) : null;
@@ -200,13 +217,23 @@ function paintSummary() {
   if (pend.length) { const f = pend[0]; al.push(`<div class="alertx" data-go="buzon"><i></i><span>${pend.length === 1 ? `<b>1 ${f.kind === 'spot' ? 'spot nuevo' : (KIND[f.kind] || 'mensaje').toLowerCase()}</b> en el buzón${f.place || f.dest ? ': ' + esc(f.place || f.dest) : ''}` : `<b>${pend.length} sugerencias</b> sin revisar en el buzón`}</span><em>Ver</em></div>`); }
   if (bad.length) al.push(`<div class="alertx" data-go="sistema"><i></i><span><b>${bad.map(([n]) => esc(n)).join(', ')}</b> no responde ahora mismo</span><em>Ver</em></div>`);
   $('rAlert').innerHTML = al.join('') || '<div class="alertx ok"><i></i><span>Todo en orden: nada pendiente en el buzón y todas las fuentes funcionan.</span></div>';
-  const D = DASH ? DASH.days : [], d0 = D[0] || {}, d1 = D[1];
-  $('rTiles').innerHTML = [[DASH ? nf(d0.visits || 0) : '–', 'visitas · 24 h', d1 ? cmp(d0.visits || 0, d1.visits, 'vs. ayer') : ''],
-    [d0.visits ? (d0.views / d0.visits).toFixed(1).replace('.', ',') : '–', 'páginas por visita', ''],
-    [nf(s.votes), 'votos a spots', ''], [nf(s.alerts), 'avisos activos', `<small>${nf(s.sent24h)} enviados en 24 h</small>`]]
+  const D = DASH ? DASH.days : [], d0 = D[0] || {};
+  const E = J.ev || [], days = [...new Set(E.map(r => r.day))].sort().reverse(), evd = (day, n) => (E.find(r => r.day === day && r.name === n) || {}).n || 0;
+  const today = days[0], last7 = days.slice(1, 8), avg = n => last7.length ? last7.reduce((a, d) => a + evd(d, n), 0) / last7.length : null;
+  const vs = (v, m, n) => `<small>ayer ${nf(evd(days[1], n))} · media 7 d ${m == null ? '–' : nf(m)}</small>`;
+  const hosts = (J.wg || []).length, badN = bad.map(([n, a]) => { let i = a.length - 1; while (i > 0 && !a[i - 1].ok) i--; return `${n} · ${ago(a[i].ts)}`; });
+  $('rTiles').innerHTML = [[nf(evd(today, 'day1')), 'personas hoy (hasta ahora)', vs(0, avg('day1'), 'day1')],
+    [nf(evd(today, 'wg_view')), 'vistas del widget hoy', `<small>${hosts} ${hosts === 1 ? 'web' : 'webs'}</small>`],
+    [nf(evd(today, 'ret1')), 'vuelven al día siguiente', vs(0, avg('ret1'), 'ret1')],
+    [`${Object.keys(by).length - bad.length}/${Object.keys(by).length}`, 'fuentes bien', bad.length ? `<small class="dn">${esc(badN.join(', '))}</small>` : '<small class="up">todas responden</small>']]
     .map(([v, n, c]) => `<div class="tile"><b>${v}</b><span>${n}</span>${c}</div>`).join('');
-  const w = D.slice(0, 7).reverse(), mx = Math.max(1, ...w.map(d => d.visits || 0));
-  $('r7').innerHTML = w.length ? w.map((d, i) => `<div><b>${d.visits || 0}</b><i class="${i === w.length - 1 ? 'on' : ''}" style="height:${(d.visits || 0) / mx * 100}%"></i><span>${new Date(d.to).toLocaleDateString('es-ES', { ...TZ, weekday: 'short' })}</span></div>`).join('') : '<p class="mute">Aún sin datos.</p>';
+  const w = days.slice(0, 14).reverse(), mx = Math.max(1, ...w.map(d => evd(d, 'day1')));
+  $('r7').innerHTML = w.length ? w.map((d, i) => `<div><b>${evd(d, 'day1')}</b><i class="${i === w.length - 1 ? 'on' : ''}" style="height:${evd(d, 'day1') / mx * 100}%"></i><span>${i % 2 ? '' : +d.slice(8)}</span></div>`).join('') : '<p class="mute">Aún sin datos.</p>';
+  const dv = DASH ? Object.entries(d0.paths || {}).reduce((a, [p, x]) => a + (DEST.test(p) ? x.v : 0), 0) : 0, ent = evd(today, 'day1');
+  const fun = [['Entran', ent], ['Miran un destino (24 h)', DASH && d0.visits ? Math.round(ent * Math.min(1, dv / d0.visits)) : 0], ['Activan avisos', evd(today, 'alert_on')], ['Abren desde la app', evd(today, 'app')]], fx = Math.max(1, ent);
+  $('rFun').innerHTML = fun.map(([n, v]) => `<div class="hb"><div class="lbl"><span>${n}</span><b>${nf(v)}</b></div><div class="tr"><i style="width:${Math.min(100, v / fx * 100)}%"></i></div></div>`).join('');
+  const refs = {}; for (const [r, x] of Object.entries(d0.refs || {})) { const n = REFN(r); if (n) refs[n] = (refs[n] || 0) + x.v; }
+  $('rRefs').innerHTML = hbars(Object.entries(refs), 5);
   const nsrc = Object.keys(by).length, werr = DASH ? (d0.worker || {}).errors || 0 : 0;
   $('rState').innerHTML = `<div class="st"><span>Web y servidor</span><b class="${e24 || werr ? 'wa' : 'ok'}">● ${e24 || werr ? (e24 + werr) + ' errores en 24 h' : 'Sin errores'}</b></div>`
     + `<div class="st"><span>Fuentes de datos</span><b class="${bad.length ? 'ko' : 'ok'}">● ${nsrc ? `${nsrc - bad.length} de ${nsrc} bien` : 'sin comprobar aún'}</b></div>`
@@ -270,7 +297,8 @@ function paintSystem() {
   $('sTiles').innerHTML = [[w ? nf(w.requests) : '–', 'peticiones al servidor · 24 h'], [nf(e24 + (w ? w.errors : 0)), 'errores · 24 h'], [nf(s.devices), 'móviles con avisos'], [nf(s.sent24h), 'avisos enviados · 24 h']]
     .map(([v, n]) => `<div class="tile"><b>${v}</b><span>${n}</span></div>`).join('');
   $('health').innerHTML = Object.entries(by).map(([src, a]) => { const l = a[a.length - 1];
-    return `<div class="src"><div class="lbl"><b>${esc(src)}</b><span class="${l.ok ? 'ok' : 'ko'}">${l.ok ? '✓ ' + (l.ms / 1000).toFixed(1).replace('.', ',') + ' s' : '✗ ' + esc(l.err)}</span></div><div class="dots">${a.map(h => `<i class="${h.ok ? '' : 'ko'}" title="${esc(fmt(h.ts) + (h.err ? ' · ' + h.err : ''))}"></i>`).join('')}</div></div>`; }).join('') || '<p class="mute">Aún no hay comprobaciones (se hacen cada 30 min).</p>';
+    let i0 = a.length - 1; while (i0 > 0 && !a[i0 - 1].ok) i0--;
+    return `<div class="src"><div class="lbl"><b>${esc(src)}</b><span class="${l.ok ? 'ok' : 'ko'}">${l.ok ? '✓ ' + (l.ms / 1000).toFixed(1).replace('.', ',') + ' s' : '✗ caída desde ' + fmt(a[i0].ts) + ' · ' + esc(l.err)}</span></div><div class="dots">${a.map(h => `<i class="${h.ok ? '' : 'ko'}" title="${esc(fmt(h.ts) + (h.err ? ' · ' + h.err : ''))}"></i>`).join('')}</div></div>`; }).join('') || '<p class="mute">Aún no hay comprobaciones (se hacen cada 30 min).</p>';
   $('errs').innerHTML = J.errs.length ? J.errs.slice(0, 30).map(e => `<div><span>${fmt(e.ts)}</span> · <b>${esc(e.path)}</b><br>${esc(e.msg)}</div>`).join('') : '<p class="mute" style="margin:0">Sin errores en los últimos 7 días.</p>';
 }
 $('check').onclick = async () => { $('hm').textContent = 'Comprobando…'; try { const r = await api('check', {}); $('hm').textContent = r.results.map(x => x.src + (x.ok ? ' ✓' : ' ✗ ' + x.err)).join(' · '); load(); } catch (e) { $('hm').textContent = e.message; } };
