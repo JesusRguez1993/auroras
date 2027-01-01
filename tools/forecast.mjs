@@ -172,3 +172,47 @@ export const FC = {
     src: (i, c) => `Активность: NOAA (выпуск ${i}). Облака: ${c === 'met' ? 'MET Norway' : 'среднее за месяц (NASA POWER)'}. Луна и темнота: расчёт.`,
     liveL: 'Сегодня ночью, онлайн', wkL: 'Обзор прошлой недели', archH: 'Прошлые недели', more: 'Ещё' },
 };
+
+// Boletín en forma de noticia (es, en). Regiones: qué destinos entran en cada bloque del boletín.
+export const FREG = [
+  ['lap', ['abisko', 'kiruna', 'lulea', 'rovaniemi', 'levi', 'inari-saariselka', 'kilpisjarvi', 'tromso', 'alta', 'senja', 'lofoten', 'cabo-norte']],
+  ['atl', ['reikiavik', 'akureyri', 'islas-feroe', 'escocia', 'groenlandia', 'svalbard']],
+  ['nam', ['fairbanks', 'yellowknife', 'whitehorse']],
+  ['sib', ['siberia']],
+];
+const skyEs = c => c == null ? '' : c < 30 ? ' con cielos bastante despejados' : c < 60 ? ' con nubes a ratos' : ' aunque con muchas nubes previstas';
+const skyEn = c => c == null ? '' : c < 30 ? ' with fairly clear skies' : c < 60 ? ' with some cloud' : ' although plenty of cloud is forecast';
+export const FNEWS = {
+  es: {
+    kicker: (a, b, p) => `Boletín de auroras · del ${a} al ${b} · publicado el ${p}`,
+    headline: (d, n, p) => p >= 40 ? `Noche de auroras el ${n} en ${d}` : p >= 25 ? `La mejor oportunidad de la semana, el ${n} en ${d}` : p >= 10 ? `Semana discreta: la mejor opción, el ${n} en ${d}` : 'Semana floja para ver auroras',
+    lead: (k, kd, top, moon) => `La NOAA espera una actividad geomagnética de hasta Kp ${k}, con el pico el ${kd}. ${top} ${moon}`,
+    topS: (d, n, p) => `El mejor momento de la semana llegará la noche del ${n} en ${d}, con un ${p} % de probabilidad en la mejor hora.`,
+    sunH: 'Lo que dice el Sol',
+    sun: (k, kd, lo, calm) => `${calm ? 'Semana sin grandes sobresaltos en el Sol.' : 'Se esperan días movidos en el Sol.'} El índice Kp previsto llega a ${k} el ${kd}${lo != null ? ` y baja hasta ${lo} en los días más tranquilos` : ''}. ${calm ? 'Con estos valores, la aurora se deja ver en Laponia, el norte de Noruega, Islandia, Alaska y Canadá siempre que el cielo esté despejado; más al sur, no.' : 'Con Kp 6 o más, la aurora puede bajar mucho más al sur de lo habitual: atentos a los avisos.'}`,
+    regH: 'Destino a destino',
+    reg: { lap: 'En Laponia y el norte de Noruega', atl: 'En Islandia, Escocia y el Atlántico norte', nam: 'En Alaska y Canadá', sib: 'En Siberia' },
+    regS: (r, d, n, p, c) => `${r}, la mejor noche será la del ${n} en ${d} (${p} %)${skyEs(c)}.`,
+    regNone: r => `${r}, ninguna noche pasa del 10 %: semana de esperar.`,
+    moonNew: d => `Luna nueva el ${d}: las noches de alrededor serán las más oscuras.`, moonFull: d => `Luna llena el ${d}: tapará las auroras más débiles.`,
+    moonPct: p => p > 70 ? `La luna, muy llena (${p} %), restará algo de brillo a las auroras débiles.` : p < 30 ? `La luna apenas molesta esta semana (${p} % iluminada).` : `La luna, a medias (${p} % iluminada), molestará poco.`,
+    lastH: 'Así fue la semana pasada', last: (k, n, t) => `La Kp llegó como mucho a ${k} y la aurora fue visible al menos una noche en ${n} de los ${t} destinos que seguimos.`, lastL: 'Leer el resumen completo',
+    tipH: 'El consejo de la semana', tip: (d, n) => `Si solo puedes salir una noche, que sea la del ${n}. Mira el % hora a hora de ${d} esa misma tarde: las nubes mandan y cambian rápido.`,
+  },
+  en: {
+    kicker: (a, b, p) => `Aurora bulletin · ${a} to ${b} · published ${p}`,
+    headline: (d, n, p) => p >= 40 ? `Aurora night on ${n} in ${d}` : p >= 25 ? `Best chance of the week: ${n} in ${d}` : p >= 10 ? `A quiet week: best bet is ${n} in ${d}` : 'A weak week for the northern lights',
+    lead: (k, kd, top, moon) => `NOAA expects geomagnetic activity up to Kp ${k}, peaking on ${kd}. ${top} ${moon}`,
+    topS: (d, n, p) => `The best moment of the week comes on the night of ${n} in ${d}, with a ${p}% chance at the best hour.`,
+    sunH: 'What the Sun is doing',
+    sun: (k, kd, lo, calm) => `${calm ? 'No big surprises expected from the Sun this week.' : 'A lively week on the Sun.'} The forecast Kp index reaches ${k} on ${kd}${lo != null ? ` and drops to ${lo} on the quietest days` : ''}. ${calm ? 'At these levels the aurora shows up in Lapland, northern Norway, Iceland, Alaska and Canada whenever the sky is clear; not further south.' : 'With Kp 6 or more, the aurora can reach much further south than usual: watch for alerts.'}`,
+    regH: 'Destination by destination',
+    reg: { lap: 'In Lapland and northern Norway', atl: 'In Iceland, Scotland and the North Atlantic', nam: 'In Alaska and Canada', sib: 'In Siberia' },
+    regS: (r, d, n, p, c) => `${r}, the best night is ${n} in ${d} (${p}%)${skyEn(c)}.`,
+    regNone: r => `${r}, no night goes above 10%: a week of waiting.`,
+    moonNew: d => `New moon on ${d}: the nights around it will be the darkest.`, moonFull: d => `Full moon on ${d}: it will hide the faintest auroras.`,
+    moonPct: p => p > 70 ? `A bright moon (${p}% lit) will wash out faint auroras a little.` : p < 30 ? `The moon barely matters this week (${p}% lit).` : `A half moon (${p}% lit) will hardly get in the way.`,
+    lastH: 'How last week went', last: (k, n, t) => `Kp peaked at ${k} and the aurora was visible on at least one night at ${n} of the ${t} destinations we track.`, lastL: 'Read the full report',
+    tipH: 'Tip of the week', tip: (d, n) => `If you can only go out one night, make it ${n}. Check the hour-by-hour % for ${d} that same afternoon: clouds rule and change fast.`,
+  },
+};

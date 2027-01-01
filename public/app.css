@@ -603,3 +603,4 @@ ol.steps{padding-left:1.3em}ol.steps li{margin:.4em 0}
 .fctw{overflow-x:auto;margin:10px 0}.fct{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}.fct th,.fct td{padding:7px 3px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.fct thead th{font-size:12px;color:var(--mute);font-weight:600}.fct thead th small{display:block;font-weight:400}.fct tbody th{text-align:left;font-weight:600;max-width:96px;overflow:hidden;text-overflow:ellipsis}.fct td{font-weight:700}
 .fclg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mute)}.fclg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
 .fcrec{border-left:3px solid #e8d44d}
+.fcnews{border-left:3px solid var(--acc)}.fclead{font-size:17px;line-height:1.55;font-weight:500}.fcmore summary{cursor:pointer;color:var(--link);font-size:14px;margin:4px 0}

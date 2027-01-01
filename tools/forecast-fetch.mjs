@@ -1,5 +1,6 @@
 // Previsión semanal de auroras: guarda tools/forecast/AAAA-SS.json con las 7 noches (lunes a domingo) de la semana ISO indicada.
-// Uso: node tools/forecast-fetch.mjs            → la semana que empieza este lunes (o el próximo, si se lanza en fin de semana tarde)
+// Uso: node tools/forecast-fetch.mjs            → las 7 noches desde hoy (el workflow lo lanza los lunes); id = semana ISO de hoy
+//      node tools/forecast-fetch.mjs 2027-01-01 → las 7 noches desde esa fecha
 //      node tools/forecast-fetch.mjs 2026-53 --recon  → reconstruida solo con lo que se sabía el lunes: la previsión de 27 días
 //                                                         de la NOAA emitida ese día y las nubes medias del mes (sin previsión de nubes)
 // Actividad: Kp de NOAA (3 días, cada 3 h) y, después, la previsión de 27 días (/api/outlook27). Nubes: MET Noruega (hasta ~9 días).
@@ -19,7 +20,9 @@ const get = async (u, tries = 3) => { for (let i = 0; ; i++) { try { const r = a
 function isoWeek(t) { const d = new Date(t); d.setUTCHours(0, 0, 0, 0); const mon = new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5), thu = new Date(+mon + 3 * 864e5); const y = thu.getUTCFullYear(), w = Math.floor((thu - Date.UTC(y, 0, 1)) / 864e5 / 7) + 1; return { id: `${y}-${String(w).padStart(2, '0')}`, mon: +mon }; }
 function mondayOf(id) { const [y, w] = id.split('-').map(Number), j4 = Date.UTC(y, 0, 4), mon1 = j4 - ((new Date(j4).getUTCDay() + 6) % 7) * 864e5; return mon1 + (w - 1) * 7 * 864e5; }
 
-const mon = want ? mondayOf(want) : isoWeek(Date.now()).mon, id = isoWeek(mon).id;
+const fromArg = args.find(a => /^\d{4}-\d{2}-\d{2}$/.test(a)); // o una fecha de inicio: las 7 noches desde ese día
+const today = Date.parse(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
+const mon = want ? mondayOf(want) : fromArg ? Date.parse(fromArg + 'T00:00:00Z') : today, id = isoWeek(mon).id; // por defecto: 7 noches desde hoy
 const from = new Date(mon).toISOString().slice(0, 10), to = new Date(mon + 6 * 864e5).toISOString().slice(0, 10);
 const file = path.join(DIR, id + '.json');
 if (fs.existsSync(file) && !force) { console.log('ya existe', file); process.exit(0); }
@@ -41,7 +44,8 @@ kpl.sort((a, b) => a.t - b.t);
 const S = { kp: kpl };
 const pubT = recon ? mon + 8 * 36e5 : Date.now(); // la «hora de emisión»: en la reconstrucción, el lunes por la mañana
 
-async function clouds(d) { // nubes por hora (ms → %); null si no hay previsión
+async function clouds(d) {
+  if (process.env.NO_MET) return null; // nubes por hora (ms → %); null si no hay previsión
   if (recon) return null;
   try { const j = await get(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${d.lat.toFixed(2)}&lon=${d.lon.toFixed(2)}`); return (j.properties?.timeseries || []).map(x => [Date.parse(x.time), x.data.instant.details.cloud_area_fraction]); } catch (e) { return null; }
 }

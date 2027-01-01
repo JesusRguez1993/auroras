@@ -13,7 +13,7 @@ import { CURIOS, CURIO_GROUPS, CURIO_INDEX } from './curios.mjs';
 import { CFIGS } from './curio-figs.mjs';
 import { DEST_DATA, COUNTRY } from './seo-x.mjs';
 import { MIDLAT, ML_UI } from './midlat.mjs';
-import { FWEEKS, FC, FLOCAL, FLV, FCOL } from './forecast.mjs';
+import { FWEEKS, FC, FLOCAL, FLV, FCOL, FNEWS, FREG } from './forecast.mjs';
 import { WEEKS, WK, WK_LANGS, weekStats, kpBars, G as GSC, LV as WLV, f1, moons as wkMoons } from './weekly.mjs';
 import { PRESS } from './press.mjs';
 import { SOUTH_UI, SOUTH_MONTHS } from './south.mjs';
@@ -763,16 +763,36 @@ ${accTxt ? `<div class="card prose"><h2>${esc(T.accH)}</h2><p>${esc(accTxt)} ${e
       const wk = WEEKS.find(V => V.pub === W.from || V.to < W.from);
       const prev = FWEEKS.slice(i + 1, i + 9);
       const links = `<p class="ctry"><a href="${url.home(l)}">${esc(T.liveL)}</a>${wk && WK[l] ? ` · <a href="${WK[l].path}${wk.id}/">${esc(T.wkL)}</a>` : ''} · <a href="${KP[l].path}">Kp</a> · <a href="${ACC[l].path}">${esc(ACC[l].short)}</a>${PRESS[l] ? ` · <a href="${PRESS[l].path}">${esc(PRESS[l].short)}</a>` : ''}</p>`;
-      const body = `${W.recon ? `<div class="card prose fcrec"><p>${esc(T.recon(dw(W.pub)))}</p></div>` : ''}
-<div class="card prose"><h2>${esc(T.s3H)}</h2>${s3.map(t => `<p>${esc(t)}</p>`).join('')}</div>
+      const body = `<div class="card prose"><h2>${esc(T.s3H)}</h2>${s3.map(t => `<p>${esc(t)}</p>`).join('')}</div>
 <div class="card prose"><h2>${esc(T.tblH)}</h2><p>${esc(T.tblP)}</p>${tbl}<p class="mute">${esc(T.src(W.issued, W.cl))}</p></div>
 <div class="card prose"><h2>${esc(T.locH(c))}</h2><p>${esc(loc2)}</p></div>
 ${news}
 <div class="card prose"><h2>${esc(prev.length ? T.archH : T.more)}</h2>${prev.length ? `<ul class="guides">${prev.map(P => { const y = sum(P); return `<li><a href="${T.path}${P.id}/">${esc(T.wH1(y.a, y.b))}</a><span>${esc(y.head)}</span></li>`; }).join('')}</ul>` : ''}<p><a href="${T.path}">${esc(T.h1)}</a></p>${links}</div>`;
       const bd = x.best ? dn(x.best.s) : '', bn = x.best ? dw(x.best.d) : '';
-      write(wp, page({ l, path: wp, alts: wa, title: T.wTitle(x.a, x.b), desc: T.wDesc(x.a, x.b, bd, bn), h1: T.wH1(x.a, x.b), lead: x.head, app: false,
-        crumbs: [[UI2[l].home, url.home(l)], [T.h1, T.path], [W.id]], body,
-        jsonld: [{ '@type': 'Article', headline: T.wH1(x.a, x.b), description: T.wDesc(x.a, x.b, bd, bn), inLanguage: l, url: SITE + wp, datePublished: W.recon ? new Date().toISOString().slice(0, 10) : W.pub, dateModified: W.recon ? new Date().toISOString().slice(0, 10) : W.pub, author: { '@type': 'Organization', name: 'NowAurora' } }] }));
+      const N = FNEWS[l]; let h1 = T.wH1(x.a, x.b), lead = x.head, bodyF = body;
+      if (N) { // boletín en forma de noticia
+        const bp = x.best ? x.best.p : 0, lo = Math.min(...W.kpd), mp = Math.round(AM.moonIllum(t0 + 3.5 * 864e5) * 100);
+        h1 = x.best ? N.headline(bd, bn, bp) : N.headline('', '', 0); lead = N.kicker(x.a, x.b, dm(W.pub, true));
+        const entr = N.lead(f1(x.kmax, l), dw(x.kday), x.best && bp >= 5 ? N.topS(bd, bn, bp) : '', moonTxt || N.moonPct(mp));
+        const regs = FREG.map(([r, ss]) => { const all = ss.filter(q => W.dests[q]).flatMap(q => W.dests[q].map(n => ({ q, ...n }))); if (!all.length) return '';
+          const b = all.reduce((u, v) => (v.p > u.p ? v : u)); return b.p >= 10 ? N.regS(N.reg[r], dl(b.q), esc(dw(b.d)), b.p, b.cl) : N.regNone(N.reg[r]); }).filter(Boolean);
+        const sorted = Object.entries(W.dests).sort((a, b) => Math.max(...b[1].map(n => n.p)) - Math.max(...a[1].map(n => n.p)));
+        const trow = ([q, a]) => `<tr><th>${dl(q)}</th>${a.map(n => `<td style="color:${FCOL[FLV(n.p)]}" title="${esc(T.lv[FLV(n.p)])} · Kp ${f1(n.k, l)}${n.cl != null ? ` · ☁ ${n.cl} %` : ''}">${n.p}</td>`).join('')}</tr>`;
+        const head = `<thead><tr><th>${esc(T.dest)}</th>${days.map(d => `<th>${esc(wd(d))}<small>${+d.slice(8)}</small></th>`).join('')}</tr></thead>`;
+        const tblN = `<div class="fctw"><table class="fct">${head}<tbody>${sorted.slice(0, 8).map(trow).join('')}</tbody></table></div><details class="fcmore"><summary>+ ${sorted.length - 8}</summary><div class="fctw"><table class="fct">${head}<tbody>${sorted.slice(8).map(trow).join('')}</tbody></table></div></details><p class="fclg">${T.lv.map((t, k) => `<span style="--c:${FCOL[k]}">${esc(t)}</span>`).join('')}</p>`;
+        const lw = WEEKS.find(V => V.to < W.from), lws = lw ? weekStats(lw, LOG_DESTS) : null;
+        bodyF = `<div class="card prose fcnews"><p class="fclead">${esc(entr)}</p></div>
+<div class="card prose"><h2>${esc(N.sunH)}</h2><p>${esc(N.sun(f1(x.kmax, l), dw(x.kday), lo < x.kmax ? f1(lo, l) : null, x.kmax < 6))}</p>${W.news ? `<p>${esc(T.news(W.news.n, W.news.kmax, W.news.gmax))}</p>` : ''}</div>
+<div class="card prose"><h2>${esc(N.regH)}</h2>${regs.map(t => `<p>${t}</p>`).join('')}</div>
+<div class="card prose"><h2>${esc(T.tblH)}</h2><p>${esc(T.tblP)}</p>${tblN}<p class="mute">${esc(T.src(W.issued, W.cl))}</p></div>
+<div class="card prose"><h2>${esc(T.locH(c))}</h2><p>${esc(loc2)}</p></div>
+${x.best && bp >= 10 ? `<div class="card prose"><h2>${esc(N.tipH)}</h2><p>${esc(N.tip(bd, bn))}</p></div>` : ''}
+${lws ? `<div class="card prose"><h2>${esc(N.lastH)}</h2><p>${esc(N.last(f1(lws.peak.k, l), lws.seenN, lws.tracked))} <a href="${WK[l].path}${lw.id}/">${esc(N.lastL)}</a></p></div>` : ''}
+<div class="card prose"><h2>${esc(prev.length ? T.archH : T.more)}</h2>${prev.length ? `<ul class="guides">${prev.map(P => { const y = sum(P); return `<li><a href="${T.path}${P.id}/">${esc(T.wH1(y.a, y.b))}</a><span>${esc(y.head)}</span></li>`; }).join('')}</ul>` : ''}<p><a href="${T.path}">${esc(T.h1)}</a></p>${links}</div>`;
+      }
+      write(wp, page({ l, path: wp, alts: wa, title: T.wTitle(x.a, x.b), desc: T.wDesc(x.a, x.b, bd, bn), h1, lead, app: false,
+        crumbs: [[UI2[l].home, url.home(l)], [T.h1, T.path], [W.id]], body: bodyF,
+        jsonld: [{ '@type': 'NewsArticle', headline: h1, description: T.wDesc(x.a, x.b, bd, bn), inLanguage: l, url: SITE + wp, datePublished: W.pub, dateModified: W.pub, author: { '@type': 'Organization', name: 'NowAurora' } }] }));
       pages.push([wp, wa]);
     });
     const list = FWEEKS.length ? `<ul class="guides">${FWEEKS.map(W => { const y = sum(W); return `<li><a href="${T.path}${W.id}/">${esc(T.wH1(y.a, y.b))}</a><span>${esc(y.head)}</span></li>`; }).join('')}</ul>` : `<p>${esc(T.empty)}</p>`;
