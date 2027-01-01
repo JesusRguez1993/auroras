@@ -277,7 +277,7 @@ export function outlook(S, lat, lon, P, hours = 18, tonight = false) {
   // por qué es baja: nubes (sin nubes sería buena), no oscurece, o poca actividad
   const why = !best || best.p >= .1 ? null : dkMax < .2 ? 'light' : sky >= .2 ? 'cloud' : 'act';
   return { now: Math.round(cur.p * 100), cl: cur.cl == null ? null : Math.round(cur.cl), best: best ? Math.round(best.p * 100) : null, bestT: best ? best.t : null,
-    bcl: best && best.cl != null ? Math.round(best.cl) : null, w0, w1, why };
+    bcl: best && best.cl != null ? Math.round(best.cl) : null, w0, w1, why, oc: !!cur.usedObs };
 }
 // En partes de 12 destinos: cada parte es una petición distinta y así no pasa de 50 subpeticiones (plan gratis).
 export const SUMMARY_PART = 12;
