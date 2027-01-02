@@ -681,3 +681,5 @@ a.news{display:flex;gap:10px;align-items:center;color:var(--ink);text-decoration
 .glist a[hidden]{display:none}
 .glist .gi{width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:18px}
 .glist .gt b{display:block;font-size:15px}.glist .gt span{font-size:13px;color:var(--mute)}
+.glist .gt{min-width:0}.glist .gt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ul.dest{gap:6px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}ul.dest li{padding:8px 10px}ul.dest a{font-size:14.5px}ul.dest span{font-size:12px}ul.dest .pp{font-size:11.5px;margin-top:2px}

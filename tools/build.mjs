@@ -56,7 +56,7 @@ import { TOURS, gygSearch, viatorSearch } from './affiliates.mjs';
 import { WIDGET } from './widget-page.mjs';
 import { PLANNER } from './planner-page.mjs';
 import { ACC } from './accuracy-page.mjs';
-import { V2, G_ICON, TAB_ORDER } from './v2.mjs';
+import { V2, G_ICON, TAB_ORDER, G_SHORT, G_ORDER } from './v2.mjs';
 import { CMP_MOVED, buildCompare, cmpPaths } from './compare-build.mjs';
 import { LOG_DESTS } from '../src/ledger-dests.js';
 import { ROUTES } from './routes.mjs';
@@ -69,6 +69,8 @@ import { PLAN, moons } from './plan.mjs';
 import { PHOTOS, THUMBS, PH_TAG, ABOUT_PH, OWN, PHC, PRIV_PHOTO, GUIDE_PH, GUIDE_GROUPS } from './photos.mjs';
 // lista de guías agrupada y con miniatura (portada e índice de guías)
 // Sin fotos en la lista (Jesús, 19 dic): GUIDE_PH se queda en photos.mjs por si más adelante hay colección propia
+const gRow = (u, ic, bg, h, d, f) => `<a href="${u}" data-f="${f}" data-s="${esc((h + ' ' + d).toLowerCase())}"><span class="gi" style="background:${bg}">${ic}</span><span class="gt"><b>${esc(h)}</b><span>${esc(d)}</span></span><span class="t">›</span></a>`;
+const gRows = l => { const G = GUIDE_INDEX[l]; return GUIDES.filter(g => !(g.movedTo && g.movedTo[l])).sort((a, b) => (G_ORDER.indexOf(a.id) + 99) % 99 - (G_ORDER.indexOf(b.id) + 99) % 99).map(g => { const [ic, bg, f] = G_ICON[g.id] || ['📘', '#14304a', [1]]; return gRow(G.path_(g.slug[l]), ic, bg, g[l].short, (G_SHORT[l] && G_SHORT[l][g.id]) || g[l].desc.split(/(?<=[.!?。])\s/)[0], f.join(' ')); }).join(''); };
 const guideLi = (l, g, desc) => { const G = GUIDE_INDEX[l]; return `<li><div><a href="${G.path_(g.slug[l])}">${esc(g[l].short)}</a>${desc ? `<span>${esc(desc(g))}</span>` : ''}</div></li>`; };
 const OPEN_ALL = { es: 'Abrir todo', en: 'Open all', fr: 'Tout ouvrir', it: 'Apri tutto', de: 'Alle öffnen', zh: '全部展开' }, CLOSE_ALL = { es: 'Cerrar todo', en: 'Close all', fr: 'Tout fermer', it: 'Chiudi tutto', de: 'Alle schließen', zh: '全部收起' };
 const guideGroups = (l, desc, H = 'h3') => GUIDE_GROUPS.map(gr => { const gs = gr.ids.map(id => GUIDES.find(g => g.id === id)).filter(g => g && !(g.movedTo && g.movedTo[l])); return gs.length ? `<${H} class="ggh" id="${gr.id}">${esc(gr.h[l])}</${H}><ul class="guides gl">${gs.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; }).join('') + (() => { const rest = GUIDES.filter(g => !GUIDE_GROUPS.some(gr => gr.ids.includes(g.id))); return rest.length ? `<ul class="guides gl">${rest.map(g => guideLi(l, g, desc)).join('')}</ul>` : ''; })();
@@ -548,7 +550,7 @@ for (const l of LANGS) {
   // inicio
   const faq = `<div class="card prose" id="faq"><h2>${t.faqH}</h2>${H.faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
   const G = GUIDE_INDEX[l];
-  const guidesCard = G ? `<div class="card prose"><h2>${esc(UI2[l].guidesH)}</h2>${guideGroups(l, g => g[l].desc.split('.')[0] + '.')}${CURIO_INDEX[l] ? `<p><a href="${CURIO_INDEX[l].path}">${esc(CURIO_INDEX[l].h1)} →</a></p>` : ''}</div>` : '';
+  const guidesCard = G ? `<div class="card"><h2>${esc(UI2[l].guidesH)}</h2><nav class="glist">${gRows(l)}${CURIO_INDEX[l] ? gRow(CURIO_INDEX[l].path, '💡', '#33240c', CURIO_INDEX[l].nav, CURIO_INDEX[l].lead.split(/(?<=[.!?。])\s/)[0], '4') : ''}</nav></div>` : '';
   write(url.home(l), page({
     l, path: url.home(l), alts: allAlts(url.home), title: H.title, desc: H.desc, h1: H.h1, lead: H.lead, og: 'home-' + l, ...(HOME_NEW[l] ? homeNew(l) : {}),
     body: `<div class="card prose" id="destinos"><h2>${t.destTitle}</h2>${destLinks(l)}</div><div class="duo"><div class="card prose kpmini"><h2>${esc(KP[l].h1)}</h2><p>${esc(KP[l].desc)}</p><p><a class="cta sm" href="${KP[l].path}">${esc(KP[l].nav)}</a></p></div>${COUNTRY[l] ? `<div class="card prose"><h2>${esc(DEST_DATA[l].countryH)}</h2><ul class="guides"><li><a href="${COUNTRY[l].path}">${esc(COUNTRY[l].h1)}</a><span>${esc(COUNTRY[l].desc.split(':')[0])}.</span></li>${l === 'en' ? Object.values(HUBS).map(H => `<li><a href="${H.path}">${esc(H.h1)}</a><span>${esc(H.desc.split('?')[0])}?</span></li>`).join('') + `<li><a href="/en/northern-lights-ireland/">Northern lights in Ireland tonight?</a></li>` : ''}</ul></div>` : ''}</div>${guidesCard}${faq}`,
@@ -621,7 +623,7 @@ ${more}<script defer src="/v2.js?v=${V}"></script>`;
         const row = (u, ic, bg, h, d, f) => `<a href="${u}" data-f="${f}" data-s="${esc((h + ' ' + d).toLowerCase())}"><span class="gi" style="background:${bg}">${ic}</span><span class="gt"><b>${esc(h)}</b><span>${esc(d)}</span></span><span class="t">›</span></a>`;
         return `<div class="card gidx"><input type="search" id="gq" class="gq" placeholder="🔎 ${esc(X.gSearch)}" aria-label="${esc(X.gSearch)}">
 <div class="chips gch" id="gch">${X.gChips.map((c, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-f="${i}">${esc(c)}</button>`).join('')}</div>
-<nav class="glist" id="glist">${gl.map(g => { const [ic, bg, f] = G_ICON[g.id] || ['📘', '#14304a', [1]]; return row(G.path_(g.slug[l]), ic, bg, g[l].short, g[l].desc.split(/(?<=[.!?。])\s/)[0], f.join(' ')); }).join('')}
+<nav class="glist" id="glist">${gRows(l)}
 ${cmpPaths(l) ? row(cmpPaths(l).hub, '📱', '#1d2740', X.apps, X.appsD, '2') : ''}
 ${CURIO_INDEX[l] ? row(CURIO_INDEX[l].path, '💡', '#33240c', `${CURIO_INDEX[l].nav} (${nC})`, CURIO_INDEX[l].lead.split(/(?<=[.!?。])\s/)[0], '4') : ''}</nav>
 <p class="mute" id="gnone" hidden>${esc(X.gNone)}</p></div><script defer src="/v2.js?v=${V}"></script>`; })(),

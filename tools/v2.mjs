@@ -57,3 +57,9 @@ export const TAB_ORDER = {
   rovaniemi: [2, 0, 1, 3], levi: [2, 0, 1, 3], 'inari-saariselka': [0, 2, 1, 3], abisko: [1, 0, 2, 3], kiruna: [0, 1, 2, 3], reikiavik: [0, 2, 1, 3],
   fairbanks: [1, 0, 2, 3], yellowknife: [1, 2, 0, 3], svalbard: [1, 2, 0, 3], escocia: [1, 0, 2, 3], siberia: [2, 1, 0, 3], groenlandia: [2, 1, 0, 3],
 };
+// una línea por guía en el índice (es/en); en los demás idiomas, la primera frase recortada a una línea
+export const G_SHORT = {
+  es: { 'que-es': 'Qué son y por qué se producen', master: 'El Kp, el viento solar y cómo leer una previsión', epoca: 'Meses, hora de la noche y luna', donde: 'Destinos comparados y rutas', austral: 'Tasmania, Nueva Zelanda y Ushuaia', noches: 'Cuántas noches hacen falta', consejos: 'Ropa, lista, fotos con el móvil y niños' },
+  en: { 'que-es': 'What they are and what causes them', master: 'Kp, solar wind and reading a forecast', epoca: 'Months, time of night and the moon', donde: 'Destinations compared and routes', austral: 'Tasmania, New Zealand and Ushuaia', noches: 'How many nights you need', consejos: 'Clothing, checklist, phone photos and kids' },
+};
+export const G_ORDER = ['que-es', 'master', 'donde', 'epoca', 'noches', 'consejos', 'austral'];
