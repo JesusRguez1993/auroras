@@ -58,7 +58,7 @@ export function stormAdmin(k, day) {
   return {
     title: now ? `🚨 TORMENTA SOLAR G${g} AHORA · Kp ${k}` : `⚡ TORMENTA SOLAR G${g} EN CAMINO · Kp ${k}`,
     body: (now ? `Está pasando ya: ${where}. ` : `Prevista para la noche del ${day}: ${where}. `) + 'Es el momento de escribir a la prensa y a los grupos. Toca para abrir el kit de prensa.',
-    image: '/img/fotos/abisko-1-dos-personas-1200.jpg', requireInteraction: true, vibrate: [300, 120, 300, 120, 600],
+    requireInteraction: true, vibrate: [300, 120, 300, 120, 600],
     actions: [{ action: 'press', title: '📰 Kit de prensa' }, { action: 'web', title: '🌌 Ver la web' }],
     url: 'https://claude.ai/artifact/VpCd1YNN6foyijL7qirDEL', web: 'https://nowaurora.com/', tag: 'storm-admin',
   };
