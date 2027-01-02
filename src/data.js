@@ -137,6 +137,7 @@ async function met(lat, lon, ttl) {
     time: ts.map(x => Date.parse(x.time) / 1000),
     t: ts.map(x => rnd(d(x).cloud_area_fraction)), l: ts.map(x => rnd(d(x).cloud_area_fraction_low)),
     m: ts.map(x => rnd(d(x).cloud_area_fraction_medium)), h: ts.map(x => rnd(d(x).cloud_area_fraction_high)),
+    ta: ts.map(x => d(x).air_temperature ?? null), ws: ts.map(x => d(x).wind_speed ?? null),
   };
 }
 

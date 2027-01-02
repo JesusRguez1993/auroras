@@ -41,7 +41,7 @@
 <meta name="google-adsense-account" content="ca-pub-3092550002577017">
 <link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
-<link rel="stylesheet" href="/app.css?v=myegv506">
+<link rel="stylesheet" href="/app.css?v=myepl99f">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Revontulet tänä yönä Ruotsissa? Reaaliaikainen ennuste, missä ja milloin","url":"https://nowaurora.com/fi/revontulet/ruotsi/","inLanguage":"fi","about":{"@type":"Country","name":"Ruotsi"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Missä revontulet näkyvät parhaiten Ruotsissa?","acceptedAnswer":{"@type":"Answer","text":"Mitä pohjoisempana, sitä vähemmän aktiivisuutta tarvitaan: Abisko (Kp 1), Kiiruna (Kp 1), Luulaja (Kp 2). Kaikkialla riittää ajaa muutama kilometri valoista ja odottaa selkeää taivasta."}},{"@type":"Question","name":"Milloin on paras aika nähdä revontulet Ruotsissa?","acceptedAnswer":{"@type":"Answer","text":"Syyskuusta maaliskuuhun, kun yöt ovat pimeitä. Joulu- ja tammikuu ovat pimeimpiä; syys-, loka-, helmi- ja maaliskuu tuovat usein enemmän aktiivisuutta päiväntasausten aikaan."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NowAurora","item":"https://nowaurora.com/fi/"},{"@type":"ListItem","position":2,"name":"Ruotsi","item":"https://nowaurora.com/fi/revontulet/ruotsi/"}]}</script>
@@ -86,11 +86,14 @@
 <div id="when"></div>
 </div>
 </div>
+<div id="bestW" class="bestw"></div>
+<div id="factors" class="chips"></div>
+<div class="hrs" id="hrs" role="group"></div><div class="hl" id="hrsL"></div>
+<p id="fresh" class="fresh"></p>
 <div id="askBox" class="askbox" hidden></div>
 <div class="actions"><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Jaa</button><button type="button" class="alt" id="alert" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Ilmoita minulle</button></div>
 <div id="alertBox" hidden></div>
 <div class="kprow" id="kpRow"></div>
-<div id="factors"></div>
 <div class="dialw"><svg id="dial" viewBox="0 0 300 300" tabindex="0" role="slider" aria-label="Seuraavat 36 tuntia · napauta tuntia"></svg></div>
 </section>
 <div class="card">
@@ -133,17 +136,17 @@
 <p class="mute small">Älä kirjoita henkilötietoja.</p><p id="sugMsg" role="status"></p>
 <div class="row"><button type="submit" value="send" id="sugSend">Lähetä</button><button type="button" class="alt" id="sugClose">Sulje</button></div>
 </form><script type="application/json" id="sugData">{"d":[{"s":"rovaniemi","n":"Rovaniemi","p":[["ounasvaara","Ounasvaara"],["norvajarvi","Norvajärvi"],["olkkajarvi","Olkkajärven levähdyspaikka"],["vikakongas","Vikaköngäs"],["norvatie","Norvantien levähdyspaikka"],["pellontie","Pellontie (luoteeseen)"],["arctic-snowhotel","Arctic SnowHotel"],["multilahti","Multilahden uimaranta (Ranua)"],["kemijoki","Kemijoen ranta"]]},{"s":"levi","n":"Levi","p":[["levitunturi","Levitunturin huippu"],["immeljarvi","Immeljärvi"],["pallas","Pallas-Yllästunturin kansallispuisto"]]},{"s":"inari-saariselka","n":"Inari ja Saariselkä","p":[["kaunispaa","Kaunispää"],["inarijarvi","Inarijärvi"],["urho-kekkonen","Urho Kekkosen kansallispuisto"]]},{"s":"kilpisjarvi","n":"Kilpisjärvi","p":[["saana","Saana"],["kilpisjarvi-lago","Kilpisjärvi"],["tres-paises","Kolmen valtakunnan rajapyykki"]]},{"s":"abisko","n":"Abisko","p":[["sky-station","Aurora Sky Station"],["tornetrask","Torniojärven ranta"],["parking-viajeros","Vuoskojauren levähdyspaikka"],["canon-abisko","Abiskon kanjoni"]]},{"s":"kiruna","n":"Kiiruna","p":[["jukkasjarvi","Jukkasjärvi ja Tornionjoki"],["kurravaara","Kurravaara"],["aurora-camp","Aurora Camp"],["irf","Ruotsin avaruusfysiikan instituutti (IRF)"],["luossavaara","Luossavaara"]]},{"s":"tromso","n":"Tromssa","p":[["telegrafbukta","Telegrafbukta"],["ersfjordbotn","Ersfjordbotn"],["skibotn","Skibotn"]]},{"s":"alta","n":"Alta","p":[["komsa","Komsa"],["gargia","Gargia"]]},{"s":"lofoten","n":"Lofootit","p":[["uttakleiv","Uttakleivin ranta"],["haukland","Hauklandin ranta"],["gimsoy","Gimsøy"]]},{"s":"cabo-norte","n":"Nordkapp","p":[["nordkapp","Nordkappin tasanne"],["skarsvag","Skarsvåg"]]},{"s":"reikiavik","n":"Reykjavík","p":[["grotta","Gróttan majakka"],["thingvellir","Þingvellir"],["landbrot","Landbrot Guesthouse"],["kleifarvatn","Kleifarvatn"]]},{"s":"akureyri","n":"Akureyri","p":[["kjarnaskogur","Kjarnaskógur"],["godafoss","Goðafoss"],["myvatn","Mývatn"]]},{"s":"fairbanks","n":"Fairbanks","p":[["cleary-summit","Cleary Summit"],["murphy-dome","Murphy Dome"],["chena-lakes","Chena Lakes"]]},{"s":"yellowknife","n":"Yellowknife","p":[["pilots-monument","Pilot's Monument"],["prelude-lake","Prelude Lake"],["aurora-village","Aurora Village"]]},{"s":"senja","n":"Senja","p":[["bergsbotn","Bergsbotnin näköalapaikka"],["tungeneset","Tungeneset"],["ersfjord","Ersfjordin ranta"]]},{"s":"svalbard","n":"Huippuvuoret","p":[["adventdalen","Adventdalen"],["kho","Kjell Henriksenin observatorio"],["longyearbyen","Longyearbyenin laita"]]},{"s":"lulea","n":"Luulaja","p":[["mjolkudden","Mjölkuddsberget"],["gultzauudden","Gültzauudden"],["lulea-archipielago","Luulajan saaristo"]]},{"s":"escocia","n":"Skotlanti","p":[["chanonry","Chanonry Point"],["dores","Dores Beach (Loch Ness)"],["tomintoul","Tomintoulin ja Glenlivetin tähtipuisto"]]},{"s":"islas-feroe","n":"Färsaaret","p":[["gasadalur","Gásadalur"],["saksun","Saksun"],["tjornuvik","Tjørnuvík"]]},{"s":"whitehorse","n":"Whitehorse","p":[["fish-lake","Fish Lake Road"],["miles-canyon","Miles Canyon"],["lake-laberge","Lake Laberge"]]},{"s":"groenlandia","n":"Grönlanti","p":[["sugarloaf","Sugar Loaf Mountain"],["lake-ferguson","Lake Ferguson"],["russell-glacier","Russellin jäätikkö"]]},{"s":"siberia","n":"Siperia (Jamal)","p":[["salejard","Salehardin ympäristö"],["labytnangi","Labytnangi"],["tundra-nenets","Nenetsien leiri tundralla"]]},{"s":"tasmania","n":"Tasmania","p":[["kunanyi","kunanyi / Mount Wellington"],["bruny-neck","The Neck (Bruny Island)"],["south-arm","South Armin niemimaa"]]},{"s":"nueva-zelanda","n":"Uusi-Seelanti","p":[["mount-john","Mount Johnin observatorio"],["tekapo-church","Church of the Good Shepherd (Tekapo)"],["observation-rock","Observation Rock (Stewart Island)"]]},{"s":"ushuaia","n":"Ushuaia","p":[["ensenada","Ensenadan lahti"],["playa-larga","Playa Larga"],["martial","Martialin jäätikön juuri"]]}],"ok":"Kiitos! Katsomme sen pian.","err":"Lähetys epäonnistui. Yritä myöhemmin uudelleen.","limit":"Olet jo lähettänyt tänään useita ehdotuksia. Palaa huomenna."}</script></dialog>
-<script defer src="/theme.js?v=myegv506"></script>
-<script defer src="/ev.js?v=myegv506"></script><script defer src="/fav.js?v=myegv506"></script>
+<script defer src="/theme.js?v=myepl99f"></script>
+<script defer src="/ev.js?v=myepl99f"></script><script defer src="/fav.js?v=myepl99f"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8bde5e8ec6a54d0b845d0b23dfe1173f"}'></script>
 
 <script defer src="/vendor/leaflet.js"></script>
 <script defer src="/vendor/maplibre-gl.js"></script>
 <script defer src="/vendor/leaflet-maplibre-gl.js"></script>
-<script defer src="/model.js?v=myegv506"></script>
-<script defer src="/i18n.js?v=myegv506"></script>
+<script defer src="/model.js?v=myepl99f"></script>
+<script defer src="/i18n.js?v=myepl99f"></script>
 
-<script defer src="/app.js?v=myegv506"></script>
+<script defer src="/app.js?v=myepl99f"></script>
 
 <script>(function(){var u=document.querySelectorAll('ul.dest');if(!u.length)return;var on=function(x){x.classList.add('on')};if(!('IntersectionObserver'in window))return u.forEach(on);var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){on(e.target);o.unobserve(e.target)}})},{rootMargin:'600px'});u.forEach(function(x){o.observe(x)})})()</script>
 </body>

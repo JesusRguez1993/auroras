@@ -49,7 +49,13 @@
       // tus destinos guardados primero, luego los mejores de esta noche
       const rows = [...all.filter(d => d.f), ...all.filter(d => !d.f)].slice(0, Math.max(8, F.length));
       if (!rows.length) return;
-      $('hxCards').innerHTML = rows.map(d => {
+      const rk = $('hxRank');
+      if (rk) rk.innerHTML = all.slice(0, 5).map((d, i) => {
+        const c = d.v >= 40 ? 'var(--acc)' : d.v >= 20 ? 'var(--y)' : d.v >= 8 ? 'var(--o)' : '#5d7a96';
+        const when = d.r.best != null && d.r.best > d.r.now ? `${D.X.best} ${hm(d.r.bestT, d.r.tz)}` : D.X.now;
+        return `<a href="${d.u}"><span>${i + 1}</span><span>${d.f ? '★ ' : ''}${esc(d.n)} <em>${esc(when)}</em></span><span class="tr"><i style="width:${Math.min(100, d.v)}%;background:${c}"></i></span><b style="color:${c}">${d.v} %</b></a>`;
+      }).join('');
+      if ($('hxCards')) $('hxCards').innerHTML = rows.map(d => {
         const c = d.v >= 40 ? '#2bf5a0' : d.v >= 20 ? '#c8ff3c' : d.v >= 8 ? '#ffe628' : '#5d7a96';
         const when = d.r.best != null && d.r.best > d.r.now ? `${T.tonight} ${hm(d.r.bestT, d.r.tz)}` : T.nowL;
         return `<a class="hx-c${d.ph ? ' ph' : ''}" href="${d.u}" style="--cc:${c}${d.ph ? `;--ph:url(${d.ph})` : ''}"><span class="hx-p on">${d.v} %</span>${d.f ? '<i class="hx-fav" aria-hidden="true">★</i>' : ''}<em class="hx-w">${esc(when)}</em><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`;
@@ -75,7 +81,18 @@
     });
   });
   // ---------- botones del hero ----------
+  // cabecera: día y hora en tu zona
+  (() => { const k = $('hxKick'); if (!k) return; const n = new Date(), dd = n.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'short' });
+    k.textContent = dd.charAt(0).toUpperCase() + dd.slice(1) + ' · ' + hm(n) + ' ' + D.X.kick; })();
+  // «Hoy en el Sol»: el último aviso de NOAA de las últimas 24 h, o fulguraciones fuertes
+  (async () => { const el = $('hxSun'); if (!el) return; try {
+    const j = await (await fetch('/api/sun')).json(), S = D.S, a = (j.alerts || []).filter(x => Date.now() - x.t < 864e5).sort((p, q) => (q.g || 0) - (p.g || 0) || (q.k || 0) - (p.k || 0) || q.t - p.t)[0];
+    el.textContent = a ? (a.si ? S.si : a.xr ? S.xr : (S[a.kind] || S.warning).replace('{g}', a.g || Math.max(1, (a.k || 5) - 4)).replace('{k}', a.k || '')) + ' (NOAA)'
+      : (j.flares && (j.flares.x || j.flares.m)) ? S.xr + ' · ' + (j.flares.top && j.flares.top.c || '') : S.none.replace(/72/, '24');
+  } catch (e) { el.textContent = D.S.none; } })();
   const toHero = () => { const h = $('hero'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $('hxSrch') && $('hxSrch').addEventListener('click', () => { const q = $('q'); if (q) { q.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => q.focus(), 350); } });
+  $('hxAlert2') && $('hxAlert2').addEventListener('click', () => $('hxAlert').click());
   $('hxGeo').addEventListener('click', () => { $('geo') && $('geo').click(); toHero(); });
   $('hxAlert').addEventListener('click', () => { toHero(); const a = $('alert'); if (a && a.getAttribute('aria-expanded') !== 'true') a.click(); });
 

@@ -3,7 +3,7 @@
 // Los textos originales no se tocan: así el <title>, los metadatos y los enlaces quedan limpios.
 // Cada frase tiene que existir tal cual en la página; si se cambia el texto, el build avisa.
 export const MARKS_ES = {
-  '/': { h: 'Auroras' },
+  '/': { h: 'auroras' },
   '/planificador/': { h: 'viaje de auroras', b: ['qué semanas son mejores', 'cuántas noches necesitas'] },
   '/indice-kp/': { h: 'Índice Kp', b: ['próximos 3 días'] },
   '/sobre-nosotros/': { h: 'NowAurora', b: ['«¿veremos auroras?»', 'una probabilidad hora a hora para cualquier lugar', 'gratuita y no pide registro'] },

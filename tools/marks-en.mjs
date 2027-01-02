@@ -1,6 +1,6 @@
 // Palabras destacadas en inglés: mismas reglas que marks-es.mjs.
 export const MARKS_EN = {
-  '/en/': { h: 'Aurora' },
+  '/en/': { h: 'northern lights' },
   '/en/trip-planner/': { h: 'trip planner', b: ['the best weeks', 'how many nights you need'] },
   '/en/kp-index/': { h: 'Kp index', b: ['next 3 days'] },
   '/en/about/': { h: 'NowAurora', b: ['"will we see the northern lights?"', 'an hour-by-hour chance for any place', 'free and needs no sign-up'] },

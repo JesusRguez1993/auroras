@@ -56,6 +56,7 @@ import { TOURS, gygSearch, viatorSearch } from './affiliates.mjs';
 import { WIDGET } from './widget-page.mjs';
 import { PLANNER } from './planner-page.mjs';
 import { ACC } from './accuracy-page.mjs';
+import { V2, G_ICON, TAB_ORDER } from './v2.mjs';
 import { CMP_MOVED, buildCompare, cmpPaths } from './compare-build.mjs';
 import { LOG_DESTS } from '../src/ledger-dests.js';
 import { ROUTES } from './routes.mjs';
@@ -231,11 +232,14 @@ function appMarkup(l) {
 <div id="when"></div>
 </div>
 </div>
+<div id="bestW" class="bestw"></div>
+<div id="factors" class="chips"></div>
+<div class="hrs" id="hrs" role="group"></div><div class="hl" id="hrsL"></div>
+<p id="fresh" class="fresh"></p>
 <div id="askBox" class="askbox" hidden></div>
 <div class="actions"><button type="button" id="share">${ICON.share}${esc(u.share)}</button><button type="button" class="alt" id="alert" aria-expanded="false">${ICON.bell}${esc(u.alert)}</button></div>
 <div id="alertBox" hidden></div>
 <div class="kprow" id="kpRow"></div>
-<div id="factors"></div>
 <div class="dialw"><svg id="dial" viewBox="0 0 300 300" tabindex="0" role="slider" aria-label="${esc(t.h36)}"></svg></div>
 </section>
 <div class="card">
@@ -487,20 +491,26 @@ ${scripts}
 
 // ---------- portada nueva (maqueta G) ----------
 function homeNew(l) {
-  const T = HOME_NEW[l];
+  const T = HOME_NEW[l], X = V2[l] || V2.en;
   const dests = DESTINATIONS.filter(d => !d.south).map(d => ({ s: d.slug, n: dName(l, d), c: dCountry(l, d), u: url.dest(l, d), k: kpNeed(d.lat, d.lon).k, ...(THUMBS[d.slug] ? { ph: `/img/fotos/${THUMBS[d.slug][0]}-600.jpg` } : {}) }));
+  const grid = [[...X.grid[0], PLANNER[l].path], GUIDE_INDEX[l] ? [...X.grid[1], GUIDE_INDEX[l].path] : ['⚡', KP[l].short, X.now, KP[l].path], [...X.grid[2], ACC[l].path], FC[l] && FWEEKS.length ? [...X.grid[3], FC[l].path + FWEEKS[0].id + '/'] : WK[l] ? ['📊', WK[l].nav, '', WK[l].path] : ['📰', X.press.slice(3), '', ABOUT[l].path]];
   const top = `<script>window.HXF={s:fetch('/api/summary?p=0').then(r=>r.json()),k:fetch('/api/kp',{cache:'no-store'})}</script>
 <div class="magnow" data-mg="home" data-l="${l}" hidden></div>
+<section class="hx2"><div class="k" id="hxKick">&nbsp;</div><h1>${esc(X.h1q)}</h1>
+<button type="button" class="srch" id="hxSrch">📍 ${esc(X.search)}</button></section>
 <section class="hx">
 <div class="hx-row"><span class="hx-live"><i></i>${esc(T.live)} · <span id="hxT">–</span></span><span class="hx-lv1" id="hxLv1"></span></div>
-<div class="hx-row hx-tt"><h1>${esc(T.h1)}</h1><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b>${T.kpEst ? `<small class="hx-kps">${esc(T.kpEst)}</small>` : ''}</div></div>
+<div class="hx-row hx-tt"><span class="hx-small">Kp</span><div class="hx-kp" id="hxKpL"><span class="sr">${esc(T.gaugeLbl)}: </span>Kp <b id="hxKp">–</b>${T.kpEst ? `<small class="hx-kps">${esc(T.kpEst)}</small>` : ''}</div></div>
 <div class="hx-bar" role="img" aria-labelledby="hxKpL"><i id="hxNd"></i></div>
 <p class="hx-lvl"><span id="hxBz">–</span> <span id="hxBzT"></span> · <span id="hxV">–</span> km/s · ${esc(T.max24)} <span id="hxMax">–</span> · <span id="hxLvl"></span></p>
 <div class="hx-act"><button type="button" id="hxGeo">${ICON.pin}${esc(T.geo)}</button><button type="button" class="alt" id="hxAlert">${ICON.bell}${esc(T.alert)}</button></div>
 <p class="hx-free">${esc(T.free)}</p>
 </section>
-<section class="hx-look"><div class="hx-hd"><h2>${esc(T.lookH)}</h2><a href="#destinos">${esc(T.all)}</a></div>
-<div class="hx-cards" id="hxCards">${dests.slice(0, 6).map(d => `<a class="hx-c${d.ph ? ' ph' : ''}" href="${d.u}"${d.ph ? ` style="--ph:url(${d.ph})"` : ''}><span class="hx-p" data-s="${d.s}">${esc(T.loading)}</span><b>${esc(d.n)}</b><small>${esc(d.c)}</small><em>${esc(T.need)} ${d.k}</em></a>`).join('')}</div></section>
+<section class="hx-rank"><div class="hx-hd"><h2>${esc(X.rankH)}</h2><a href="#destinos">${esc(X.all(dests.length))}</a></div>
+<div class="rank" id="hxRank">${dests.slice(0, 5).map((d, i) => `<a href="${d.u}"><span>${i + 1}</span><span>${esc(d.n)} <em>${esc(T.loading)}</em></span><span class="tr"><i></i></span><b>–</b></a>`).join('')}</div></section>
+<a class="card news" href="${KP[l].path}"><span class="ic">☀</span><span><b>${esc(X.sunH)}</b><span id="hxSun">…</span></span><span class="t">›</span></a>
+<div class="grid2">${grid.map(([ic, h, p, u]) => `<a class="card" href="${u}"><b>${ic} ${esc(h)}</b><span>${esc(p)}</span></a>`).join('')}</div>
+<div class="chips hx-chips">${PRESS[l] ? `<a class="chip" href="${PRESS[l].path}">${esc(X.press)}</a>` : ''}<button type="button" class="chip" id="hxAlert2">${esc(X.alert)}</button></div>
 <div class="hx-tabs" id="hxTabs" role="group" aria-label="${esc(T.mapH)}">${T.tabs.map((x, i) => `<button type="button" data-i="${i}"${i ? '' : ' class="on"'}>${esc(x[0])}</button>`).join('')}</div>`;
   const after = `<div class="card"><h2>${esc(T.kpH)}</h2><div class="kpchart" id="hxKpc"></div><div class="kpleg"><span id="hxKpd"></span><span>▮ ${esc(T.kpLeg[0])} · ▯ ${esc(T.kpLeg[1])}</span></div></div>
 <div class="card" id="hxSeenC"><h2>${esc(T.seenH)}</h2><ul class="hx-seen" id="hxSeen"><li class="mute">…</li></ul>
@@ -513,7 +523,7 @@ function homeNew(l) {
 <p class="mute small">${esc(T.note)}</p><p id="seenMsg" role="status"></p>
 <div class="row"><button type="button" id="seenSend">${esc(T.send)}</button><button type="button" class="alt" id="seenClose">${esc(T.close)}</button></div>
 </form></dialog>
-<script type="application/json" id="hxData">${JSON.stringify({ T, dests, kpT: KP[l].live, regions: KP[l].regions }).replace(/</g, '\\u003c')}</script>`;
+<script type="application/json" id="hxData">${JSON.stringify({ T, dests, kpT: KP[l].live, regions: KP[l].regions, X: { best: X.best, now: X.now, kick: X.kick }, S: (({ none, watch, warning, alert, xr, si }) => ({ none, watch, warning, alert, xr, si }))(SUN[l] || SUN.en) }).replace(/</g, '\\u003c')}</script>`;
   return { top, after, pre: `<script defer src="/home.js?v=${V}"></script>` };
 }
 
@@ -555,16 +565,37 @@ for (const l of LANGS) {
     const t = UId(l, d), n = dName(l, d), c = dCountry(l, d), title = t.title(n), DD = destData(l, d);
     const tip = TIPS[d.slug] && TIPS[d.slug][l] ? (() => { const g = GUIDES.find(x => x.id === TIPS[d.slug].route); return `<aside class="card prose tip"><b>💬 ${esc(TIP_H[l])}</b><p>${esc(TIPS[d.slug][l])}</p>${g && g[l] ? `<a href="${GUIDE_INDEX[l].path_(g.slug[l])}">${esc(TIP_R[l])} →</a>` : ''}</aside>`; })() : '';
     const OLK = outlookMarkup(l, d, n);
-    const body = `${MG_ST[d.slug] ? `<div class="magnow" data-mg="${d.slug}" data-l="${l}" data-n="${esc(n)}" hidden></div>` : ''}${OLK.html}${tip}<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${dText(l, d).map(x => `<p>${esc(x)}</p>`).join('')}
+    const X = V2[l] || V2.en, cam = (CAMS[d.slug] || [])[0], CT = CAMS_T[l] || CAMS_T.en, tipTxt = TIPS[d.slug] && TIPS[d.slug][l], DT = dText(l, d);
+    const distTxt = tipTxt || DT[0], colsP = tipTxt ? DT : DT.slice(1);
+    const fcLink = FC[l] && FWEEKS.length ? `<a class="n7l" href="${FC[l].path}${FWEEKS[0].id}/">${esc(X.n7L)}</a>` : '';
+    const n7 = `<section class="card n7" id="n7"><h2>${esc(X.n7H)} <small>${esc(X.n7S)}</small></h2><div class="week" id="n7w" data-c="${esc(JSON.stringify(CLIMATE[d.slug] ? CLIMATE[d.slug].c : []))}"></div><p class="chg" id="n7c" hidden></p>${fcLink}</section>`;
+    const nowin = `<section class="card nowin" id="nowin"><h2>${esc(X.nowH(n))}</h2><div class="live">
+<div class="lc" id="nwS"><b>🟢 …</b><span>&nbsp;</span></div>
+${cam ? `<a class="lc" href="${esc(cam[1])}" target="_blank" rel="noopener"><b>📷 ${esc(X.camsH)}</b><span>${esc(cam[0])} ↗</span></a>` : `<a class="lc" href="${KP[l].path}"><b>⚡ ${esc(KP[l].short)}</b><span>${esc(X.now)} →</span></a>`}
+<div class="lc" id="nwT"><b>🌡 –</b><span>&nbsp;</span></div>
+<div class="lc" id="nwN"><b>🕓 ${esc(({ es: 'Noche', en: 'Night', fr: 'Nuit', it: 'Notte', de: 'Nacht', zh: '夜晚', nl: 'Nacht', sv: 'Natt', no: 'Natt', fi: 'Yö', ru: 'Ночь' })[l])}</b><span>&nbsp;</span></div></div></section>`;
+    const panels = [
+      `${localMarkup(l, d, n)}${spotsMarkup(l, d)}`,
+      `<div class="card prose cols"><h2>${esc(t.seeH(n))}</h2>${colsP.map(x => `<p>${esc(x)}</p>`).join('')}
 <h3>${t.when}</h3><ul>${dTips(l, d).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-<div class="tblk">${DD.table}</div></div>
-${localMarkup(l, d, n)}${spotsMarkup(l, d)}
-${(t2 => t2 ? `<div class="pair">${planMarkup(l, d)}${t2}</div>` : planMarkup(l, d))(toursMarkup(l, d))}
-${photosMarkup(l, d)}
-${camsMarkup(l, d, n)}
-${faqHtml(l, DD.faq)}
-${GUIDE_INDEX[l] ? moreCard(l, relGuides(l, d), CUR_BY_DEST[d.slug] || ['mitos', 'colores']) : ''}
-<div class="card prose"><h2>${t.more}</h2>${destLinks(l, d)}</div>`;
+<div class="tblk">${DD.table}</div></div>${planMarkup(l, d)}`,
+      `${toursMarkup(l, d) || ''}`,
+      faqHtml(l, DD.faq),
+    ];
+    const ord = (TAB_ORDER[d.slug] || [0, 1, 2, 3]).filter(k => panels[k].trim());
+    const tabs = `<div class="dtabs" id="dtabs" role="tablist">${ord.map((k, i) => `<button type="button" role="tab" data-p="${k}"${i ? '' : ' class="on" aria-selected="true"'}>${esc(X.tabs[k])}</button>`).join('')}</div>
+${ord.map((k, i) => `<div class="tabp" data-p="${k}" role="tabpanel"${i ? ' hidden' : ''}>${panels[k]}</div>`).join('')}`;
+    const fold = (h, inner) => inner && inner.trim() ? `<details class="mfold"><summary>${esc(h)}</summary>${inner}</details>` : '';
+    const more = `<div class="card prose more"><h2>${esc(X.moreH)}</h2>
+${fold(OL[l] ? OL[l].h(n) : '', OLK.html)}
+${fold(PHC[l] ? PHC[l].h(n) : 'Fotos', photosMarkup(l, d))}
+${(CAMS[d.slug] || []).length ? fold(CT.h(n), camsMarkup(l, d, n)) : camsMarkup(l, d, n)}
+${GUIDE_INDEX[l] ? fold(GUIDE_INDEX[l].nav, moreCard(l, relGuides(l, d), CUR_BY_DEST[d.slug] || ['mitos', 'colores'])) : ''}
+${fold(X.otherH, `<div>${destLinks(l, d)}</div>`)}</div>`;
+    const body = `${MG_ST[d.slug] ? `<div class="magnow" data-mg="${d.slug}" data-l="${l}" data-n="${esc(n)}" hidden></div>` : ''}${n7}${nowin}
+<div class="dwrap">${tabs}</div>
+<div class="card prose dist"><h2>${esc(X.dist(n))}</h2><p>${esc(distTxt)}</p></div>
+${more}<script defer src="/v2.js?v=${V}"></script>`;
     const alts = allAlts(x => url.dest(x, d));
     write(url.dest(l, d), page({
       l, path: url.dest(l, d), alts, title, desc: t.desc(n, c), h1: t.h1(n), lead: '', leadHtml: `<p class="lead tonight" data-d="${d.slug}" data-n="${esc(n)}" data-l="${l}">${esc(TONIGHT_FB[l](n))}</p>`, body, titleD: ` data-d="${d.slug}" data-n="${esc(n)}" data-l="${l}"`, og: d.slug + '-' + l, hero: PHOTOS[d.slug] || null,
@@ -586,7 +617,14 @@ ${GUIDE_INDEX[l] ? moreCard(l, relGuides(l, d), CUR_BY_DEST[d.slug] || ['mitos',
     write(G.path, page({
       l, path: G.path, alts: gAlts, title: G.title, desc: G.desc, h1: G.h1, lead: G.lead, app: false, og: 'guides-' + l,
       crumbs: [[UI2[l].home, url.home(l)], [G.nav]],
-      body: `<div class="card prose">${guideGroups(l, g => g[l].desc, 'h2')}</div>${cmpPaths(l) ? `<div class="card prose"><h2>${l === 'es' ? 'Apps y webs de auroras' : 'Aurora apps and websites'}</h2><ul class="guides"><li><a href="${cmpPaths(l).best('app')}">${l === 'es' ? 'Mejor app de auroras' : 'Best aurora app'}</a></li><li><a href="${cmpPaths(l).best('free')}">${l === 'es' ? 'Mejor app de auroras gratis' : 'Best free aurora app'}</a></li><li><a href="${cmpPaths(l).best('web')}">${l === 'es' ? 'Mejor web de previsión de auroras' : 'Best aurora forecast website'}</a></li><li><a href="${cmpPaths(l).hub}">${l === 'es' ? 'Comparativa de apps y webs' : 'App and website comparison'}</a></li></ul></div>` : ''}${CURIO_INDEX[l] ? `<div class="card prose"><h2>${esc(CURIO_INDEX[l].h1)}</h2><p>${esc(CURIO_INDEX[l].lead)}</p><p><a class="cta sm" href="${CURIO_INDEX[l].path}">${esc(CURIO_INDEX[l].nav)} →</a></p></div>` : ''}`,
+      body: (() => { const X = V2[l] || V2.en, gl = GUIDES.filter(live), nC = CURIOS.filter(c => c[l]).length + GUIDES_ALL.filter(g => g.movedTo && g.movedTo[l] === 'curios' && g[l]).length;
+        const row = (u, ic, bg, h, d, f) => `<a href="${u}" data-f="${f}" data-s="${esc((h + ' ' + d).toLowerCase())}"><span class="gi" style="background:${bg}">${ic}</span><span class="gt"><b>${esc(h)}</b><span>${esc(d)}</span></span><span class="t">›</span></a>`;
+        return `<div class="card gidx"><input type="search" id="gq" class="gq" placeholder="🔎 ${esc(X.gSearch)}" aria-label="${esc(X.gSearch)}">
+<div class="chips gch" id="gch">${X.gChips.map((c, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-f="${i}">${esc(c)}</button>`).join('')}</div>
+<nav class="glist" id="glist">${gl.map(g => { const [ic, bg, f] = G_ICON[g.id] || ['📘', '#14304a', [1]]; return row(G.path_(g.slug[l]), ic, bg, g[l].short, g[l].desc.split(/(?<=[.!?。])\s/)[0], f.join(' ')); }).join('')}
+${cmpPaths(l) ? row(cmpPaths(l).hub, '📱', '#1d2740', X.apps, X.appsD, '2') : ''}
+${CURIO_INDEX[l] ? row(CURIO_INDEX[l].path, '💡', '#33240c', `${CURIO_INDEX[l].nav} (${nC})`, CURIO_INDEX[l].lead.split(/(?<=[.!?。])\s/)[0], '4') : ''}</nav>
+<p class="mute" id="gnone" hidden>${esc(X.gNone)}</p></div><script defer src="/v2.js?v=${V}"></script>`; })(),
       jsonld: [{ '@type': 'CollectionPage', name: G.title, url: SITE + G.path, inLanguage: l }],
     }));
     pages.push([G.path, gAlts]);

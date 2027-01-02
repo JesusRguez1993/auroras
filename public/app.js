@@ -52,7 +52,7 @@ async function loadWx(p){
   const master=ok[0];
   const t0=Math.floor(Date.now()/36e5)*3600-3*3600,time=master.time.filter(x=>x>=t0);
   const models=ok.map(m=>{const ix=new Map(m.time.map((x,i)=>[x,i]));const pick=a=>time.map(x=>{const i=ix.get(x);return a&&i!=null?a[i]:null;});
-    return{n:m.n,t:pick(m.t),l:pick(m.l),m:pick(m.m),h:pick(m.h),t0:m.time[0],t1:m.time[m.time.length-1]};});
+    return{n:m.n,t:pick(m.t),l:pick(m.l),m:pick(m.m),h:pick(m.h),ta:m.ta?pick(m.ta):null,ws:m.ws?pick(m.ws):null,t0:m.time[0],t1:m.time[m.time.length-1]};});
   return{hourly:{time},models,tried:j.nordic?2:1,errs:j.errs,obs:j.obs,tz:j.tz||null,upd:master.upd||null,got:Date.now()};
 }
 // ---------- rejilla del mapa de calor ----------
@@ -164,18 +164,16 @@ function render(){
   YT=!PTZ&&Math.abs(Math.round(pt.lon/15)+new Date().getTimezoneOffset()/60)>=2?' '+tx('(tu hora)','(your time)'):'';
   $('big').textContent=pct(r.p);{const bw=$('bigW');if(bw){if(!bw.dataset.n)bw.dataset.n=bw.textContent;bw.textContent=selH===i0?bw.dataset.n:new Date(r.t).toLocaleDateString(LOC,tzo({weekday:'short'}))+' '+hmP(r.t)+(PTZ?'':YT);}}$('verdict').textContent=verdict(r.p);{const pm=$('pmean');if(pm)pm.innerHTML='<b>'+esc(reason(r))+'</b> '+esc(meaning(r.p))+' <a href="'+tx('/como-calculamos/','/en/how-it-works/')+'#pct">'+esc(tx('¿Qué significa el %?','What does the % mean?'))+'</a>';}
   const g=$('gauge');if(g){g.style.setProperty('--p',Math.round(r.p*100));const c=solid(r.p);g.style.setProperty('--c',c||'var(--track)');}
-  $('when').textContent=fmtT(r.t)+(tzDiff(r.t)?' '+tx('hora local','local time'):YT)+(selH===i0?tx(' (ahora)',' (now)'):'')+(tzDiff(r.t)?' · '+hmB(r.t)+' '+tx('en tu hora','your time'):'')+' · '+r.mc.length+(r.mc.length===1?tx(' fuente de nubes',' cloud source'):tx(' fuentes de nubes',' cloud sources'))+
-    (r.mc.length<r.tr?tx(' · ⚠ falta alguna fuente, poco fiable',' · ⚠ a source is missing, less reliable'):r.mc.length<2?tx(' · previsión ECMWF vía MET Norway',' · ECMWF forecast via MET Norway'):r.sd<15?tx(' · coinciden',' · sources agree'):r.sd<30?tx(' · discrepan algo',' · sources differ a little'):tx(' · discrepan mucho',' · sources differ a lot'))+
-    (r.usedObs?tx(' · nubes observadas: ',' · observed clouds: ')+(wx.obs.st?Math.round(wx.obs.cl)+tx(' % en ',' % at ')+esc(wx.obs.st)+tx(' a ',' '):wx.obs.octas+tx('/8 octas en estación a ','/8 oktas at a station '))+Math.round(wx.obs.dist)+tx(' km',' km away'):'');
-  const F=[[tx('Actividad auroral','Aurora activity'),r.a],[tx('Oscuridad','Darkness'),r.dk],[tx('Cielo despejado','Clear sky'),r.clear],[tx('Luna','Moon'),r.moon]];
-  $('factors').innerHTML=F.map(([n,v])=>'<div class="f"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div><span>'+pct(v)+'</span></div>').join('');
+  $('when').textContent=fmtT(r.t)+(tzDiff(r.t)?' '+tx('hora local','local time'):YT)+(selH===i0?tx(' (ahora)',' (now)'):'')+(tzDiff(r.t)?' · '+hmB(r.t)+' '+tx('en tu hora','your time'):'')+
+    (r.mc.length<r.tr?tx(' · ⚠ falta alguna fuente, poco fiable',' · ⚠ a source is missing, less reliable'):r.mc.length>1&&r.sd>=30?tx(' · las fuentes discrepan mucho',' · sources differ a lot'):'');
+  chips(r);
   // reloj de 36 horas: empieza arriba (ahora) y sigue como las agujas; tocar o girar elige la hora
   renderKp(r,selH===i0);
   drawDial(i0,N,r);{const hp=$('hxPlace');if(hp)hp.textContent=placeName();}
   const obsRow=wx.obs?'<tr><td><b>'+(wx.obs.st?tx('Observado ','Observed ')+esc(wx.obs.st):tx('Observado FMI','FMI observed'))+'</b> ('+Math.round(wx.obs.dist)+' km, '+esc(hmP(wx.obs.t))+')</td><td>'+Math.round(wx.obs.cl)+' %</td><td colspan="3">'+wx.obs.octas+tx('/8 octas','/8 oktas')+'</td></tr>':'';
   const errRows=Object.entries(wx.errs||{}).filter(([k,v])=>v).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td colspan="4" class="ko">✗ '+esc(v)+'</td></tr>').join('');
   $('mods').innerHTML=obsRow+r.mc.map(m=>'<tr><td>'+esc(m.n)+'</td>'+[m.t,m.l,m.m,m.h].map(v=>'<td>'+(v==null?'–':Math.round(v)+' %')+'</td>').join('')+'</tr>').join('')+errRows||'<tr><td colspan="5">'+tx('Sin datos','No data')+'</td></tr>';
-  renderSpace(r);renderHeat(r.t);renderFresh();
+  renderSpace(r);renderHeat(r.t);renderFresh();v2(i0);
 }
 // Kp de la hora elegida frente al que hace falta en este sitio (misma barra que la portada)
 function renderKp(r,isNow){const el=$('kpRow');if(!el||!pt)return;const k=kpAt(r.t);if(k==null){el.innerHTML='';return;}
@@ -259,10 +257,78 @@ function renderFresh(){
   let el=$('fresh');if(!el){const w=$('when');if(!w)return;el=document.createElement('p');el.id='fresh';el.className='fresh';w.after(el);}
   const s=space||{},ov=s.ovTime?tt(s.ovTime):null,up=wx&&wx.upd;
   const oldSun=!ov||Date.now()-ov>60*6e4||(s.ts&&Date.now()-s.ts>30*6e4),oldCl=up?Date.now()-up>9*36e5:false,stale=!!offline||oldSun||oldCl;
-  const parts=[];if(s.ts)parts.push(tx('actividad solar de hace ','solar activity ')+ago(s.ts)+tx('',' ago'));if(up)parts.push(tx('nubes actualizadas hace ','clouds updated ')+ago(up)+tx('',' ago'));
-  el.innerHTML=(parts.length?esc(tx('Datos: ','Data: ')+parts.join(' · ')):'')+(offline?'<b class="ko"> · '+esc(tx('sin conexión, previsión guardada a las ','offline, forecast saved at ')+new Date(offline).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+'</b>':stale?'<b class="ko"> · ⚠ '+esc(tx('algún dato lleva rato sin actualizarse: toma el % con cautela','some data has not updated for a while: take the % with caution'))+'</b>':'');
+  const parts=[],r0=wx?probAt(hourIdx()):null,o=wx&&wx.obs;
+  if(r0&&r0.usedObs&&o)parts.push(tx('Nubes: {s} ({d} km), hace {m}','Clouds: {s} ({d} km), {m} ago').replace('{s}',o.st||'FMI').replace('{d}',Math.round(o.dist)).replace('{m}',ago(o.t)));
+  else if(up)parts.push(tx('Nubes: previsión {s}, hace {m}','Clouds: {s} forecast, {m} ago').replace('{s}',String(wx.models[0].n).replace(/\s*\(.*\)/,'')+(wx.models.length>1?' +'+(wx.models.length-1):'')).replace('{m}',ago(up)));
+  if(s.ts)parts.push(tx('Actividad: NOAA, hace {m}','Activity: NOAA, {m} ago').replace('{m}',ago(s.ts)));
+  el.innerHTML=(parts.length?esc(parts.join(' · ')):'')+(offline?'<b class="ko"> · '+esc(tx('sin conexión, previsión guardada a las ','offline, forecast saved at ')+new Date(offline).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}))+'</b>':stale?'<b class="ko"> · ⚠ '+esc(tx('algún dato lleva rato sin actualizarse: toma el % con cautela','some data has not updated for a while: take the % with caution'))+'</b>':'');
   ['big','gauge','verdict','pmean'].forEach(id=>{const x=$(id);if(x)x.classList.toggle('stale',stale);});
 }
+
+
+// ---------- versión 2: el porqué en 4 etiquetas, barras por hora, próximas 7 noches y «Ahora en…» ----------
+const f1=x=>(+x).toLocaleString(LOC,{maximumFractionDigits:1});
+const cls=(v,g,b)=>v>=g?'ok':v>=b?'mid':'lo';
+function chips(r){const el=$('factors');if(!el||!pt)return;const k=kpAt(r.t),cl=r.cl,mi=moonIllum(r.t),se=sunEl(r.t,pt.lat,pt.lon);
+  const dk=se<-12?['🌑',tx('Noche cerrada','Full darkness'),'ok']:se<-6?['🌆',tx('Crepúsculo','Twilight'),'mid']:['☀️',tx('De día','Daylight'),'lo'];
+  const aw=r.a>=.4?tx('buena','good'):r.a>=.15?tx('media','moderate'):tx('baja','low');
+  el.innerHTML='<span class="chip">⚡ '+esc(tx('Actividad','Activity'))+' <b class="'+cls(r.a,.4,.15)+'">'+esc(aw)+'</b>'+(k==null?'':' <i>Kp '+esc(f1(k))+'</i>')+'</span>'+
+    '<span class="chip">☁ '+esc(tx('Nubes','Clouds'))+' <b class="'+(cl==null?'':cls(100-cl,70,40))+'">'+(cl==null?'–':Math.round(cl)+' %')+'</b> <i>'+esc(r.usedObs?tx('medidas','measured'):tx('previstas','forecast'))+'</i></span>'+
+    '<span class="chip">'+dk[0]+' <b class="'+dk[2]+'">'+esc(dk[1])+'</b></span>'+
+    '<span class="chip">🌙 '+esc(tx('Luna','Moon'))+' <b class="'+cls(1-mi,.6,.3)+'">'+Math.round(mi*100)+' %</b></span>';}
+function hours(i0){const el=$('hrs'),lb=$('hrsL'),bw=$('bestW');if(!el)return;const T=wx.hourly.time,L=[];
+  for(let i=i0;i<Math.min(T.length,i0+24);i++){const h=hrP(T[i]*1000);if(h>=17||h<=5)L.push(i);else if(L.length)break;}
+  if(!L.length){el.innerHTML='';lb.innerHTML='';bw.textContent='';return;}
+  const P=L.map(i=>probAt(i)),mx=Math.max(...P.map(q=>q.p)),sc=Math.max(mx,.25);
+  el.style.gridTemplateColumns='repeat('+L.length+',1fr)';
+  el.innerHTML=P.map((q,k)=>'<button type="button" data-i="'+L[k]+'"'+(L[k]===selH?' class="sel"':'')+' aria-label="'+esc(hmP(q.t)+' · '+pct(q.p))+'"><i style="height:'+Math.max(5,Math.round(q.p/sc*100))+'%;background:'+(q.dk===0?'var(--track)':solid(q.p)||'var(--track)')+'"></i></button>').join('');
+  const n=L.length,ix=[...new Set([0,Math.round((n-1)/3),Math.round(2*(n-1)/3),n-1])];
+  lb.innerHTML=ix.map(k=>'<span style="left:'+((k+.5)/n*100).toFixed(1)+'%">'+String(hrP(P[k].t)).padStart(2,'0')+' h</span>').join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(b){selH=+b.dataset.i;render();}};
+  if(mx<.05){bw.textContent=tx('Esta noche no se esperan buenas horas aquí.','No good hours are expected here tonight.');return;}
+  let a=P.findIndex(q=>q.p===mx),b=a;while(a>0&&P[a-1].p>=mx*.7)a--;while(b<n-1&&P[b+1].p>=mx*.7)b++;
+  bw.innerHTML='<b>'+esc(tx('Mejor de {a} a {b}','Best from {a} to {b}').replace('{a}',hmP(P[a].t)).replace('{b}',hmP(P[b].t+36e5)))+'</b>'+(tzDiff(P[a].t)?' '+esc(tx('(hora local)','(local time)')):'');}
+// próximas 7 noches: 3 primeros días con nubes previstas y Kp real; después, Kp a 27 días de NOAA y nubosidad media del mes
+let o27=null,n7for=0,nwFor=0;
+const ymdP=t=>{try{return new Intl.DateTimeFormat('en-CA',tzo({year:'numeric',month:'2-digit',day:'2-digit'})).format(new Date(t));}catch(e){return new Date(t).toISOString().slice(0,10);}};
+function nights(){const box=$('n7w');if(!box||!wx||!space)return;if(n7for===wx.got&&o27!==null)return;n7for=wx.got;
+  const cm=JSON.parse(box.dataset.c||'[]'),S=space.kp||[],last=S.length?S[S.length-1].t:Date.now(),ext=[];
+  if(o27&&o27.days)for(const x of o27.days){const t0=Date.parse(x.d+'T00:00Z');for(let h=0;h<8;h++){const t=t0+h*3*36e5;if(t>last)ext.push({t,kp:x.kp});}}
+  const S2={...space,kp:[...S,...ext]},T=wx.hourly.time,ix=new Map(T.map((x,i)=>[x*1000,i])),N={},K=[];
+  const h0=Math.floor(Date.now()/36e5)*36e5;
+  for(let t=h0;t<h0+8*864e5;t+=36e5){const h=hrP(t);if(!(h>=17||h<=6))continue;const key=ymdP(t-12*36e5);if(!(key in N)){if(K.length>=7)break;K.push(key);N[key]={p:0,dk:0};}
+    let q;const i=ix.get(t);
+    if(i!=null&&modelClouds(i).length)q=probAt(i);
+    else{const c=cm[+key.slice(5,7)-1];const mc=c==null?[]:[{n:'clim',t:c,l:c,m:null,h:null,e:c}];q=M.prob(S2,pt.lat,pt.lon,t,mc,mc.length,null);}
+    N[key].p=Math.max(N[key].p,q.p);N[key].dk=Math.max(N[key].dk,q.dk);}
+  const W=p=>p>=.4?[tx('Sí','Yes'),'var(--acc)',3]:p>=.2?[tx('Puede','Maybe'),'var(--y)',2]:p>=.05?[tx('Difícil','Hard'),'var(--o)',1]:[tx('No','No'),'#3a4f66',0];
+  box.innerHTML=K.map((k,n)=>{const v=N[k],w=v.dk?W(v.p):[tx('Sin noche','No dark'),'#3a4f66',0];return '<div style="opacity:'+(n<3?1:(1-(n-2)*.1).toFixed(2))+'"><b>'+esc(new Date(k+'T12:00Z').toLocaleDateString(LOC,{weekday:'short',timeZone:'UTC'}))+'</b><span class="dot" style="background:'+w[1]+'">'+Math.round(v.p*100)+'</span>'+esc(w[0])+'</div>';}).join('');
+  // «Desde ayer»: foto de cada día en este dispositivo
+  const chg=$('n7c'),key='aur-n7-'+(CFG.dest||'x'),today=K[0];let st={};try{st=JSON.parse(localStorage.getItem(key))||{};}catch(e){}
+  const cur=Object.fromEntries(K.map(k=>[k,W(N[k].p)[2]]));
+  if(st.cur&&st.cur.d!==today)st.prev=st.cur;st.cur={d:today,v:cur};try{localStorage.setItem(key,JSON.stringify(st));}catch(e){}
+  if(chg&&st.prev){let best=null;for(const k of K){const a=st.prev.v[k];if(a==null)continue;const d=cur[k]-a;if(d&&(!best||Math.abs(d)>Math.abs(best.d)))best={k,d,a,b:cur[k]};}
+    const wd=k=>new Date(k+'T12:00Z').toLocaleDateString(LOC,{weekday:'long',timeZone:'UTC'}),nm=[tx('No','No'),tx('Difícil','Hard'),tx('Puede','Maybe'),tx('Sí','Yes')];
+    chg.innerHTML=best?esc(tx('Desde ayer:','Since yesterday:'))+' <b>'+esc(wd(best.k)+' '+(best.d>0?tx('sube','goes up'):tx('baja','goes down')))+'</b> '+esc(tx('de «{a}» a «{b}».','from “{a}” to “{b}”.').replace('{a}',nm[best.a]).replace('{b}',nm[best.b])):esc(tx('Desde ayer: sin cambios importantes.','Since yesterday: no big changes.'));chg.hidden=false;}
+}
+function nowIn(){const box=$('nowin');if(!box||!wx||nwFor===wx.got)return;nwFor=wx.got;
+  // temperatura (MET Norway) y sensación térmica con el viento
+  const Mm=wx.models.find(m=>m.ta),i=hourIdx(),ta=Mm&&Mm.ta[i],ws=Mm&&Mm.ws?Mm.ws[i]:null,tE=$('nwT');
+  if(tE&&ta!=null){const v=ws!=null?ws*3.6:0,fl=ta<=10&&v>4.8?13.12+.6215*ta-11.37*Math.pow(v,.16)+.3965*ta*Math.pow(v,.16):ta;
+    tE.innerHTML='<b>🌡 '+Math.round(ta)+' °C</b><span>'+esc(Math.round(fl)!==Math.round(ta)?tx('sensación {t} °C','feels like {t} °C').replace('{t}',Math.round(fl)):tx('viento {v} km/h','wind {v} km/h').replace('{v}',Math.round(v)))+'</span>';}
+  else if(tE)tE.hidden=true;
+  // horas de noche cerrada (Sol 12° bajo el horizonte) alrededor de ahora
+  const nE=$('nwN');if(nE){const now=Date.now(),st=10*6e4,dk=t=>sunEl(t,pt.lat,pt.lon)<-12;let a=null,b=null,t=now;
+    if(dk(now)){a=now;while(a>now-864e5&&dk(a-st))a-=st;b=now;while(b<now+864e5&&dk(b+st))b+=st;}
+    else{while(t<now+864e5&&!dk(t))t+=st;if(t<now+864e5){a=t;b=t;while(b<a+864e5&&dk(b+st))b+=st;}}
+    nE.querySelector('span').textContent=a==null?tx('no llega a oscurecer del todo','it does not get fully dark'):b-a>=23*36e5?tx('oscuro todo el día','dark all day'):tx('oscuro de {a} a {b}','dark from {a} to {b}').replace('{a}',hmP(a)).replace('{b}',hmP(b));}
+  // avistamiento más cercano de las últimas 24 h (300 km)
+  const sE=$('nwS');if(sE)fetch('/api/sightings',{cache:'no-store'}).then(r=>r.json()).then(j=>{const L=(j.list||[]).filter(x=>x.lvl>0&&Date.now()-x.ts<864e5).map(x=>({...x,d:6371*2*Math.asin(Math.sqrt(Math.sin((x.lat-pt.lat)*R/2)**2+Math.cos(x.lat*R)*Math.cos(pt.lat*R)*Math.sin((x.lon-pt.lon)*R/2)**2))})).filter(x=>x.d<300).sort((a,b)=>b.ts-a.ts);
+    sE.innerHTML=L.length?'<b>🟢 '+esc(tx('Avistamiento','Sighting'))+'</b><span>'+esc(tx('hace {t} · a {d} km','{t} ago · {d} km away').replace('{t}',ago(L[0].ts)).replace('{d}',Math.round(L[0].d)))+'</span>':'<b>⚪ '+esc(tx('Avistamientos','Sightings'))+'</b><span>'+esc(tx('ninguno cerca en 24 h','none nearby in 24 h'))+'</span>';}).catch(()=>{});
+}
+function v2(i0){hours(i0);nowIn();
+  if(o27===null&&$('n7w')){o27=false;fetch('/api/outlook27').then(r=>r.ok?r.json():null).then(j=>{o27=j||{};n7for=0;nights();}).catch(()=>{o27={};n7for=0;nights();});}
+  nights();}
 
 // ---------- flujo ----------
 async function go(p,label,keepView,noSave){

@@ -1,6 +1,6 @@
 // Palabras destacadas en italiano: mismas reglas que marks-es.mjs.
 export const MARKS_IT = {
-  '/it/': { h: 'Aurore' },
+  '/it/': { h: 'aurora' },
   '/it/pianificatore/': { h: 'viaggio per l\'aurora', b: ['le settimane migliori', 'quante notti servono'] },
   '/it/indice-kp/': { h: 'Indice Kp' },
   '/it/chi-siamo/': { h: 'NowAurora', b: ['«vedremo l\'aurora?»', 'una probabilità ora per ora per qualsiasi luogo', 'gratuito e non richiede registrazione'] },
