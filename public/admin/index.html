@@ -93,7 +93,7 @@ nav.bn a em{position:absolute;top:0;left:calc(50% + 6px);background:var(--pink);
 </section>
 
 <section class="tab" id="t-sistema" hidden>
-  <div class="card"><h2>Avisos al móvil</h2><div class="stack"><button type="button" id="notify">Recibir avisos en este móvil</button><button type="button" id="test" class="alt">Enviar aviso de prueba</button></div><p id="nm" class="mute" style="font-size:13px;margin:8px 0 0">Te llegan las sugerencias del buzón, los avistamientos y los fallos.</p></div>
+  <div class="card"><h2>Avisos al móvil</h2><div class="stack"><button type="button" id="notify">Recibir avisos en este móvil</button><button type="button" id="test" class="alt">Enviar aviso de prueba</button><button type="button" id="testStorm" class="alt">Probar aviso de tormenta</button></div><p id="nm" class="mute" style="font-size:13px;margin:8px 0 0">Te llegan las sugerencias del buzón, los avistamientos y los fallos.</p></div>
   <div class="tiles" id="sTiles"></div>
   <div class="card"><h2>Fuentes de datos <button type="button" id="check">Comprobar ahora</button></h2><p id="hm" class="mute" style="font-size:13px;margin:0"></p><div id="health"></div><p class="mute" style="font-size:12px;margin:8px 0 0">Cada barrita es una comprobación (cada 30 min, últimas 48 h).</p></div>
   <div class="card"><h2>Errores recientes</h2><div class="errs" id="errs"></div></div>
@@ -309,6 +309,7 @@ $('notify').onclick = async () => { try {
   if (!sub) { const { key } = await fetch('/api/push/key').then(r => r.json()); const k = key.replace(/-/g, '+').replace(/_/g, '/'); sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(k + '='.repeat((4 - k.length % 4) % 4)), c => c.charCodeAt(0)) }); }
   await api('notify-me', { sub: sub.toJSON() }); $('nm').textContent = 'Listo: este móvil recibirá los avisos del buzón, los avistamientos y los fallos.';
 } catch (e) { $('nm').textContent = e.message; } };
+$('testStorm').onclick = async () => { try { const r = await api('test', { storm: 1 }); $('nm').textContent = 'Aviso de tormenta de prueba enviado a ' + r.sent + ' dispositivo(s).'; } catch (e) { $('nm').textContent = e.message; } };
 $('test').onclick = async () => { try { const r = await api('test', {}); $('nm').textContent = 'Enviado a ' + r.sent + ' dispositivo(s).'; } catch (e) { $('nm').textContent = e.message; } };
 
 // ---------- carga ----------

@@ -51,6 +51,18 @@ export async function bskyPost(env, text) {
   return r.json();
 }
 
+// aviso privado a Jesús cuando hay o se prevé tormenta: que destaque (se queda en pantalla, vibra, imagen grande y botones)
+export function stormAdmin(k, day) {
+  const where = k >= 8 ? 'podría verse hasta en el norte de España, Francia e Italia' : k >= 7 ? 'podría verse en todo Reino Unido, Países Bajos y el norte de Alemania' : 'podría verse en Escocia, Dinamarca y el norte de Alemania';
+  const now = !day, g = k >= 9 ? 5 : k >= 8 ? 4 : k >= 7 ? 3 : 2;
+  return {
+    title: now ? `🚨 TORMENTA SOLAR G${g} AHORA · Kp ${k}` : `⚡ TORMENTA SOLAR G${g} EN CAMINO · Kp ${k}`,
+    body: (now ? `Está pasando ya: ${where}. ` : `Prevista para la noche del ${day}: ${where}. `) + 'Es el momento de escribir a la prensa y a los grupos. Toca para abrir el kit de prensa.',
+    image: '/img/fotos/abisko-1-dos-personas-1200.jpg', requireInteraction: true, vibrate: [300, 120, 300, 120, 600],
+    actions: [{ action: 'press', title: '📰 Kit de prensa' }, { action: 'web', title: '🌌 Ver la web' }],
+    url: 'https://claude.ai/artifact/VpCd1YNN6foyijL7qirDEL', web: 'https://nowaurora.com/', tag: 'storm-admin',
+  };
+}
 export async function socialTick(env, ctx) {
   const hasX = env.X_API_KEY && env.X_API_SECRET && env.X_ACCESS_TOKEN && env.X_ACCESS_SECRET, hasB = env.BSKY_HANDLE && env.BSKY_APP_PASSWORD;
   if ((!hasX && !hasB) || env.DEV) return;
@@ -65,8 +77,8 @@ export async function socialTick(env, ctx) {
   // aviso anticipado (modo tormenta): previsión de Kp ≥ 6 en las próximas 72 h, una vez por nivel o cada 24 h
   let fk = 0, ft = now; for (let t = now + 3 * 36e5; t < now + 72 * 36e5; t += 36e5) { const v = AM.kpAt(S, t); if (v != null && v > fk) { fk = v; ft = t; } }
   fk = Math.round(fk);
-  if (k >= 5 && (k > (st.lvl || 0) || now - (st.t || 0) > 6 * 36e5)) { text = xText.storm(k); st.lvl = k; st.t = now; if (k >= 6) adm = { title: `⚡ Tormenta ahora: Kp ${k}`, body: 'Es el momento de la nota de prensa y los grupos. Toca para abrir el kit.' }; }
-  else if (fk >= 6 && k < 5 && (fk > (st.fc || 0) || now - (st.ft || 0) > 24 * 36e5)) { text = xText.watch(fk, new Date(ft).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' night'); st.fc = fk; st.ft = now; adm = { title: `⚡ Tormenta prevista: Kp ${fk}`, body: `Para la noche del ${new Date(ft).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', timeZone: 'Europe/Madrid' })}. Prepara la nota de prensa y los grupos. Toca para abrir el kit.` }; }
+  if (k >= 5 && (k > (st.lvl || 0) || now - (st.t || 0) > 6 * 36e5)) { text = xText.storm(k); st.lvl = k; st.t = now; if (k >= 6) adm = stormAdmin(Math.round(k)); }
+  else if (fk >= 6 && k < 5 && (fk > (st.fc || 0) || now - (st.ft || 0) > 24 * 36e5)) { text = xText.watch(fk, new Date(ft).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' night'); st.fc = fk; st.ft = now; adm = stormAdmin(Math.round(fk), new Date(ft).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', timeZone: 'Europe/Madrid' })); }
   else {
     if (k < 5 && now - (st.t || 0) > 6 * 36e5) st.lvl = 0;
     if (fk < 6 && now - (st.ft || 0) > 24 * 36e5) st.fc = 0;
@@ -77,7 +89,7 @@ export async function socialTick(env, ctx) {
     }
   }
   // aviso privado al móvil de Jesús (suscripción de administrador del panel)
-  if (adm && env.ALERTS) ctx.waitUntil(env.ALERTS.get(env.ALERTS.idFromName('global')).adminNotify({ ...adm, url: 'https://claude.ai/artifact/VpCd1YNN6foyijL7qirDEL', tag: 'storm-admin' }).catch(() => {}));
+  if (adm && env.ALERTS) ctx.waitUntil(env.ALERTS.get(env.ALERTS.idFromName('global')).adminNotify(adm).catch(() => {}));
   if (text) {
     const out = await Promise.allSettled([hasX ? xPost(env, text) : null, hasB ? bskyPost(env, text) : null]);
     st.n++; st.last = now;

@@ -1,3 +1,4 @@
+import { stormAdmin } from './social.js';
 // Buzón de sugerencias, panel privado (/admin/) y comprobación del estado de las fuentes.
 import { json, bad } from './data.js';
 import { DESTINATIONS, SPOTS } from '../tools/destinations.mjs';
@@ -151,7 +152,7 @@ export async function adminRoute(req, env, path) {
     if (!/^https:\/\//.test(s.endpoint || '') || !k2.p256dh || !k2.auth) throw bad('suscripción no válida');
     return json(await alerts(env).setAdmin({ endpoint: s.endpoint, p256dh: k2.p256dh, auth: k2.auth }));
   }
-  if (path === '/api/admin/test') return json(await alerts(env).adminNotify({ title: '✅ Prueba del panel', body: 'Los avisos de fallos llegan a este móvil.', url: '/admin/', tag: 'admin-test' }));
+  if (path === '/api/admin/test') { let b = {}; try { b = await req.clone().json(); } catch (e) {} return json(await alerts(env).adminNotify(b.storm ? stormAdmin(7, 'prueba') : { title: '✅ Prueba del panel', body: 'Los avisos de fallos llegan a este móvil.', url: '/admin/', tag: 'admin-test' })); }
   if (path === '/api/admin/check') return json({ results: await healthCheck(env) });
   return json({ error: 'no existe' }, 404);
 }
